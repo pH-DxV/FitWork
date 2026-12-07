@@ -18,6 +18,7 @@ import br.unitins.topicos1.fitwork.model.TipoProteina;
 import br.unitins.topicos1.fitwork.repository.CategoriaRepository;
 import br.unitins.topicos1.fitwork.repository.FornecedorRepository;
 import br.unitins.topicos1.fitwork.repository.MarcaRepository;
+import br.unitins.topicos1.fitwork.repository.PedidoRepository;
 import br.unitins.topicos1.fitwork.repository.ProdutoRepository;
 import br.unitins.topicos1.fitwork.repository.SaborRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -41,6 +42,9 @@ public class ProdutoServiceImpl implements ProdutoService {
 
     @Inject
     SaborRepository saborRepository;
+
+    @Inject
+    PedidoRepository pedidoRepository;
 
     @Inject
     StorageService storageService;
@@ -108,6 +112,10 @@ public class ProdutoServiceImpl implements ProdutoService {
     @Transactional
     public void delete(long id) {
         Produto produto = buscarProdutoOuFalhar(id);
+        if (pedidoRepository != null && pedidoRepository.existeComProduto(id)) {
+            throw ValidationException.conflict("id",
+                    "Não é possível excluir este produto pois há pedidos vinculados. Inative-o em vez de excluí-lo.");
+        }
         String chaveImagem = produto.getImagemKey();
         produtoRepository.delete(produto);
         if (chaveImagem != null && storageService != null) {

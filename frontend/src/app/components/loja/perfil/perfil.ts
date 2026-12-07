@@ -1,9 +1,10 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { PedidoService } from '../../../services/pedido.service';
 import { SessaoService } from '../../../services/sessao.service';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 
@@ -14,14 +15,35 @@ import { NotificacaoService } from '../../../shared/notificacao.service';
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
-export class Perfil {
+export class Perfil implements OnInit {
   sessao = inject(SessaoService);
+  private pedidoService = inject(PedidoService);
   private notificacao = inject(NotificacaoService);
   private router = inject(Router);
 
   buscaPedido = signal('');
   filtroSituacao = signal('todos');
   abaAtiva = signal<'pedidos' | 'cadastro'>('pedidos');
+
+  ngOnInit(): void {
+    this.pedidoService.meusPedidos(0, 50).subscribe({
+      next: (pagina) => {
+        this.sessao.definirPedidos(
+          pagina.items.map((p) => ({
+            numero: p.numero,
+            data: p.dataCadastro.slice(0, 10),
+            total: p.valorTotal,
+            itens: p.itens.reduce((acc, it) => acc + it.quantidade, 0),
+            formaPagamento: p.formaPagamento.nome,
+            situacao: p.status.nome,
+          })),
+        );
+      },
+      error: () => {
+        // mantém lista atual caso falhe silenciosamente
+      },
+    });
+  }
 
   readonly linhaDigitavelAberta = '34191.79001 01043.510047 91020.150008 8 98950000182900';
 

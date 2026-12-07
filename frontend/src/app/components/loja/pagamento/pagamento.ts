@@ -1,4 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,8 +11,9 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { CarrinhoService, ItemCarrinho } from '../../../services/carrinho.service';
 import { CepService } from '../../../services/cep.service';
+import { PedidoService } from '../../../services/pedido.service';
 import { SessaoService } from '../../../services/sessao.service';
-import { mensagemErro } from '../../../shared/erros-formulario';
+import { mensagemDaApi, mensagemErro } from '../../../shared/erros-formulario';
 import { formatarCep, somenteNumeros } from '../../../shared/formatos';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 import { Validadores } from '../../../shared/validadores';
@@ -39,12 +41,15 @@ type ModalidadeLogistica = 'rodonaves' | 'gollog';
 export class Pagamento implements OnInit {
   private fb = inject(FormBuilder);
   private cepService = inject(CepService);
+  private pedidoService = inject(PedidoService);
   sessao = inject(SessaoService);
   private notificacao = inject(NotificacaoService);
   private router = inject(Router);
   carrinho = inject(CarrinhoService);
 
   buscandoCep = signal(false);
+  salvando = signal(false);
+  codigoIbge = signal<string | null>(null);
   avisoCep = signal('');
   pedidoConcluido = signal<string | null>(null);
   totalPago = signal(0);
@@ -159,33 +164,66 @@ export class Pagamento implements OnInit {
   }
 
   confirmar(): void {
-    if (this.form.invalid || this.carrinho.itens().length === 0) {
+    if (this.form.invalid || this.carrinho.itens().length === 0 || this.salvando()) {
       this.form.markAllAsTouched();
       this.notificacao.erro('Verifique os campos obrigatórios de endereço e faturamento.');
       return;
     }
-    const numero = 'FW-' + Math.floor(10000 + Math.random() * 89999);
-    const forma = this.form.controls.forma.value;
-    const totalPedido = this.totalFinal();
 
-    this.itensFaturados.set([...this.carrinho.itens()]);
-    this.subtotalFaturado.set(this.carrinho.subtotal());
-    this.freteFaturado.set(this.custoLogistica());
-    this.descontoFaturado.set(this.descontoPix());
-    this.dataEmissao.set(new Date().toLocaleDateString('pt-BR'));
+    const valores = this.form.getRawValue();
+    const idFormaPagamento = valores.forma === 'pix' ? 1 : valores.forma === 'cartao' ? 2 : 3;
+    const idModalidadeFrete = this.modalidadeLogistica() === 'rodonaves' ? 1 : 2;
+    const itensSnapshot = [...this.carrinho.itens()];
 
-    this.sessao.registrarPedido({
-      numero,
-      data: new Date().toISOString().slice(0, 10),
-      total: totalPedido,
-      itens: this.carrinho.quantidadeTotal(),
-      formaPagamento: forma === 'pix' ? 'Pix' : forma === 'cartao' ? 'Cartão de crédito' : 'Boleto',
-      situacao: forma === 'cartao' ? 'Pago' : 'Aguardando pagamento',
-    });
-    this.totalPago.set(totalPedido);
-    this.carrinho.limpar();
-    this.pedidoConcluido.set(numero);
-    this.notificacao.sucesso(`Pedido #${numero} faturado e lote reservado com sucesso!`);
+    this.salvando.set(true);
+    this.pedidoService
+      .criar({
+        itens: itensSnapshot.map((item) => ({
+          idProduto: item.produto.id,
+          sabor: item.sabor,
+          quantidade: item.quantidade,
+        })),
+        enderecoEntrega: {
+          cep: somenteNumeros(valores.cep),
+          logradouro: valores.logradouro.trim(),
+          numero: valores.numero.trim(),
+          complemento: valores.complemento.trim() || null,
+          bairro: valores.bairro.trim(),
+          cidade: valores.cidade.trim(),
+          uf: valores.uf.trim().toUpperCase(),
+          codigoIbge: this.codigoIbge(),
+        },
+        idFormaPagamento,
+        idModalidadeFrete,
+        parcelas: valores.forma === 'cartao' ? valores.parcelas : 1,
+      })
+      .subscribe({
+        next: (pedido) => {
+          this.salvando.set(false);
+          this.itensFaturados.set(itensSnapshot);
+          this.subtotalFaturado.set(pedido.subtotal);
+          this.freteFaturado.set(pedido.valorFrete);
+          this.descontoFaturado.set(pedido.desconto);
+          this.totalPago.set(pedido.valorTotal);
+          this.dataEmissao.set(new Date(pedido.dataCadastro).toLocaleDateString('pt-BR'));
+
+          this.sessao.registrarPedido({
+            numero: pedido.numero,
+            data: pedido.dataCadastro.slice(0, 10),
+            total: pedido.valorTotal,
+            itens: pedido.itens.reduce((acc, it) => acc + it.quantidade, 0),
+            formaPagamento: pedido.formaPagamento.nome,
+            situacao: pedido.status.nome,
+          });
+          this.carrinho.limpar();
+          this.pedidoConcluido.set(pedido.numero);
+          this.notificacao.sucesso(`Pedido #${pedido.numero} faturado e estoque reservado com sucesso!`);
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.salvando.set(false);
+          this.notificacao.erro(mensagemDaApi(erro, 'Não foi possível finalizar o pedido.'));
+        },
+      });
   }
 
   copiarTexto(texto: string, descricao: string): void {

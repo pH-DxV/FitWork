@@ -1,0 +1,40 @@
+package br.unitins.topicos1.fitwork.model;
+
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+@JsonFormat(shape = JsonFormat.Shape.OBJECT)
+public enum StatusQualidadeLote {
+    LIBERADO(1L, "Liberado"),
+    ALERTA_FEFO(2L, "Alerta FEFO"),
+    QUARENTENA(3L, "Quarentena");
+
+    private final Long id;
+    private final String nome;
+
+    StatusQualidadeLote(Long id, String nome) {
+        this.id = id;
+        this.nome = nome;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public static StatusQualidadeLote valueOf(Long id) {
+        if (id == null) {
+            return null;
+        }
+        for (StatusQualidadeLote status : StatusQualidadeLote.values()) {
+            if (Objects.equals(status.getId(), id)) {
+                return status;
+            }
+        }
+        return null;
+    }
+}

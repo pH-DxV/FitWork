@@ -4,9 +4,11 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Fornecedor } from '../../../../models/fornecedor.model';
-import { Produto, ProdutoRequest } from '../../../../models/produto.model';
+import { LoteResponse } from '../../../../models/lote.model';
+import { Produto } from '../../../../models/produto.model';
 import { Sabor } from '../../../../models/sabor.model';
 import { FornecedorService } from '../../../../services/fornecedor.service';
+import { LoteService } from '../../../../services/lote.service';
 import { ProdutoService } from '../../../../services/produto.service';
 import { SaborService } from '../../../../services/sabor.service';
 import { mensagemDaApi } from '../../../../shared/erros-formulario';
@@ -29,12 +31,14 @@ export interface RegistroLote {
 })
 export class EstoqueLotes implements OnInit {
   private fb = inject(FormBuilder);
+  private loteService = inject(LoteService);
   private produtoService = inject(ProdutoService);
   private fornecedorService = inject(FornecedorService);
   private saborService = inject(SaborService);
   private notificacao = inject(NotificacaoService);
 
   produtos = signal<Produto[]>([]);
+  lotesReais = signal<LoteResponse[]>([]);
   fornecedores = signal<Fornecedor[]>([]);
   sabores = signal<Sabor[]>([]);
   carregando = signal(false);
@@ -59,36 +63,30 @@ export class EstoqueLotes implements OnInit {
   });
 
   lotes = computed<RegistroLote[]>(() => {
-    return this.produtos().map((prod, idx) => {
-      const loteNum = (89 - idx * 7 + prod.id).toString().padStart(3, '0');
-      const nfNum = (418920 - idx * 1412 + prod.id).toString();
-      const nfFormatada = `000.${nfNum.slice(0, 3)}.${nfNum.slice(3, 6)}`;
-      const estoque = prod.estoque ?? 0;
+    const mapaProdutos = new Map(this.produtos().map((p) => [p.id, p]));
+    return this.lotesReais()
+      .map((lote) => {
+        const prod = mapaProdutos.get(lote.idProduto);
+        if (!prod) return null;
+        const [ano, mes] = lote.dataValidade.split('-');
+        const statusQualidade =
+          lote.statusQualidade.id === 2
+            ? ('ALERTA_FEFO' as const)
+            : lote.statusQualidade.id === 3
+              ? ('QUARENTENA' as const)
+              : ('LIBERADO' as const);
 
-      let statusQualidade: 'LIBERADO' | 'ALERTA_FEFO' | 'QUARENTENA' = 'LIBERADO';
-      let validade = '10/2027';
-      let diasParaVencer = 340;
-
-      if (estoque <= 10) {
-        statusQualidade = 'ALERTA_FEFO';
-        validade = '01/2027';
-        diasParaVencer = 64;
-      } else if (idx % 5 === 4) {
-        statusQualidade = 'QUARENTENA';
-        validade = '12/2027';
-        diasParaVencer = 410;
-      }
-
-      return {
-        id: prod.id,
-        produto: prod,
-        codigoLote: `LT-2026-${loteNum}A`,
-        notaFiscal: nfFormatada,
-        validade,
-        diasParaVencer,
-        statusQualidade,
-      };
-    });
+        return {
+          id: lote.id,
+          produto: prod,
+          codigoLote: lote.codigoLote,
+          notaFiscal: lote.notaFiscal,
+          validade: `${mes}/${ano}`,
+          diasParaVencer: lote.diasParaVencer,
+          statusQualidade,
+        };
+      })
+      .filter((item): item is RegistroLote => item !== null);
   });
 
   lotesFiltrados = computed(() => {
@@ -148,6 +146,11 @@ export class EstoqueLotes implements OnInit {
       error: () => this.carregando.set(false),
     });
 
+    this.loteService.buscar('', null, null, 0, 100).subscribe({
+      next: (pag) => this.lotesReais.set(pag.items),
+      error: () => {},
+    });
+
     this.fornecedorService.listarTodos().subscribe({
       next: (lista) => this.fornecedores.set(lista),
       error: () => {},
@@ -198,35 +201,33 @@ export class EstoqueLotes implements OnInit {
     }
 
     this.salvando.set(true);
-    const novoEstoque = (prod.estoque || 0) + Number(valores.quantidadeEntrada);
 
-    const request: ProdutoRequest = {
-      nome: prod.nome,
-      descricao: prod.descricao ?? '',
-      preco: prod.preco,
-      estoque: novoEstoque,
-      pesoGramas: prod.pesoGramas,
-      idTipoProteina: prod.tipoProteina.id,
-      ativo: prod.ativo,
-      idCategoria: prod.categoria.id,
-      idMarca: prod.marca.id,
-      idFornecedor: prod.fornecedor.id,
-      idsSabores: (prod.sabores ?? []).map((s) => s.id),
-    };
-
-    this.produtoService.alterar(prod.id, request).subscribe({
-      next: () => {
-        this.salvando.set(false);
-        this.notificacao.sucesso(
-          `Entrada do lote ${valores.codigoLote} registrada! Estoque de "${prod.nome}" atualizado para ${novoEstoque} un.`,
-        );
-        this.carregarDados();
-      },
-      error: (erro: HttpErrorResponse) => {
-        this.salvando.set(false);
-        this.notificacao.erro(mensagemDaApi(erro, 'Não foi possível atualizar o estoque do produto.'));
-      },
-    });
+    this.loteService
+      .registrarEntrada({
+        idProduto: prod.id,
+        idFornecedor: Number(valores.fornecedorId) > 0 ? Number(valores.fornecedorId) : null,
+        idSabor: Number(valores.saborId) > 0 ? Number(valores.saborId) : null,
+        codigoLote: valores.codigoLote.trim(),
+        notaFiscal: valores.notaFiscal.trim(),
+        dataFabricacao: valores.dataFabricacao,
+        dataValidade: valores.dataValidade,
+        quantidadeEntrada: Number(valores.quantidadeEntrada),
+        custoUnitario: Number(valores.custoUnitario),
+        laudoHplcAprovado: valores.laudoHplcAprovado,
+      })
+      .subscribe({
+        next: (lote) => {
+          this.salvando.set(false);
+          this.notificacao.sucesso(
+            `Entrada do lote ${lote.codigoLote} registrada! Estoque atual de "${lote.nomeProduto}": ${lote.estoqueProduto} un.`,
+          );
+          this.carregarDados();
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.salvando.set(false);
+          this.notificacao.erro(mensagemDaApi(erro, 'Não foi possível registrar a entrada do lote.'));
+        },
+      });
   }
 
   exportarInventario(): void {

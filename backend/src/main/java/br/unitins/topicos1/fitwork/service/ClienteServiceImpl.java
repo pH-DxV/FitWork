@@ -16,6 +16,7 @@ import br.unitins.topicos1.fitwork.model.Cliente;
 import br.unitins.topicos1.fitwork.model.Endereco;
 import br.unitins.topicos1.fitwork.model.Pessoa;
 import br.unitins.topicos1.fitwork.repository.ClienteRepository;
+import br.unitins.topicos1.fitwork.repository.PedidoRepository;
 import br.unitins.topicos1.fitwork.repository.PessoaRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -31,6 +32,9 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Inject
     PessoaRepository pessoaRepository;
+
+    @Inject
+    PedidoRepository pedidoRepository;
 
     @Inject
     MunicipioService municipioService;
@@ -136,6 +140,10 @@ public class ClienteServiceImpl implements ClienteService {
     @Transactional
     public void delete(long id) {
         Cliente cliente = buscarClienteOuFalhar(id);
+        if (pedidoRepository != null && pedidoRepository.existeComCliente(id)) {
+            throw ValidationException.conflict("id",
+                    "Não é possível excluir este cliente pois há pedidos vinculados. Inative o cadastro em vez de excluí-lo.");
+        }
         String keycloakId = cliente.getKeycloakId();
         Pessoa pessoa = cliente.getPessoa();
         clienteRepository.delete(cliente);

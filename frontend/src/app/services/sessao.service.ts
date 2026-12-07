@@ -119,16 +119,7 @@ export class SessaoService {
   /** Alias para compatibilidade com os templates da vitrine e perfil. */
   readonly cliente = this.usuario;
 
-  pedidos = signal<PedidoResumo[]>([
-    {
-      numero: 'FW-10231',
-      data: '2026-09-12',
-      total: 259.8,
-      itens: 2,
-      formaPagamento: 'Pix',
-      situacao: 'Entregue',
-    },
-  ]);
+  pedidos = signal<PedidoResumo[]>([]);
 
   constructor() {
     if (this.possuiMarcadorSessao()) {
@@ -242,6 +233,10 @@ export class SessaoService {
 
   registrarPedido(pedido: PedidoResumo): void {
     this.pedidos.update((lista) => [pedido, ...lista]);
+  }
+
+  definirPedidos(pedidos: PedidoResumo[]): void {
+    this.pedidos.set(pedidos);
   }
 
   private aplicarSessao(resposta: AuthResponse): void {
