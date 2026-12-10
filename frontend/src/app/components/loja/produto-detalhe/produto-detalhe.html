@@ -1,0 +1,223 @@
+<div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-space-lg flex flex-col gap-space-xl">
+  @if (carregando()) {
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl animate-pulse grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+      <div class="lg:col-span-5 h-96 rounded-2xl bg-surface-container"></div>
+      <div class="lg:col-span-7 flex flex-col gap-4 justify-center">
+        <div class="h-6 w-1/3 bg-surface-container rounded"></div>
+        <div class="h-10 w-3/4 bg-surface-container rounded"></div>
+        <div class="h-24 w-full bg-surface-container rounded"></div>
+        <div class="h-12 w-1/2 bg-surface-container rounded"></div>
+      </div>
+    </div>
+  } @else if (erro()) {
+    <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-12 text-center flex flex-col items-center gap-4">
+      <span class="material-symbols-outlined text-[42px] text-error">error</span>
+      <h1 class="font-headline-sm text-headline-sm text-on-surface font-bold">{{ erro() }}</h1>
+      <a
+        routerLink="/loja"
+        class="px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold"
+      >
+        Voltar para a loja
+      </a>
+    </div>
+  } @else if (produto(); as prod) {
+    <!-- Navegação / Breadcrumb -->
+    <nav class="flex flex-wrap items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+      <a routerLink="/loja" class="hover:text-primary transition-colors">Loja</a>
+      <span>/</span>
+      <span>{{ prod.categoria.nome }}</span>
+      <span>/</span>
+      <span class="text-on-surface font-semibold">{{ prod.nome }}</span>
+    </nav>
+
+    <!-- Detalhes Principais do Produto -->
+    <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg md:p-space-xl shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+      <!-- Imagem -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#e8f8ea] via-[#e2f2e5] to-[#d7e6da] rounded-2xl p-8 flex flex-col items-center justify-center min-h-[360px] relative">
+        @if (prod.precoPromocional) {
+          <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#15803d] text-white font-label-sm text-label-sm font-bold shadow-sm">
+            -{{ prod.percentualDesconto }}% {{ prod.nomePromocao || 'Oferta' }}
+          </span>
+        }
+        @if (urlImagem(prod); as imgUrl) {
+          <img
+            [src]="imgUrl"
+            [alt]="prod.nome"
+            class="w-72 h-72 rounded-2xl object-contain bg-white p-4 shadow-lg"
+          />
+        } @else {
+          <div class="w-48 h-48 rounded-3xl bg-gradient-to-br from-[#00652c] to-[#121e16] text-white shadow-xl flex flex-col items-center justify-center">
+            <span class="font-display-md text-5xl font-extrabold text-[#95f8a7]">
+              {{ prod.marca.nome.slice(0, 2).toUpperCase() }}
+            </span>
+            <span class="font-label-md text-white/80 uppercase tracking-widest mt-2">
+              {{ formatarPeso(prod.pesoGramas) }}
+            </span>
+          </div>
+        }
+      </div>
+
+      <!-- Informações e Compra -->
+      <div class="lg:col-span-7 flex flex-col gap-space-md">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold uppercase">
+            {{ prod.marca.nome }}
+          </span>
+          <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+            {{ prod.categoria.nome }}
+          </span>
+          <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+            {{ prod.tipoProteina.nome }} · {{ formatarPeso(prod.pesoGramas) }}
+          </span>
+        </div>
+
+        <h1 class="font-headline-lg text-2xl sm:text-3xl text-on-surface font-extrabold tracking-tight">
+          {{ prod.nome }}
+        </h1>
+
+        <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+          {{ prod.descricao || 'Suplemento nutricional de alta qualidade para auxiliar nos seus treinos e rotina.' }}
+        </p>
+
+        <!-- Preço -->
+        <div class="p-4 rounded-2xl bg-surface-container-low/70 border border-outline-variant/25 flex flex-col gap-1">
+          @if (prod.precoPromocional) {
+            <span class="font-body-md text-on-surface-variant line-through">
+              De {{ prod.preco | currency: 'BRL' }}
+            </span>
+            <div class="flex items-baseline gap-2">
+              <span class="font-display-md text-3xl text-[#15803d] font-extrabold">
+                {{ prod.precoPromocional | currency: 'BRL' }}
+              </span>
+              <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+                {{ prod.percentualDesconto }}% OFF
+              </span>
+            </div>
+          } @else {
+            <span class="font-display-md text-3xl text-on-surface font-extrabold">
+              {{ prod.preco | currency: 'BRL' }}
+            </span>
+          }
+        </div>
+
+        <!-- Sabores -->
+        @if (prod.sabores.length > 0) {
+          <div class="flex flex-col gap-2">
+            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
+              Escolha o sabor
+            </span>
+            <div class="flex flex-wrap gap-2">
+              @for (sabor of prod.sabores; track sabor.id) {
+                <button
+                  type="button"
+                  (click)="saborSelecionado.set(sabor.nome)"
+                  class="px-4 py-2 rounded-xl font-title-sm text-title-sm transition-all cursor-pointer"
+                  [class]="
+                    saborSelecionado() === sabor.nome
+                      ? 'bg-[#dcfce7] text-[#14532d] border border-[#15803d]/50 font-bold shadow-xs'
+                      : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
+                  "
+                >
+                  {{ sabor.nome }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Estoque, Quantidade e Botão Comprar -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+          @if (prod.ativo && prod.estoque > 0) {
+            <div class="inline-flex items-center rounded-xl bg-surface-container-low border border-outline-variant/40 p-1 self-start">
+              <button
+                type="button"
+                (click)="alterarQuantidade(-1)"
+                [disabled]="quantidade() <= 1"
+                class="w-10 h-10 rounded-lg hover:bg-surface-container disabled:opacity-40 flex items-center justify-center cursor-pointer"
+                aria-label="Diminuir quantidade"
+              >
+                <span class="material-symbols-outlined text-[18px]">remove</span>
+              </button>
+              <span class="w-12 text-center font-title-md text-title-md font-bold">{{ quantidade() }}</span>
+              <button
+                type="button"
+                (click)="alterarQuantidade(1)"
+                [disabled]="quantidade() >= prod.estoque"
+                class="w-10 h-10 rounded-lg hover:bg-surface-container disabled:opacity-40 flex items-center justify-center cursor-pointer"
+                aria-label="Aumentar quantidade"
+              >
+                <span class="material-symbols-outlined text-[18px]">add</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="adicionarAoCarrinho()"
+              class="flex-1 h-12 px-6 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[22px]">add_shopping_cart</span>
+              <span>Adicionar ao carrinho</span>
+            </button>
+          } @else {
+            <div class="p-4 rounded-xl bg-error-container text-on-error-container font-title-sm text-title-sm font-bold">
+              Produto temporariamente esgotado
+            </div>
+          }
+        </div>
+
+        <span class="font-body-sm text-body-sm text-on-surface-variant">
+          @if (prod.ativo && prod.estoque > 0) {
+            Disponível em estoque ({{ prod.estoque }} {{ prod.estoque === 1 ? 'unidade' : 'unidades' }})
+          }
+        </span>
+      </div>
+    </section>
+
+    <!-- Produtos Semelhantes -->
+    @if (semelhantes().length > 0) {
+      <section class="flex flex-col gap-space-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">
+            Produtos semelhantes
+          </h2>
+          <a routerLink="/loja" class="font-title-sm text-title-sm text-primary hover:underline">
+            Ver todos
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+          @for (item of semelhantes(); track item.id) {
+            <a
+              [routerLink]="['/loja/produto', item.id]"
+              class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-md shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col gap-3 group"
+            >
+              <div class="h-36 rounded-xl bg-gradient-to-br from-[#e8f8ea] to-[#d7e6da] flex items-center justify-center p-3">
+                @if (urlImagem(item); as imgSem) {
+                  <img [src]="imgSem" [alt]="item.nome" class="w-24 h-24 object-contain rounded-lg bg-white p-1" />
+                } @else {
+                  <span class="font-headline-md font-extrabold text-[#15803d]">
+                    {{ item.marca.nome.slice(0, 2).toUpperCase() }}
+                  </span>
+                }
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-primary uppercase font-bold">{{ item.marca.nome }}</span>
+                <h3 class="font-title-sm text-title-sm text-on-surface font-bold line-clamp-2 group-hover:text-primary transition-colors">
+                  {{ item.nome }}
+                </h3>
+                @if (item.precoPromocional) {
+                  <div class="flex items-baseline gap-2 pt-1">
+                    <span class="font-label-sm text-on-surface-variant line-through">{{ item.preco | currency: 'BRL' }}</span>
+                    <span class="font-title-md text-[#15803d] font-extrabold">{{ item.precoPromocional | currency: 'BRL' }}</span>
+                  </div>
+                } @else {
+                  <span class="font-title-md text-on-surface font-extrabold pt-1">{{ item.preco | currency: 'BRL' }}</span>
+                }
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

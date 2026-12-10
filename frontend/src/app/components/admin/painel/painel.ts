@@ -109,9 +109,9 @@ export class Painel implements OnInit {
     const itens: AtividadeRecente[] = [];
     for (const p of this.produtosAmostra().slice(0, 3)) {
       itens.push({
-        codigo: `#PRD-${String(p.id).padStart(3, '0')}`,
+        codigo: `#${String(p.id).padStart(3, '0')}`,
         entidade: p.nome,
-        modulo: 'Produto (ManyToOne + ManyToMany)',
+        modulo: 'Produto',
         detalhe: `${p.marca.nome} · Estoque: ${p.estoque} un`,
         status: p.ativo ? 'Ativo' : 'Inativo',
         rota: `/admin/produtos/editar/${p.id}`,
@@ -119,9 +119,9 @@ export class Painel implements OnInit {
     }
     for (const c of this.clientesAmostra().slice(0, 2)) {
       itens.push({
-        codigo: `#CLI-${String(c.id).padStart(3, '0')}`,
+        codigo: `#${String(c.id).padStart(3, '0')}`,
         entidade: c.nome,
-        modulo: 'Cliente (Pessoa + ViaCEP)',
+        modulo: 'Cliente',
         detalhe: `${c.endereco?.municipio?.nome ?? ''} / ${c.endereco?.municipio?.estado?.sigla ?? ''}`,
         status: c.ativo ? 'Ativo' : 'Inativo',
         rota: `/admin/clientes/editar/${c.id}`,
@@ -151,7 +151,7 @@ export class Painel implements OnInit {
         this.indicadores.set([
           {
             rotulo: 'Produtos',
-            subtitulo: 'Catálogo & SKUs',
+            subtitulo: 'Itens da Loja',
             valor: r.produtos.totalItems,
             icone: 'inventory_2',
             rota: '/admin/produtos',
@@ -159,43 +159,43 @@ export class Painel implements OnInit {
           },
           {
             rotulo: 'Categorias',
-            subtitulo: 'Taxonomia B2B',
+            subtitulo: 'Departamentos',
             valor: r.categorias.totalItems,
             icone: 'category',
             rota: '/admin/categorias',
-            destaque: 'Classificação nutricional',
+            destaque: 'Organização da vitrine',
           },
           {
             rotulo: 'Marcas',
-            subtitulo: 'Fabricantes Homologados',
+            subtitulo: 'Fabricantes',
             valor: r.marcas.totalItems,
             icone: 'verified',
             rota: '/admin/marcas',
-            destaque: 'CNPJ validado',
+            destaque: 'Marcas cadastradas',
           },
           {
             rotulo: 'Sabores',
-            subtitulo: 'Variações Sensoriais',
+            subtitulo: 'Opções de Sabor',
             valor: r.sabores.totalItems,
             icone: 'icecream',
             rota: '/admin/sabores',
-            destaque: 'Relação N:N com Produtos',
+            destaque: 'Sabores disponíveis',
           },
           {
             rotulo: 'Fornecedores',
-            subtitulo: 'Suprimento Industrial',
+            subtitulo: 'Parceiros',
             valor: r.fornecedores.totalItems,
             icone: 'local_shipping',
             rota: '/admin/fornecedores',
-            destaque: 'Rastreabilidade de lotes',
+            destaque: 'Fornecedores ativos',
           },
           {
             rotulo: 'Clientes',
-            subtitulo: 'Base B2B & Varejo',
+            subtitulo: 'Base de Clientes',
             valor: r.clientes.totalItems,
             icone: 'group',
             rota: '/admin/clientes',
-            destaque: 'Integração ViaCEP / IBGE',
+            destaque: 'Cadastros ativos',
           },
         ]);
         this.carregando.set(false);

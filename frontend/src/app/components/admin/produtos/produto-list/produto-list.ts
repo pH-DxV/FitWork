@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { Categoria } from '../../../../models/categoria.model';
@@ -21,15 +22,11 @@ import { confirmar } from '../../../../shared/confirmacao-dialog';
 import { mensagemDaApi } from '../../../../shared/erros-formulario';
 import { NotificacaoService } from '../../../../shared/notificacao.service';
 
-/**
- * Tela administrativa com relacionamento many-to-one (Produto -> Marca/Categoria/Fornecedor),
- * filtros por atributo e paginação feita no back-end.
- */
 @Component({
   selector: 'app-produto-list',
   imports: [
     RouterLink, CurrencyPipe, MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule,
-    MatSelectModule, MatButtonModule, MatIconModule,
+    MatSelectModule, MatButtonModule, MatIconModule, MatCheckboxModule,
   ],
   templateUrl: './produto-list.html',
 })
@@ -41,7 +38,7 @@ export class ProdutoList implements OnInit {
   private notificacao = inject(NotificacaoService);
   private temporizadorBusca?: ReturnType<typeof setTimeout>;
 
-  colunas = ['nome', 'marca', 'categoria', 'tipo', 'preco', 'estoque', 'situacao', 'acoes'];
+  colunas = ['selecionar', 'nome', 'marca', 'categoria', 'tipo', 'preco', 'estoque', 'situacao', 'acoes'];
 
   produtos = signal<Produto[]>([]);
   totalItems = signal(0);
@@ -49,6 +46,11 @@ export class ProdutoList implements OnInit {
   pageSize = signal(5);
   carregando = signal(false);
   erro = signal('');
+
+  selecionados = signal<number[]>([]);
+  campanhaNome = signal('');
+  campanhaDesconto = signal<number | null>(null);
+  aplicandoPromocao = signal(false);
 
   tipos = signal<TipoProteina[]>([]);
   categorias = signal<Categoria[]>([]);
@@ -153,6 +155,58 @@ export class ProdutoList implements OnInit {
 
   urlImagem(produto: Produto, download = false): string | null {
     return this.produtoService.urlImagem(produto, download);
+  }
+
+  estaSelecionado(id: number): boolean {
+    return this.selecionados().includes(id);
+  }
+
+  alternarSelecao(id: number): void {
+    this.selecionados.update((atual) =>
+      atual.includes(id) ? atual.filter((item) => item !== id) : [...atual, id],
+    );
+  }
+
+  todosDaPaginaSelecionados(): boolean {
+    const lista = this.produtos();
+    return lista.length > 0 && lista.every((p) => this.estaSelecionado(p.id));
+  }
+
+  alternarTodosDaPagina(): void {
+    const idsPagina = this.produtos().map((p) => p.id);
+    if (this.todosDaPaginaSelecionados()) {
+      this.selecionados.update((atual) => atual.filter((id) => !idsPagina.includes(id)));
+    } else {
+      this.selecionados.update((atual) => Array.from(new Set([...atual, ...idsPagina])));
+    }
+  }
+
+  aplicarPromocaoSelecionados(remover = false): void {
+    const ids = this.selecionados();
+    if (ids.length === 0) return;
+    const desconto = remover ? null : this.campanhaDesconto();
+    if (!remover && (!desconto || desconto <= 0 || desconto > 90)) {
+      this.notificacao.erro('Informe um percentual de desconto válido entre 1% e 90%.');
+      return;
+    }
+
+    this.aplicandoPromocao.set(true);
+    this.produtoService
+      .aplicarPromocaoEmLote(ids, desconto, remover ? null : this.campanhaNome().trim() || null)
+      .subscribe({
+        next: () => {
+          this.aplicandoPromocao.set(false);
+          this.selecionados.set([]);
+          this.notificacao.sucesso(
+            remover ? 'Promoção removida dos produtos selecionados.' : 'Campanha promocional aplicada com sucesso!',
+          );
+          this.carregar();
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.aplicandoPromocao.set(false);
+          this.notificacao.erro(mensagemDaApi(erro, 'Não foi possível atualizar a promoção dos produtos.'));
+        },
+      });
   }
 
   private recarregarDoInicio(): void {

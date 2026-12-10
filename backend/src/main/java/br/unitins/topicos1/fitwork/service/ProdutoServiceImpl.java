@@ -1,11 +1,13 @@
 package br.unitins.topicos1.fitwork.service;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
 import br.unitins.topicos1.fitwork.dto.PageResponse;
 import br.unitins.topicos1.fitwork.dto.ProdutoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.ProdutoResponseDTO;
+import br.unitins.topicos1.fitwork.dto.PromocaoLoteRequestDTO;
 import br.unitins.topicos1.fitwork.exception.ResourceNotFoundException;
 import br.unitins.topicos1.fitwork.exception.ValidationException;
 import br.unitins.topicos1.fitwork.mapper.ProdutoMapper;
@@ -190,6 +192,29 @@ public class ProdutoServiceImpl implements ProdutoService {
         produto.setMarca(marca);
         produto.setFornecedor(buscarFornecedor(dto.idFornecedor()));
         produto.setSabores(buscarSabores(dto.idsSabores()));
+
+        BigDecimal desconto = dto.percentualDesconto();
+        if (desconto != null && desconto.compareTo(BigDecimal.ZERO) > 0) {
+            produto.setPercentualDesconto(desconto);
+            produto.setNomePromocao(Textos.limparOuNulo(dto.nomePromocao()));
+        } else {
+            produto.setPercentualDesconto(null);
+            produto.setNomePromocao(null);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void aplicarPromocaoEmLote(PromocaoLoteRequestDTO dto) {
+        BigDecimal desconto = dto.percentualDesconto();
+        boolean temDesconto = desconto != null && desconto.compareTo(BigDecimal.ZERO) > 0;
+        String nomeCampanha = temDesconto ? Textos.limparOuNulo(dto.nomePromocao()) : null;
+
+        for (Long idProduto : dto.idsProdutos()) {
+            Produto produto = buscarProdutoOuFalhar(idProduto);
+            produto.setPercentualDesconto(temDesconto ? desconto : null);
+            produto.setNomePromocao(nomeCampanha);
+        }
     }
 
     private TipoProteina buscarTipoProteina(Long id) {

@@ -10,6 +10,7 @@ import {
   UsuarioAutenticado,
 } from '../models/auth.model';
 import { Cliente, Endereco, Telefone } from '../models/cliente.model';
+import { CarrinhoService } from './carrinho.service';
 
 export interface UsuarioSessao {
   id: number;
@@ -65,6 +66,7 @@ const ENDERECO_INSTITUCIONAL_PADRAO: Endereco = {
 @Injectable({ providedIn: 'root' })
 export class SessaoService {
   private readonly http = inject(HttpClient);
+  private readonly carrinho = inject(CarrinhoService);
   private readonly url = `${API_URL}/auth`;
 
   private readonly tokenAcesso = signal<string | null>(null);
@@ -210,13 +212,18 @@ export class SessaoService {
   sair(): Observable<void> {
     return this.http.post<void>(`${this.url}/logout`, null, { withCredentials: true }).pipe(
       catchError(() => of(undefined)),
-      finalize(() => this.limparSessaoLocal()),
+      finalize(() => {
+        this.carrinho.limpar();
+        this.definirUltimoUsuario(null);
+        this.limparSessaoLocal();
+      }),
     );
   }
 
   limparSessaoLocal(): void {
     this.tokenAcesso.set(null);
     this.contaAutenticada.set(null);
+    this.pedidos.set([]);
     this.definirMarcadorSessao(false);
   }
 
@@ -240,9 +247,36 @@ export class SessaoService {
   }
 
   private aplicarSessao(resposta: AuthResponse): void {
+    const usuarioAnterior = this.obterUltimoUsuario();
+    const novoUsuario = resposta.usuario.keycloakId || resposta.usuario.email;
+    if (usuarioAnterior && novoUsuario && usuarioAnterior !== novoUsuario) {
+      this.carrinho.limpar();
+    }
+    this.definirUltimoUsuario(novoUsuario);
     this.tokenAcesso.set(resposta.accessToken);
     this.contaAutenticada.set(resposta.usuario);
     this.definirMarcadorSessao(true);
+  }
+
+  private obterUltimoUsuario(): string | null {
+    try {
+      return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('fitwork.ultimo_usuario') : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private definirUltimoUsuario(id: string | null): void {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      if (id) {
+        sessionStorage.setItem('fitwork.ultimo_usuario', id);
+      } else {
+        sessionStorage.removeItem('fitwork.ultimo_usuario');
+      }
+    } catch {
+      // ignora ambientes sem sessionStorage
+    }
   }
 
   private possuiMarcadorSessao(): boolean {

@@ -102,10 +102,23 @@
             <input matInput type="number" step="1" min="0" formControlName="estoque" />
             <mat-error>{{ mensagemErro('estoque') }}</mat-error>
           </mat-form-field>
+
+          <mat-form-field appearance="outline" class="c2">
+            <mat-label>Desconto promocional (% opcional)</mat-label>
+            <input matInput type="number" step="1" min="0" max="90" formControlName="percentualDesconto" placeholder="Ex: 15" />
+            <mat-hint>Deixe vazio ou 0 para exibir apenas o preço normal</mat-hint>
+            <mat-error>{{ mensagemErro('percentualDesconto') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="c2">
+            <mat-label>Nome da campanha / oferta (opcional)</mat-label>
+            <input matInput formControlName="nomePromocao" maxlength="80" placeholder="Ex: Black Friday, Natal, Semana do Whey" />
+            <mat-error>{{ mensagemErro('nomePromocao') }}</mat-error>
+          </mat-form-field>
         </div>
       </section>
 
-      <!-- CARD 2: CLASSIFICAÇÃO NUTRICIONAL E VÍNCULOS UML -->
+      <!-- CARD 2: CLASSIFICAÇÃO E SABORES -->
       <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-xs flex flex-col gap-space-md">
         <div class="flex items-center gap-2.5 pb-space-sm border-b border-outline-variant/20">
           <span class="w-7 h-7 rounded-lg bg-[#dcfce7] text-[#15803d] font-title-sm font-bold flex items-center justify-center">
@@ -113,10 +126,10 @@
           </span>
           <div>
             <h2 class="font-title-lg text-title-lg text-on-surface font-bold">
-              Classificação Nutricional, Fornecedor &amp; Sabores
+              Classificação, Fornecedor &amp; Sabores
             </h2>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
-              Relacionamentos ManyToOne (Marca, Categoria, Fornecedor) e ManyToMany (Sabores)
+              Escolha o tipo de proteína, marca, categoria, fornecedor e os sabores disponíveis
             </p>
           </div>
         </div>

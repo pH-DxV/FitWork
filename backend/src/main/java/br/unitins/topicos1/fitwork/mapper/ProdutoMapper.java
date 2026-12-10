@@ -34,6 +34,9 @@ public final class ProdutoMapper {
                         .map(SaborMapper::toResponse)
                         .toList(),
                 temImagem ? produto.getImagemNome() : null,
-                imagemUrl);
+                imagemUrl,
+                produto.getPercentualDesconto(),
+                produto.getPrecoPromocional(),
+                produto.getNomePromocao());
     }
 }

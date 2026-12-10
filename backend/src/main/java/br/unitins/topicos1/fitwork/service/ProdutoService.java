@@ -3,6 +3,7 @@ package br.unitins.topicos1.fitwork.service;
 import br.unitins.topicos1.fitwork.dto.PageResponse;
 import br.unitins.topicos1.fitwork.dto.ProdutoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.ProdutoResponseDTO;
+import br.unitins.topicos1.fitwork.dto.PromocaoLoteRequestDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -29,6 +30,8 @@ public interface ProdutoService {
     ProdutoResponseDTO create(@NotNull(message = "Os dados devem ser informados.") @Valid ProdutoRequestDTO dto);
 
     ProdutoResponseDTO update(long id, @NotNull(message = "Os dados devem ser informados.") @Valid ProdutoRequestDTO dto);
+
+    void aplicarPromocaoEmLote(@NotNull(message = "Os dados da promoção devem ser informados.") @Valid PromocaoLoteRequestDTO dto);
 
     void delete(long id);
 

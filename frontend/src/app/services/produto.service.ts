@@ -35,6 +35,18 @@ export class ProdutoService {
     return this.http.put<Produto>(`${this.url}/${id}`, dados);
   }
 
+  aplicarPromocaoEmLote(
+    idsProdutos: number[],
+    percentualDesconto: number | null,
+    nomePromocao: string | null,
+  ): Observable<void> {
+    return this.http.patch<void>(`${this.url}/promocao`, {
+      idsProdutos,
+      percentualDesconto,
+      nomePromocao,
+    });
+  }
+
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }

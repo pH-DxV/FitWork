@@ -17,34 +17,43 @@ import { SaborForm } from './components/admin/sabores/sabor-form/sabor-form';
 import { SaborList } from './components/admin/sabores/sabor-list/sabor-list';
 import { Carrinho } from './components/loja/carrinho/carrinho';
 import { Catalogo } from './components/loja/catalogo/catalogo';
+import { HistoricoPedidos } from './components/loja/historico-pedidos/historico-pedidos';
 import { LojaLayout } from './components/loja/loja-layout/loja-layout';
 import { Login } from './components/loja/login/login';
 import { Pagamento } from './components/loja/pagamento/pagamento';
 import { Perfil } from './components/loja/perfil/perfil';
+import { ProdutoDetalhe } from './components/loja/produto-detalhe/produto-detalhe';
 import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'loja', pathMatch: 'full' },
 
-  // ---------- e-commerce (vitrine pública & áreas autenticadas do cliente) ----------
+  // ---------- loja (vitrine pública & áreas autenticadas do cliente) ----------
   {
     path: 'loja',
     component: LojaLayout,
     children: [
-      { path: '', component: Catalogo, title: 'FitWork | Vitrine & Loja Oficial' },
-      { path: 'carrinho', component: Carrinho, title: 'FitWork | Cotação B2B & Carrinho' },
-      { path: 'login', component: Login, title: 'FitWork | Acesso Corporativo & Lojista' },
+      { path: '', component: Catalogo, title: 'FitWork | Suplementos Nutricionais' },
+      { path: 'produto/:id', component: ProdutoDetalhe, title: 'FitWork | Detalhes do Produto' },
+      { path: 'carrinho', component: Carrinho, title: 'FitWork | Meu Carrinho' },
+      { path: 'login', component: Login, title: 'FitWork | Entrar ou Cadastrar' },
       {
         path: 'pagamento',
         component: Pagamento,
         canActivate: [authGuard],
-        title: 'FitWork | Checkout & Faturamento B2B',
+        title: 'FitWork | Entrega e Pagamento',
       },
       {
         path: 'perfil',
         component: Perfil,
         canActivate: [authGuard],
-        title: 'FitWork | Portal do Cliente & Meus Pedidos',
+        title: 'FitWork | Meu Perfil',
+      },
+      {
+        path: 'pedidos',
+        component: HistoricoPedidos,
+        canActivate: [authGuard],
+        title: 'FitWork | Histórico de Compras',
       },
     ],
   },

@@ -19,6 +19,9 @@ export interface Produto {
   sabores: Sabor[];
   nomeImagem?: string | null;
   imagemUrl?: string | null;
+  percentualDesconto?: number | null;
+  precoPromocional?: number | null;
+  nomePromocao?: string | null;
 }
 
 export interface ProdutoRequest {
@@ -33,6 +36,8 @@ export interface ProdutoRequest {
   idMarca: number;
   idFornecedor: number;
   idsSabores: number[];
+  percentualDesconto?: number | null;
+  nomePromocao?: string | null;
 }
 
 export interface FiltroProduto {

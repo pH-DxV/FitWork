@@ -11,11 +11,11 @@
         </span>
         <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
           <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
-          {{ totalItems() }} SKUs registrados
+          {{ totalItems() }} produtos cadastrados
         </span>
       </div>
       <p class="font-body-md text-body-md text-on-surface-variant">
-        Cadastro de suplementos com marca, categoria, fornecedor, tipo de proteína e sabores vinculados.
+        Cadastre suplementos, configure promoções por campanha e gerencie o estoque da loja.
       </p>
     </div>
 
@@ -125,9 +125,71 @@
       </div>
     }
 
+    @if (selecionados().length > 0) {
+      <div class="px-space-lg py-3 bg-[#dcfce7]/60 border-b border-[#15803d]/25 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#15803d] text-[20px]">local_offer</span>
+          <strong class="font-title-sm text-title-sm text-[#14532d]">
+            {{ selecionados().length }} {{ selecionados().length === 1 ? 'produto selecionado' : 'produtos selecionados' }}
+          </strong>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            [value]="campanhaNome()"
+            (input)="campanhaNome.set($any($event.target).value)"
+            placeholder="Campanha (ex: Black Friday)"
+            class="h-9 px-3 rounded-lg bg-white border border-outline-variant/40 text-on-surface font-body-sm text-body-sm"
+          />
+          <input
+            type="number"
+            min="1"
+            max="90"
+            [value]="campanhaDesconto() ?? ''"
+            (input)="campanhaDesconto.set($any($event.target).value ? +$any($event.target).value : null)"
+            placeholder="% Desconto"
+            class="w-28 h-9 px-3 rounded-lg bg-white border border-outline-variant/40 text-on-surface font-body-sm text-body-sm"
+          />
+          <button
+            type="button"
+            [disabled]="aplicandoPromocao()"
+            (click)="aplicarPromocaoSelecionados(false)"
+            class="h-9 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-bold cursor-pointer"
+          >
+            Aplicar Promoção
+          </button>
+          <button
+            type="button"
+            [disabled]="aplicandoPromocao()"
+            (click)="aplicarPromocaoSelecionados(true)"
+            class="h-9 px-3 rounded-lg bg-white hover:bg-surface-container text-on-surface-variant border border-outline-variant/40 font-label-md text-label-md cursor-pointer"
+          >
+            Remover Promoção
+          </button>
+        </div>
+      </div>
+    }
+
     <!-- Tabela Estilizada Material 3 -->
     <div class="tabela-container">
       <table mat-table [dataSource]="produtos()" class="tabela">
+        <ng-container matColumnDef="selecionar">
+          <th mat-header-cell *matHeaderCellDef>
+            <mat-checkbox
+              [checked]="todosDaPaginaSelecionados()"
+              (change)="alternarTodosDaPagina()"
+              aria-label="Selecionar todos os produtos da página"
+            />
+          </th>
+          <td mat-cell *matCellDef="let produto">
+            <mat-checkbox
+              [checked]="estaSelecionado(produto.id)"
+              (change)="alternarSelecao(produto.id)"
+              aria-label="Selecionar produto"
+            />
+          </td>
+        </ng-container>
+
         <ng-container matColumnDef="nome">
           <th mat-header-cell *matHeaderCellDef>Produto</th>
           <td mat-cell *matCellDef="let produto">
@@ -186,7 +248,19 @@
         <ng-container matColumnDef="preco">
           <th mat-header-cell *matHeaderCellDef class="numero">Preço</th>
           <td mat-cell *matCellDef="let produto" class="numero font-title-sm text-primary-container font-bold">
-            {{ produto.preco | currency: 'BRL' }}
+            @if (produto.precoPromocional) {
+              <div class="flex flex-col items-end">
+                <span class="text-[11px] text-on-surface-variant line-through font-normal">
+                  {{ produto.preco | currency: 'BRL' }}
+                </span>
+                <span class="text-[#15803d]">{{ produto.precoPromocional | currency: 'BRL' }}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#dcfce7] text-[#14532d]">
+                  -{{ produto.percentualDesconto }}% {{ produto.nomePromocao || 'Oferta' }}
+                </span>
+              </div>
+            } @else {
+              {{ produto.preco | currency: 'BRL' }}
+            }
           </td>
         </ng-container>
 

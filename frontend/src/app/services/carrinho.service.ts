@@ -10,18 +10,24 @@ export interface ItemCarrinho {
 export const VALOR_FRETE = 19.9;
 export const FRETE_GRATIS_A_PARTIR = 199;
 
+export function precoEfetivoProduto(produto: Produto): number {
+  return produto.precoPromocional ?? produto.preco;
+}
+
 /**
- * Carrinho de compras da loja (protótipo): mantido em memória com signals
- * e salvo no localStorage para não se perder ao recarregar a página.
+ * Carrinho de compras da loja: mantido em memória com signals e salvo apenas em sessionStorage
+ * (não persiste após fechar o navegador e é isolado por sessão/usuário).
  */
 @Injectable({ providedIn: 'root' })
 export class CarrinhoService {
-  private readonly chave = 'fitwork.carrinho';
+  private readonly chave = 'fitwork.carrinho.sessao';
 
-  itens = signal<ItemCarrinho[]>(this.lerDoNavegador());
+  itens = signal<ItemCarrinho[]>(this.lerDaSessao());
 
   quantidadeTotal = computed(() => this.itens().reduce((soma, item) => soma + item.quantidade, 0));
-  subtotal = computed(() => this.itens().reduce((soma, item) => soma + item.produto.preco * item.quantidade, 0));
+  subtotal = computed(() =>
+    this.itens().reduce((soma, item) => soma + precoEfetivoProduto(item.produto) * item.quantidade, 0),
+  );
   frete = computed(() => (this.subtotal() === 0 || this.subtotal() >= FRETE_GRATIS_A_PARTIR ? 0 : VALOR_FRETE));
   total = computed(() => this.subtotal() + this.frete());
 
@@ -58,15 +64,21 @@ export class CarrinhoService {
   private atualizar(itens: ItemCarrinho[]): void {
     this.itens.set(itens);
     try {
-      localStorage.setItem(this.chave, JSON.stringify(itens));
+      if (typeof sessionStorage === 'undefined') return;
+      if (itens.length === 0) {
+        sessionStorage.removeItem(this.chave);
+      } else {
+        sessionStorage.setItem(this.chave, JSON.stringify(itens));
+      }
     } catch {
       // armazenamento indisponível: o carrinho continua funcionando em memória
     }
   }
 
-  private lerDoNavegador(): ItemCarrinho[] {
+  private lerDaSessao(): ItemCarrinho[] {
     try {
-      return JSON.parse(localStorage.getItem(this.chave) ?? '[]') as ItemCarrinho[];
+      if (typeof sessionStorage === 'undefined') return [];
+      return JSON.parse(sessionStorage.getItem(this.chave) ?? '[]') as ItemCarrinho[];
     } catch {
       return [];
     }

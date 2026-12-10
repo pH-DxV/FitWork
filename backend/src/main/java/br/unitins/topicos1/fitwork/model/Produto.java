@@ -65,6 +65,12 @@ public class Produto extends DefaultEntity {
     @Column(length = 80)
     private String imagemContentType;
 
+    @Column(precision = 5, scale = 2)
+    private BigDecimal percentualDesconto;
+
+    @Column(length = 80)
+    private String nomePromocao;
+
     public String getNome() {
         return nome;
     }
@@ -178,5 +184,30 @@ public class Produto extends DefaultEntity {
 
     public void setImagemContentType(String imagemContentType) {
         this.imagemContentType = imagemContentType;
+    }
+
+    public BigDecimal getPercentualDesconto() {
+        return percentualDesconto;
+    }
+
+    public void setPercentualDesconto(BigDecimal percentualDesconto) {
+        this.percentualDesconto = percentualDesconto;
+    }
+
+    public String getNomePromocao() {
+        return nomePromocao;
+    }
+
+    public void setNomePromocao(String nomePromocao) {
+        this.nomePromocao = nomePromocao;
+    }
+
+    public BigDecimal getPrecoPromocional() {
+        if (preco == null || percentualDesconto == null || percentualDesconto.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+        BigDecimal fator = BigDecimal.ONE.subtract(
+                percentualDesconto.divide(new BigDecimal("100"), 4, java.math.RoundingMode.HALF_UP));
+        return preco.multiply(fator).setScale(2, java.math.RoundingMode.HALF_UP);
     }
 }

@@ -99,6 +99,8 @@ export class ProdutoForm implements OnInit {
     idFornecedor: this.fb.control<number | null>(null, Validators.required),
     idsSabores: this.fb.nonNullable.control<number[]>([]),
     ativo: this.fb.nonNullable.control(true),
+    percentualDesconto: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(90)]),
+    nomePromocao: this.fb.nonNullable.control('', Validators.maxLength(80)),
   });
 
   mensagemErro = (campo: string) => mensagemErro(this.form.get(campo));
@@ -135,6 +137,8 @@ export class ProdutoForm implements OnInit {
           preco: produto.preco,
           pesoGramas: produto.pesoGramas,
           estoque: produto.estoque,
+          percentualDesconto: produto.percentualDesconto ?? null,
+          nomePromocao: produto.nomePromocao ?? '',
           idTipoProteina: produto.tipoProteina.id,
           idCategoria: produto.categoria.id,
           idMarca: produto.marca.id,
@@ -266,6 +270,8 @@ export class ProdutoForm implements OnInit {
       idFornecedor: valores.idFornecedor!,
       idsSabores: valores.idsSabores,
       ativo: valores.ativo,
+      percentualDesconto: valores.percentualDesconto && valores.percentualDesconto > 0 ? valores.percentualDesconto : null,
+      nomePromocao: valores.percentualDesconto && valores.percentualDesconto > 0 ? valores.nomePromocao.trim() || null : null,
     };
 
     const requisicaoBase: Observable<Produto> = this.id()

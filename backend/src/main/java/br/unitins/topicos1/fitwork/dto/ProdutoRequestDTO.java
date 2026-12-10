@@ -48,6 +48,28 @@ public record ProdutoRequestDTO(
     @NotNull(message = "O fornecedor deve ser informado.")
     Long idFornecedor,
 
-    Set<Long> idsSabores
+    Set<Long> idsSabores,
+
+    @jakarta.validation.constraints.DecimalMin(value = "0.00", message = "O desconto não pode ser negativo.")
+    @jakarta.validation.constraints.DecimalMax(value = "90.00", message = "O desconto máximo permitido é 90%.")
+    BigDecimal percentualDesconto,
+
+    @Length(max = 80, message = "O nome da promoção deve conter no máximo 80 caracteres.")
+    String nomePromocao
 ) {
+    public ProdutoRequestDTO(
+            String nome,
+            String descricao,
+            BigDecimal preco,
+            Integer pesoGramas,
+            Integer estoque,
+            Long idTipoProteina,
+            Boolean ativo,
+            Long idCategoria,
+            Long idMarca,
+            Long idFornecedor,
+            Set<Long> idsSabores) {
+        this(nome, descricao, preco, pesoGramas, estoque, idTipoProteina, ativo,
+                idCategoria, idMarca, idFornecedor, idsSabores, null, null);
+    }
 }

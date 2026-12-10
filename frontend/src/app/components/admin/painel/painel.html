@@ -4,14 +4,14 @@
     <div class="flex flex-col gap-1">
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
-          Painel Geral
+          Painel da Loja
         </h1>
         <span class="px-3 py-0.5 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold uppercase">
-          Visão Consolidada ERP
+          Visão Geral
         </span>
       </div>
       <p class="font-body-md text-body-md text-on-surface-variant">
-        Monitoramento executivo de catálogo, estoque, fornecedores homologados e cobertura nacional ViaCEP.
+        Acompanhe produtos, estoque, fornecedores e clientes da sua loja em um só lugar.
       </p>
     </div>
 
@@ -40,31 +40,37 @@
     </div>
   </section>
 
-  <!-- HERO BANNER INSTITUCIONAL (27 Estados & 100% UML) -->
+  <!-- BANNER DE BOAS-VINDAS DO ADMINISTRADOR -->
   <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#00210a] via-[#121e16] to-[#005323] text-white p-space-xl shadow-lg">
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
       <div class="flex flex-col gap-2 max-w-2xl">
         <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-white/10 text-[#95f8a7] font-label-sm text-label-sm uppercase tracking-wider">
-          <span class="material-symbols-outlined text-[14px]">verified_user</span>
-          <span>Arquitetura Quarkus + Angular · Padrão RFC 7807</span>
+          <span class="material-symbols-outlined text-[14px]">storefront</span>
+          <span>Administração FitWork</span>
         </span>
         <h2 class="font-headline-md sm:text-3xl font-extrabold tracking-tight text-white">
-          Gestão Integrada do Catálogo de Suplementos FitWork
+          Controle completo do catálogo, promoções e entregas
         </h2>
         <p class="font-body-md text-body-md text-white/80 leading-relaxed">
-          Controle unificado das entidades de domínio com integridade referencial ativa, validação de CNPJ/CPF e endereçamento estruturado por Município, Estado e Região.
+          Cadastre suplementos, configure campanhas de desconto, acompanhe a validade dos lotes em estoque e gerencie os clientes de todo o Brasil.
         </p>
       </div>
 
       <div class="flex items-center gap-4 shrink-0">
-        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center min-w-[125px]">
-          <span class="font-display-md text-3xl font-extrabold text-[#95f8a7] leading-none">27</span>
-          <span class="font-label-sm text-label-sm text-white/80 uppercase tracking-wider mt-1">Estados (UF)</span>
-        </div>
-        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center min-w-[125px]">
-          <span class="font-display-md text-3xl font-extrabold text-[#95f8a7] leading-none">100%</span>
-          <span class="font-label-sm text-label-sm text-white/80 uppercase tracking-wider mt-1">Modelo UML</span>
-        </div>
+        <a
+          routerLink="/admin/produtos"
+          class="p-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center min-w-[135px] transition-colors"
+        >
+          <span class="material-symbols-outlined text-3xl text-[#95f8a7] leading-none">local_offer</span>
+          <span class="font-label-sm text-label-sm text-white/90 uppercase tracking-wider mt-2">Promoções</span>
+        </a>
+        <a
+          routerLink="/admin/estoque"
+          class="p-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center min-w-[135px] transition-colors"
+        >
+          <span class="material-symbols-outlined text-3xl text-[#95f8a7] leading-none">inventory</span>
+          <span class="font-label-sm text-label-sm text-white/90 uppercase tracking-wider mt-2">Estoque</span>
+        </a>
       </div>
     </div>
   </section>
@@ -150,7 +156,7 @@
             <div class="flex items-center justify-between font-title-sm text-title-sm">
               <span class="text-on-surface font-semibold">{{ item.nome }}</span>
               <span class="text-on-surface-variant">
-                <strong class="text-on-surface">{{ item.percentual }}%</strong> ({{ item.quantidade }} SKUs)
+                <strong class="text-on-surface">{{ item.percentual }}%</strong> ({{ item.quantidade }} produtos)
               </span>
             </div>
             <div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">

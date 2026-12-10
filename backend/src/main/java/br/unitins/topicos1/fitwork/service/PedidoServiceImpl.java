@@ -120,7 +120,8 @@ public class PedidoServiceImpl implements PedidoService {
 
         for (ItemPedidoRequestDTO itemDto : dto.itens()) {
             Produto produto = produtosPorId.get(itemDto.idProduto());
-            BigDecimal precoUnitario = produto.getPreco();
+            BigDecimal precoPromocional = produto.getPrecoPromocional();
+            BigDecimal precoUnitario = precoPromocional != null ? precoPromocional : produto.getPreco();
             BigDecimal itemSubtotal = precoUnitario.multiply(BigDecimal.valueOf(itemDto.quantidade()))
                     .setScale(2, RoundingMode.HALF_UP);
 

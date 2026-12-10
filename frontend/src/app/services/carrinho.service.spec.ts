@@ -21,7 +21,7 @@ describe('CarrinhoService', () => {
   });
 
   beforeEach(() => {
-    localStorage.clear();
+    sessionStorage.clear();
     service = new CarrinhoService();
   });
 

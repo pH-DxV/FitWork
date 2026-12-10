@@ -3,7 +3,12 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CarrinhoService, FRETE_GRATIS_A_PARTIR, ItemCarrinho } from '../../../services/carrinho.service';
+import {
+  CarrinhoService,
+  FRETE_GRATIS_A_PARTIR,
+  ItemCarrinho,
+  precoEfetivoProduto,
+} from '../../../services/carrinho.service';
 import { SessaoService } from '../../../services/sessao.service';
 
 @Component({
@@ -32,6 +37,10 @@ export class Carrinho {
       .itens()
       .reduce((soma, item) => soma + item.produto.pesoGramas * item.quantidade, 0);
     return (gramas / 1000).toFixed(2).replace('.', ',');
+  }
+
+  precoUnitario(item: ItemCarrinho): number {
+    return precoEfetivoProduto(item.produto);
   }
 
   alterar(item: ItemCarrinho, delta: number): void {

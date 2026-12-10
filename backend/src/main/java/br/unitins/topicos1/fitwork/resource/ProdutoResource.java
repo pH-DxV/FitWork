@@ -9,6 +9,7 @@ import org.jboss.resteasy.reactive.multipart.FileUpload;
 import br.unitins.topicos1.fitwork.dto.PageResponse;
 import br.unitins.topicos1.fitwork.dto.ProdutoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.ProdutoResponseDTO;
+import br.unitins.topicos1.fitwork.dto.PromocaoLoteRequestDTO;
 import br.unitins.topicos1.fitwork.exception.ValidationException;
 import br.unitins.topicos1.fitwork.service.ArquivoArmazenado;
 import br.unitins.topicos1.fitwork.service.ProdutoService;
@@ -80,6 +81,15 @@ public class ProdutoResource {
             @PathParam("id") @Positive(message = "O id deve ser positivo.") Long id,
             @NotNull(message = "Os dados devem ser informados.") @Valid ProdutoRequestDTO dto) {
         return service.update(id, dto);
+    }
+
+    @PATCH
+    @Path("/promocao")
+    @RolesAllowed("ADMIN")
+    public Response aplicarPromocaoEmLote(
+            @NotNull(message = "Os dados da promoção devem ser informados.") @Valid PromocaoLoteRequestDTO dto) {
+        service.aplicarPromocaoEmLote(dto);
+        return Response.noContent().build();
     }
 
     @DELETE

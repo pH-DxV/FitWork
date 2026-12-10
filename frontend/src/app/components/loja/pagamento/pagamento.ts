@@ -9,7 +9,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { CarrinhoService, ItemCarrinho } from '../../../services/carrinho.service';
+import {
+  CarrinhoService,
+  ItemCarrinho,
+  precoEfetivoProduto,
+} from '../../../services/carrinho.service';
 import { CepService } from '../../../services/cep.service';
 import { PedidoService } from '../../../services/pedido.service';
 import { SessaoService } from '../../../services/sessao.service';
@@ -21,7 +25,6 @@ import { Validadores } from '../../../shared/validadores';
 type FormaPagamento = 'pix' | 'cartao' | 'boleto';
 type ModalidadeLogistica = 'rodonaves' | 'gollog';
 
-/** Tela de Checkout B2B e Confirmação do Pedido (Google Stitch 02 & 03). */
 @Component({
   selector: 'app-pagamento',
   imports: [
@@ -47,11 +50,13 @@ export class Pagamento implements OnInit {
   private router = inject(Router);
   carrinho = inject(CarrinhoService);
 
+  etapaAtual = signal<2 | 3>(2);
   buscandoCep = signal(false);
   salvando = signal(false);
   codigoIbge = signal<string | null>(null);
   avisoCep = signal('');
   pedidoConcluido = signal<string | null>(null);
+  statusPedidoCriado = signal('Aguardando pagamento');
   totalPago = signal(0);
   subtotalFaturado = signal(0);
   freteFaturado = signal(0);
@@ -61,7 +66,6 @@ export class Pagamento implements OnInit {
   dataEmissao = signal(new Date().toLocaleDateString('pt-BR'));
 
   readonly codigoBarrasBoleto = '34191.79001 01043.510047 91020.150008 8 98950000482500';
-  readonly chaveAcessoNfe = '3525 0348 9123 0100 0192 5500 1000 0294 1810 0294 1894';
 
   form = this.fb.nonNullable.group({
     cep: ['', [Validators.required, Validadores.cep]],
@@ -163,10 +167,35 @@ export class Pagamento implements OnInit {
     });
   }
 
+  precoUnitario(item: ItemCarrinho): number {
+    return precoEfetivoProduto(item.produto);
+  }
+
+  avancarParaPagamento(): void {
+    const camposEntrega = ['cep', 'logradouro', 'numero', 'bairro', 'cidade', 'uf'];
+    let invalido = false;
+    for (const campo of camposEntrega) {
+      const ctrl = this.form.get(campo);
+      if (ctrl && ctrl.invalid) {
+        ctrl.markAsTouched();
+        invalido = true;
+      }
+    }
+    if (invalido) {
+      this.notificacao.erro('Preencha todos os campos obrigatórios do endereço de entrega.');
+      return;
+    }
+    this.etapaAtual.set(3);
+  }
+
+  voltarParaEntrega(): void {
+    this.etapaAtual.set(2);
+  }
+
   confirmar(): void {
     if (this.form.invalid || this.carrinho.itens().length === 0 || this.salvando()) {
       this.form.markAllAsTouched();
-      this.notificacao.erro('Verifique os campos obrigatórios de endereço e faturamento.');
+      this.notificacao.erro('Verifique os campos obrigatórios antes de confirmar o pedido.');
       return;
     }
 
@@ -205,6 +234,7 @@ export class Pagamento implements OnInit {
           this.freteFaturado.set(pedido.valorFrete);
           this.descontoFaturado.set(pedido.desconto);
           this.totalPago.set(pedido.valorTotal);
+          this.statusPedidoCriado.set(pedido.status.nome);
           this.dataEmissao.set(new Date(pedido.dataCadastro).toLocaleDateString('pt-BR'));
 
           this.sessao.registrarPedido({
@@ -217,7 +247,7 @@ export class Pagamento implements OnInit {
           });
           this.carrinho.limpar();
           this.pedidoConcluido.set(pedido.numero);
-          this.notificacao.sucesso(`Pedido #${pedido.numero} faturado e estoque reservado com sucesso!`);
+          this.notificacao.sucesso(`Pedido #${pedido.numero} confirmado com sucesso!`);
         },
         error: (erro: HttpErrorResponse) => {
           this.salvando.set(false);

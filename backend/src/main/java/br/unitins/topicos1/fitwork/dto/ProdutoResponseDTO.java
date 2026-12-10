@@ -19,6 +19,9 @@ public record ProdutoResponseDTO(
     FornecedorResponseDTO fornecedor,
     List<SaborResponseDTO> sabores,
     String nomeImagem,
-    String imagemUrl
+    String imagemUrl,
+    BigDecimal percentualDesconto,
+    BigDecimal precoPromocional,
+    String nomePromocao
 ) {
 }
