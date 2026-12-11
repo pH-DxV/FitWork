@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
 import { LoteRequest, LoteResponse } from '../models/lote.model';
-import { PageResponse } from '../models/page-response.model';
+import { Pagina } from '../models/pagina.model';
 
 @Injectable({ providedIn: 'root' })
 export class LoteService {
@@ -16,7 +16,7 @@ export class LoteService {
     idFornecedor: number | null = null,
     page = 0,
     pageSize = 50,
-  ): Observable<PageResponse<LoteResponse>> {
+  ): Observable<Pagina<LoteResponse>> {
     let params = new HttpParams()
       .set('page', String(page))
       .set('pageSize', String(pageSize));
@@ -29,7 +29,7 @@ export class LoteService {
     if (idFornecedor !== null) {
       params = params.set('idFornecedor', String(idFornecedor));
     }
-    return this.http.get<PageResponse<LoteResponse>>(this.url, { params });
+    return this.http.get<Pagina<LoteResponse>>(this.url, { params });
   }
 
   registrarEntrada(dados: LoteRequest): Observable<LoteResponse> {

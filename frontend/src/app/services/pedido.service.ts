@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
-import { PageResponse } from '../models/page-response.model';
+import { Pagina } from '../models/pagina.model';
 import { PedidoRequest, PedidoResponse } from '../models/pedido.model';
-import { criarParamsPaginacao } from './http-params';
+import { paginacao } from './http-params';
 
 @Injectable({ providedIn: 'root' })
 export class PedidoService {
@@ -15,15 +15,15 @@ export class PedidoService {
     return this.http.post<PedidoResponse>(this.url, dados);
   }
 
-  meusPedidos(page = 0, pageSize = 20): Observable<PageResponse<PedidoResponse>> {
-    return this.http.get<PageResponse<PedidoResponse>>(`${this.url}/me`, {
-      params: criarParamsPaginacao(page, pageSize),
+  meusPedidos(page = 0, pageSize = 20): Observable<Pagina<PedidoResponse>> {
+    return this.http.get<Pagina<PedidoResponse>>(`${this.url}/me`, {
+      params: paginacao(page, pageSize),
     });
   }
 
-  listarTodos(page = 0, pageSize = 20): Observable<PageResponse<PedidoResponse>> {
-    return this.http.get<PageResponse<PedidoResponse>>(this.url, {
-      params: criarParamsPaginacao(page, pageSize),
+  listarTodos(page = 0, pageSize = 20): Observable<Pagina<PedidoResponse>> {
+    return this.http.get<Pagina<PedidoResponse>>(this.url, {
+      params: paginacao(page, pageSize),
     });
   }
 
