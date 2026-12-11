@@ -20,7 +20,7 @@
             class="px-3 py-0.5 rounded-full font-label-sm text-label-sm font-bold"
             [class]="
               form.controls.ativo.value
-                ? 'bg-[#dcfce7] text-[#14532d]'
+                ? 'bg-[#cfe3d7] text-[#062817]'
                 : 'bg-surface-container-high text-on-surface-variant'
             "
           >
@@ -54,7 +54,7 @@
       <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-xs flex flex-col gap-space-md">
         <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/20">
           <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-[#dcfce7] text-[#15803d] font-title-sm font-bold flex items-center justify-center">
+            <span class="w-7 h-7 rounded-lg bg-[#cfe3d7] text-[#0b3d24] font-title-sm font-bold flex items-center justify-center">
               1
             </span>
             <div>
@@ -121,7 +121,7 @@
       <!-- CARD 2: CLASSIFICAÇÃO E SABORES -->
       <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-xs flex flex-col gap-space-md">
         <div class="flex items-center gap-2.5 pb-space-sm border-b border-outline-variant/20">
-          <span class="w-7 h-7 rounded-lg bg-[#dcfce7] text-[#15803d] font-title-sm font-bold flex items-center justify-center">
+          <span class="w-7 h-7 rounded-lg bg-[#cfe3d7] text-[#0b3d24] font-title-sm font-bold flex items-center justify-center">
             2
           </span>
           <div>
@@ -201,7 +201,7 @@
                   class="px-3 py-1.5 rounded-full font-label-md text-label-md transition-all flex items-center gap-1.5 cursor-pointer"
                   [class]="
                     saborSelecionado(sabor.id)
-                      ? 'bg-[#dcfce7] text-[#14532d] border border-[#15803d]/40 font-bold shadow-xs'
+                      ? 'bg-[#cfe3d7] text-[#062817] border border-[#0b3d24]/40 font-bold shadow-xs'
                       : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
                   "
                 >
@@ -233,7 +233,7 @@
       <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-xs flex flex-col gap-space-md">
         <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/20">
           <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-[#dcfce7] text-[#15803d] font-title-sm font-bold flex items-center justify-center">
+            <span class="w-7 h-7 rounded-lg bg-[#cfe3d7] text-[#0b3d24] font-title-sm font-bold flex items-center justify-center">
               3
             </span>
             <div>
@@ -359,16 +359,16 @@
               Prévia em Tempo Real (Vitrine)
             </span>
           </div>
-          <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm">
+          <span class="px-2 py-0.5 rounded bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm">
             Live Preview
           </span>
         </div>
 
         <!-- Mini Card B2B Dinâmico -->
         <div class="rounded-xl border border-outline-variant/30 overflow-hidden bg-surface-container-lowest shadow-xs">
-          <div class="h-36 bg-gradient-to-br from-[#e8f8ea] to-[#d7e6da] p-3 flex flex-col justify-between">
+          <div class="h-36 bg-gradient-to-br from-[#dce7e0] to-[#d7e6da] p-3 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="px-2 py-0.5 rounded bg-[#121e16] text-[#95f8a7] font-label-sm text-[10px] uppercase">
+              <span class="px-2 py-0.5 rounded bg-[#0b1911] text-[#6ee7b7] font-label-sm text-[10px] uppercase">
                 {{ nomeTipoSelecionado() }}
               </span>
               <span class="px-2 py-0.5 rounded bg-white/90 text-on-surface font-label-sm text-[10px] font-bold">
@@ -382,11 +382,11 @@
                 class="mx-auto w-16 h-16 rounded-xl object-contain bg-white p-1 shadow"
               />
             } @else {
-              <div class="mx-auto w-14 h-14 rounded-xl bg-gradient-to-br from-[#00652c] to-[#121e16] text-[#95f8a7] font-headline-sm font-extrabold flex items-center justify-center shadow">
+              <div class="mx-auto w-14 h-14 rounded-xl bg-gradient-to-br from-[#115e38] to-[#0b1911] text-[#6ee7b7] font-headline-sm font-extrabold flex items-center justify-center shadow">
                 {{ nomeMarcaSelecionada().slice(0, 2).toUpperCase() }}
               </div>
             }
-            <span class="font-label-sm text-[10px] text-[#14532d] font-bold">
+            <span class="font-label-sm text-[10px] text-[#062817] font-bold">
               Estoque: {{ form.controls.estoque.value ?? 0 }} un
             </span>
           </div>
@@ -405,7 +405,7 @@
             @if (saboresSelecionadosNomes().length > 0) {
               <div class="flex flex-wrap gap-1 pt-1">
                 @for (nomeSabor of saboresSelecionadosNomes(); track nomeSabor) {
-                  <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-[10px]">
+                  <span class="px-2 py-0.5 rounded bg-[#cfe3d7] text-[#062817] font-label-sm text-[10px]">
                     {{ nomeSabor }}
                   </span>
                 }

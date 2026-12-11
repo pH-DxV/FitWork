@@ -33,9 +33,9 @@
     <!-- Detalhes Principais do Produto -->
     <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg md:p-space-xl shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
       <!-- Imagem -->
-      <div class="lg:col-span-5 bg-gradient-to-br from-[#e8f8ea] via-[#e2f2e5] to-[#d7e6da] rounded-2xl p-8 flex flex-col items-center justify-center min-h-[360px] relative">
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#dce7e0] via-[#e2f2e5] to-[#d7e6da] rounded-2xl p-8 flex flex-col items-center justify-center min-h-[360px] relative">
         @if (prod.precoPromocional) {
-          <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#15803d] text-white font-label-sm text-label-sm font-bold shadow-sm">
+          <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#0b3d24] text-white font-label-sm text-label-sm font-bold shadow-sm">
             -{{ prod.percentualDesconto }}% {{ prod.nomePromocao || 'Oferta' }}
           </span>
         }
@@ -46,8 +46,8 @@
             class="w-72 h-72 rounded-2xl object-contain bg-white p-4 shadow-lg"
           />
         } @else {
-          <div class="w-48 h-48 rounded-3xl bg-gradient-to-br from-[#00652c] to-[#121e16] text-white shadow-xl flex flex-col items-center justify-center">
-            <span class="font-display-md text-5xl font-extrabold text-[#95f8a7]">
+          <div class="w-48 h-48 rounded-3xl bg-gradient-to-br from-[#115e38] to-[#0b1911] text-white shadow-xl flex flex-col items-center justify-center">
+            <span class="font-display-md text-5xl font-extrabold text-[#6ee7b7]">
               {{ prod.marca.nome.slice(0, 2).toUpperCase() }}
             </span>
             <span class="font-label-md text-white/80 uppercase tracking-widest mt-2">
@@ -60,7 +60,7 @@
       <!-- Informações e Compra -->
       <div class="lg:col-span-7 flex flex-col gap-space-md">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold uppercase">
+          <span class="px-3 py-1 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold uppercase">
             {{ prod.marca.nome }}
           </span>
           <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
@@ -86,10 +86,10 @@
               De {{ prod.preco | currency: 'BRL' }}
             </span>
             <div class="flex items-baseline gap-2">
-              <span class="font-display-md text-3xl text-[#15803d] font-extrabold">
+              <span class="font-display-md text-3xl text-[#0b3d24] font-extrabold">
                 {{ prod.precoPromocional | currency: 'BRL' }}
               </span>
-              <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+              <span class="px-2 py-0.5 rounded bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
                 {{ prod.percentualDesconto }}% OFF
               </span>
             </div>
@@ -114,7 +114,7 @@
                   class="px-4 py-2 rounded-xl font-title-sm text-title-sm transition-all cursor-pointer"
                   [class]="
                     saborSelecionado() === sabor.nome
-                      ? 'bg-[#dcfce7] text-[#14532d] border border-[#15803d]/50 font-bold shadow-xs'
+                      ? 'bg-[#cfe3d7] text-[#062817] border border-[#0b3d24]/50 font-bold shadow-xs'
                       : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
                   "
                 >
@@ -191,11 +191,11 @@
               [routerLink]="['/loja/produto', item.id]"
               class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-md shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col gap-3 group"
             >
-              <div class="h-36 rounded-xl bg-gradient-to-br from-[#e8f8ea] to-[#d7e6da] flex items-center justify-center p-3">
+              <div class="h-36 rounded-xl bg-gradient-to-br from-[#dce7e0] to-[#d7e6da] flex items-center justify-center p-3">
                 @if (urlImagem(item); as imgSem) {
                   <img [src]="imgSem" [alt]="item.nome" class="w-24 h-24 object-contain rounded-lg bg-white p-1" />
                 } @else {
-                  <span class="font-headline-md font-extrabold text-[#15803d]">
+                  <span class="font-headline-md font-extrabold text-[#0b3d24]">
                     {{ item.marca.nome.slice(0, 2).toUpperCase() }}
                   </span>
                 }
@@ -208,7 +208,7 @@
                 @if (item.precoPromocional) {
                   <div class="flex items-baseline gap-2 pt-1">
                     <span class="font-label-sm text-on-surface-variant line-through">{{ item.preco | currency: 'BRL' }}</span>
-                    <span class="font-title-md text-[#15803d] font-extrabold">{{ item.precoPromocional | currency: 'BRL' }}</span>
+                    <span class="font-title-md text-[#0b3d24] font-extrabold">{{ item.precoPromocional | currency: 'BRL' }}</span>
                   </div>
                 } @else {
                   <span class="font-title-md text-on-surface font-extrabold pt-1">{{ item.preco | currency: 'BRL' }}</span>

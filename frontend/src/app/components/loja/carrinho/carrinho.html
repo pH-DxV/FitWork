@@ -2,7 +2,7 @@
   <!-- ETAPAS DA COMPRA -->
   <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm">
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <div class="flex items-center gap-3 p-3 rounded-xl bg-[#dcfce7]/70 border border-[#15803d]/30">
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-[#cfe3d7]/70 border border-[#0b3d24]/30">
         <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-title-sm text-title-sm font-bold flex items-center justify-center shrink-0">
           1
         </div>
@@ -51,7 +51,7 @@
         <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
           Meu Carrinho
         </h1>
-        <span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+        <span class="px-3 py-1 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
           {{ carrinho.quantidadeTotal() }} {{ carrinho.quantidadeTotal() === 1 ? 'item' : 'itens' }}
         </span>
       </div>
@@ -105,7 +105,7 @@
     <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm flex flex-col gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-[#dcfce7] text-[#15803d] flex items-center justify-center shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-[#cfe3d7] text-[#0b3d24] flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined text-[20px]">local_shipping</span>
           </div>
           @if (faltaParaFreteGratis() > 0) {
@@ -114,7 +114,7 @@
               <strong>Frete Grátis</strong>!
             </span>
           } @else {
-            <span class="font-title-sm text-title-sm text-[#14532d] font-bold">
+            <span class="font-title-sm text-title-sm text-[#062817] font-bold">
               Parabéns! Você ganhou Frete Grátis neste pedido.
             </span>
           }
@@ -126,7 +126,7 @@
 
       <div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
         <div
-          class="h-full bg-gradient-to-r from-[#00652c] to-[#15803d] rounded-full transition-all duration-500"
+          class="h-full bg-gradient-to-r from-[#115e38] to-[#0b3d24] rounded-full transition-all duration-500"
           [style.width.%]="progressoFrete()"
         ></div>
       </div>
@@ -138,7 +138,7 @@
         @for (item of carrinho.itens(); track item.produto.id + '-' + (item.sabor ?? '')) {
           <article class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
             <div class="flex items-start gap-4 flex-1 min-w-0">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00652c] to-[#121e16] text-[#95f8a7] font-headline-sm text-headline-sm font-extrabold flex flex-col items-center justify-center shrink-0 shadow-sm">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#115e38] to-[#0b1911] text-[#6ee7b7] font-headline-sm text-headline-sm font-extrabold flex flex-col items-center justify-center shrink-0 shadow-sm">
                 <span>{{ item.produto.marca.nome.slice(0, 2).toUpperCase() }}</span>
                 <span class="text-[10px] text-white/80 font-normal">{{ item.produto.pesoGramas }}g</span>
               </div>
@@ -148,7 +148,7 @@
                   <span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm uppercase">
                     {{ item.produto.marca.nome }}
                   </span>
-                  <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm">
+                  <span class="px-2 py-0.5 rounded bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm">
                     {{ item.produto.tipoProteina.nome }}
                   </span>
                 </div>
@@ -240,7 +240,7 @@
             <div class="flex items-center justify-between text-on-surface-variant">
               <span>Frete estimado</span>
               @if (carrinho.frete() === 0) {
-                <span class="px-2 py-0.5 rounded bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+                <span class="px-2 py-0.5 rounded bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
                   GRÁTIS
                 </span>
               } @else {

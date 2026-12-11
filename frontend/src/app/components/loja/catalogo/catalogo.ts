@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,24 +10,26 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { Categoria } from '../../../models/categoria.model';
+import { Marca } from '../../../models/marca.model';
 import { Produto } from '../../../models/produto.model';
 import { TipoProteina } from '../../../models/tipo-proteina.model';
 import { CarrinhoService } from '../../../services/carrinho.service';
 import { CategoriaService } from '../../../services/categoria.service';
+import { MarcaService } from '../../../services/marca.service';
 import { ProdutoService } from '../../../services/produto.service';
 import { mensagemDaApi } from '../../../shared/erros-formulario';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 
 export type OrdemCatalogo = 'destaques' | 'menor_preco' | 'maior_preco' | 'nome_az';
+export type DietaFiltro = 'vegano' | 'vegetariano' | null;
+export type ObjetivoFiltro = 'ganho-massa' | 'emagrecimento' | 'energia' | 'recuperacao' | null;
 
-export interface SlideCarrossel {
-  tipo: 'banner' | 'produto';
-  etiqueta: string;
-  titulo: string;
-  subtitulo: string;
-  ctaTexto: string;
-  produto?: Produto;
-}
+const CATEGORIAS_POR_OBJETIVO: Record<Exclude<ObjetivoFiltro, null>, string[]> = {
+  'ganho-massa': ['whey', 'creatina', 'hipercalórico', 'caseína', 'albumina', 'aminoácidos', 'kit'],
+  emagrecimento: ['termogênico', 'proteína vegetal', 'whey', 'barra', 'gummies', 'bebidas'],
+  energia: ['pré-treino', 'carboidrato', 'eletrólitos', 'creatina', 'termogênico'],
+  recuperacao: ['multivitamínico', 'ômega', 'colágeno', 'probiótico', 'aminoácidos', 'creatina'],
+};
 
 @Component({
   selector: 'app-catalogo',
@@ -44,19 +46,19 @@ export interface SlideCarrossel {
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css',
 })
-export class Catalogo implements OnInit, OnDestroy {
+export class Catalogo implements OnInit {
   private produtoService = inject(ProdutoService);
   private categoriaService = inject(CategoriaService);
+  private marcaService = inject(MarcaService);
   private carrinho = inject(CarrinhoService);
   private notificacao = inject(NotificacaoService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private timerCarrossel?: ReturnType<typeof setInterval>;
 
   produtos = signal<Produto[]>([]);
-  destaques = signal<Produto[]>([]);
   tipos = signal<TipoProteina[]>([]);
   categorias = signal<Categoria[]>([]);
+  marcas = signal<Marca[]>([]);
   totalItems = signal(0);
   pageIndex = signal(0);
   pageSize = signal(9);
@@ -66,58 +68,77 @@ export class Catalogo implements OnInit, OnDestroy {
   busca = signal('');
   tipoSelecionado = signal<number | null>(null);
   categoriaSelecionada = signal<number | null>(null);
+  marcaSelecionada = signal<number | null>(null);
+  apenasOfertas = signal(false);
+  apenasNatal = signal(false);
+  dietaSelecionada = signal<DietaFiltro>(null);
+  objetivoSelecionado = signal<ObjetivoFiltro>(null);
   ordenacao = signal<OrdemCatalogo>('destaques');
+
   favoritos = signal<Record<number, boolean>>({});
   filtrosMobileAbertos = signal(false);
-  slideAtual = signal(0);
+  mostrarTodasCategorias = signal(false);
+  mostrarTodasMarcas = signal(false);
+
+  private categoriaNomePendente: string | null = null;
 
   /** sabor escolhido em cada card (id do produto -> nome do sabor) */
   saborEscolhido: Record<number, string> = {};
 
-  slidesCarrossel = computed<SlideCarrossel[]>(() => {
-    const slides: SlideCarrossel[] = [];
-    const emDestaque = this.destaques().filter((p) => p.ativo && p.estoque > 0);
-    const promocionais = emDestaque.filter((p) => !!p.precoPromocional);
-    const selecionados = (promocionais.length > 0 ? promocionais : emDestaque).slice(0, 3);
+  categoriasVisiveis = computed(() => {
+    const lista = this.categorias();
+    return this.mostrarTodasCategorias() ? lista : lista.slice(0, 5);
+  });
 
-    for (const prod of selecionados) {
-      slides.push({
-        tipo: 'produto',
-        etiqueta: prod.nomePromocao
-          ? `${prod.nomePromocao} · ${prod.percentualDesconto}% OFF`
-          : 'Mais pedido da loja',
-        titulo: prod.nome,
-        subtitulo:
-          prod.descricao ||
-          `${prod.marca.nome} · ${this.formatarPeso(prod.pesoGramas)} · ${prod.tipoProteina.nome}`,
-        ctaTexto: 'Ver produto',
-        produto: prod,
+  marcasVisiveis = computed(() => {
+    const lista = this.marcas();
+    return this.mostrarTodasMarcas() ? lista : lista.slice(0, 5);
+  });
+
+  temFiltrosAtivos = computed(
+    () =>
+      this.tipoSelecionado() !== null ||
+      this.categoriaSelecionada() !== null ||
+      this.marcaSelecionada() !== null ||
+      this.apenasOfertas() ||
+      this.apenasNatal() ||
+      this.dietaSelecionada() !== null ||
+      this.objetivoSelecionado() !== null ||
+      !!this.busca(),
+  );
+
+  produtosOrdenados = computed(() => {
+    let lista = [...this.produtos()];
+
+    if (this.apenasOfertas()) {
+      lista = lista.filter((p) => !!p.precoPromocional || (p.percentualDesconto ?? 0) > 0);
+    }
+
+    if (this.apenasNatal()) {
+      lista = lista.filter((p) => (p.nomePromocao ?? '').toLowerCase().includes('natal'));
+    }
+
+    const dieta = this.dietaSelecionada();
+    if (dieta === 'vegano') {
+      lista = lista.filter(
+        (p) =>
+          p.tipoProteina.id === 5 ||
+          p.categoria.nome.toLowerCase().includes('vegetal') ||
+          p.nome.toLowerCase().includes('vegan'),
+      );
+    } else if (dieta === 'vegetariano') {
+      lista = lista.filter((p) => p.tipoProteina.id !== 3 || !p.categoria.nome.toLowerCase().includes('colágeno'));
+    }
+
+    const objetivo = this.objetivoSelecionado();
+    if (objetivo) {
+      const termos = CATEGORIAS_POR_OBJETIVO[objetivo];
+      lista = lista.filter((p) => {
+        const texto = `${p.categoria.nome} ${p.nome} ${p.descricao ?? ''}`.toLowerCase();
+        return termos.some((t) => texto.includes(t));
       });
     }
 
-    slides.push({
-      tipo: 'banner',
-      etiqueta: 'Vantagem na entrega',
-      titulo: 'Frete Grátis acima de R$ 199,00',
-      subtitulo:
-        'Monte seu carrinho com seus suplementos favoritos e ganhe entrega gratuita para todo o Brasil.',
-      ctaTexto: 'Explorar produtos',
-    });
-
-    slides.push({
-      tipo: 'banner',
-      etiqueta: 'Desconto no pagamento',
-      titulo: '5% de desconto pagando no Pix',
-      subtitulo:
-        'Economize automaticamente ao escolher Pix na etapa de pagamento, com aprovação na hora.',
-      ctaTexto: 'Ver catálogo',
-    });
-
-    return slides;
-  });
-
-  produtosOrdenados = computed(() => {
-    const lista = [...this.produtos()];
     const ordem = this.ordenacao();
     if (ordem === 'menor_preco') {
       return lista.sort((a, b) => (a.precoPromocional ?? a.preco) - (b.precoPromocional ?? b.preco));
@@ -134,6 +155,34 @@ export class Catalogo implements OnInit, OnDestroy {
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.busca.set(params.get('busca') ?? '');
+
+      const marcaParam = params.get('marca');
+      this.marcaSelecionada.set(marcaParam ? Number(marcaParam) : null);
+
+      const filtroParam = params.get('filtro');
+      this.apenasOfertas.set(filtroParam === 'ofertas');
+
+      const dietaParam = params.get('dieta');
+      this.dietaSelecionada.set(
+        dietaParam === 'vegano' || dietaParam === 'vegetariano' ? dietaParam : null,
+      );
+
+      const objParam = params.get('objetivo') as ObjetivoFiltro;
+      this.objetivoSelecionado.set(
+        objParam && objParam in CATEGORIAS_POR_OBJETIVO ? objParam : null,
+      );
+
+      const ordParam = params.get('ordenacao') as OrdemCatalogo | null;
+      if (ordParam) this.ordenacao.set(ordParam);
+
+      const catParam = params.get('categoria');
+      if (catParam) {
+        this.resolverCategoriaPorParam(catParam);
+      } else {
+        this.categoriaNomePendente = null;
+        this.categoriaSelecionada.set(null);
+      }
+
       this.pageIndex.set(0);
       this.carregar();
     });
@@ -141,51 +190,63 @@ export class Catalogo implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.produtoService.listarTiposProteina().subscribe((lista) => this.tipos.set(lista));
-    this.categoriaService.listarTodos().subscribe((lista) => this.categorias.set(lista));
-    this.produtoService.listar({ ativo: true }, 0, 12).subscribe({
-      next: (pag) => this.destaques.set(pag.items),
-      error: () => {},
-    });
-
-    this.timerCarrossel = setInterval(() => {
-      const total = this.slidesCarrossel().length;
-      if (total > 1) {
-        this.slideAtual.update((i) => (i + 1) % total);
+    this.categoriaService.listarTodos().subscribe((lista) => {
+      this.categorias.set(lista);
+      if (this.categoriaNomePendente) {
+        this.resolverCategoriaPorParam(this.categoriaNomePendente);
+        this.carregar();
       }
-    }, 6000);
+    });
+    this.marcaService.listarTodos().subscribe((lista) => {
+      this.marcas.set(lista.filter((m) => m.ativa));
+    });
   }
 
-  ngOnDestroy(): void {
-    if (this.timerCarrossel) {
-      clearInterval(this.timerCarrossel);
+  private resolverCategoriaPorParam(param: string): void {
+    const idNumerico = Number(param);
+    if (!Number.isNaN(idNumerico) && idNumerico > 0) {
+      this.categoriaSelecionada.set(idNumerico);
+      this.categoriaNomePendente = null;
+      return;
     }
-  }
 
-  anteriorSlide(): void {
-    const total = this.slidesCarrossel().length;
-    if (total === 0) return;
-    this.slideAtual.update((i) => (i - 1 + total) % total);
-  }
+    const lista = this.categorias();
+    if (lista.length === 0) {
+      this.categoriaNomePendente = param;
+      return;
+    }
 
-  proximoSlide(): void {
-    const total = this.slidesCarrossel().length;
-    if (total === 0) return;
-    this.slideAtual.update((i) => (i + 1) % total);
+    const encontrada = lista.find(
+      (c) => c.nome.toLowerCase() === param.trim().toLowerCase(),
+    );
+    this.categoriaSelecionada.set(encontrada ? encontrada.id : null);
+    this.categoriaNomePendente = null;
   }
 
   carregar(): void {
     this.carregando.set(true);
     this.erro.set('');
+    const usaFiltroLocal =
+      this.apenasOfertas() ||
+      this.apenasNatal() ||
+      this.dietaSelecionada() !== null ||
+      this.objetivoSelecionado() !== null;
+
     const filtro = {
       nome: this.busca(),
       idTipoProteina: this.tipoSelecionado(),
       idCategoria: this.categoriaSelecionada(),
+      idMarca: this.marcaSelecionada(),
       ativo: true,
     };
-    this.produtoService.listar(filtro, this.pageIndex(), this.pageSize()).subscribe({
+
+    const tamanho = usaFiltroLocal ? 100 : this.pageSize();
+    const paginaIdx = usaFiltroLocal ? 0 : this.pageIndex();
+
+    this.produtoService.listar(filtro, paginaIdx, tamanho).subscribe({
       next: (pagina) => {
         this.produtos.set(pagina.items);
-        this.totalItems.set(pagina.totalItems);
+        this.totalItems.set(usaFiltroLocal ? this.produtosOrdenados().length : pagina.totalItems);
         this.carregando.set(false);
       },
       error: (erro: HttpErrorResponse) => {
@@ -207,6 +268,36 @@ export class Catalogo implements OnInit, OnDestroy {
     this.carregar();
   }
 
+  selecionarMarca(id: number | null): void {
+    this.marcaSelecionada.set(this.marcaSelecionada() === id ? null : id);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
+  alternarOfertas(): void {
+    this.apenasOfertas.update((v) => !v);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
+  alternarNatal(): void {
+    this.apenasNatal.update((v) => !v);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
+  selecionarDieta(dieta: DietaFiltro): void {
+    this.dietaSelecionada.set(this.dietaSelecionada() === dieta ? null : dieta);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
+  selecionarObjetivo(objetivo: ObjetivoFiltro): void {
+    this.objetivoSelecionado.set(this.objetivoSelecionado() === objetivo ? null : objetivo);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
   alterarOrdenacao(valor: string): void {
     this.ordenacao.set((valor as OrdemCatalogo) || 'destaques');
   }
@@ -214,13 +305,14 @@ export class Catalogo implements OnInit, OnDestroy {
   limparFiltros(): void {
     this.tipoSelecionado.set(null);
     this.categoriaSelecionada.set(null);
+    this.marcaSelecionada.set(null);
+    this.apenasOfertas.set(false);
+    this.apenasNatal.set(false);
+    this.dietaSelecionada.set(null);
+    this.objetivoSelecionado.set(null);
     this.ordenacao.set('destaques');
     this.pageIndex.set(0);
-    if (this.busca()) {
-      this.router.navigate(['/loja'], { queryParams: { busca: null } });
-    } else {
-      this.carregar();
-    }
+    this.router.navigate(['/loja/catalogo'], { queryParams: {} });
   }
 
   mudarPagina(evento: PageEvent): void {

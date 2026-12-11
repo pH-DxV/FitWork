@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayout } from './components/admin/admin-layout/admin-layout';
+import { BannerList } from './components/admin/banners/banner-list/banner-list';
 import { CategoriaForm } from './components/admin/categorias/categoria-form/categoria-form';
 import { CategoriaList } from './components/admin/categorias/categoria-list/categoria-list';
 import { ClienteForm } from './components/admin/clientes/cliente-form/cliente-form';
@@ -18,6 +19,7 @@ import { SaborList } from './components/admin/sabores/sabor-list/sabor-list';
 import { Carrinho } from './components/loja/carrinho/carrinho';
 import { Catalogo } from './components/loja/catalogo/catalogo';
 import { HistoricoPedidos } from './components/loja/historico-pedidos/historico-pedidos';
+import { LojaHome } from './components/loja/loja-home/loja-home';
 import { LojaLayout } from './components/loja/loja-layout/loja-layout';
 import { Login } from './components/loja/login/login';
 import { Pagamento } from './components/loja/pagamento/pagamento';
@@ -33,7 +35,8 @@ export const routes: Routes = [
     path: 'loja',
     component: LojaLayout,
     children: [
-      { path: '', component: Catalogo, title: 'FitWork | Suplementos Nutricionais' },
+      { path: '', component: LojaHome, title: 'FitWork | Suplementos Nutricionais' },
+      { path: 'catalogo', component: Catalogo, title: 'FitWork | Vitrine de Suplementos' },
       { path: 'produto/:id', component: ProdutoDetalhe, title: 'FitWork | Detalhes do Produto' },
       { path: 'carrinho', component: Carrinho, title: 'FitWork | Meu Carrinho' },
       { path: 'login', component: Login, title: 'FitWork | Entrar ou Cadastrar' },
@@ -88,6 +91,7 @@ export const routes: Routes = [
       { path: 'produtos', component: ProdutoList, title: 'Admin | Gestão de Suplementos' },
       { path: 'produtos/novo', component: ProdutoForm, title: 'Admin | Novo Suplemento' },
       { path: 'produtos/editar/:id', component: ProdutoForm, title: 'Admin | Editar Suplemento' },
+      { path: 'banners', component: BannerList, title: 'Admin | Banners da Loja' },
 
       { path: 'estoque', component: EstoqueLotes, title: 'Admin | Gestão de Estoque e Lotes' },
 

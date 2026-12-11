@@ -1,7 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,13 +9,95 @@ import { MatMenuModule } from '@angular/material/menu';
 import { CarrinhoService } from '../../../services/carrinho.service';
 import { SessaoService } from '../../../services/sessao.service';
 
+export interface SubtemaCategoria {
+  rotulo: string;
+  queryParams: Record<string, string>;
+}
+
+export interface TemaCategoriaMenu {
+  id: string;
+  titulo: string;
+  queryParams: Record<string, string>;
+  subtemas: SubtemaCategoria[];
+}
+
+const TEMAS_MENU: TemaCategoriaMenu[] = [
+  {
+    id: 'em-alta',
+    titulo: 'Em Alta',
+    queryParams: { filtro: 'ofertas' },
+    subtemas: [
+      { rotulo: 'Mais Vendidos', queryParams: { ordenacao: 'destaques' } },
+      { rotulo: 'Em Oferta', queryParams: { filtro: 'ofertas' } },
+      { rotulo: 'Kits Promocionais', queryParams: { categoria: 'Kits Promocionais' } },
+      { rotulo: 'Promoção de Natal', queryParams: { busca: 'Natal' } },
+    ],
+  },
+  {
+    id: 'proteinas',
+    titulo: 'Proteínas',
+    queryParams: { categoria: 'Whey Protein' },
+    subtemas: [
+      { rotulo: 'Whey Protein', queryParams: { categoria: 'Whey Protein' } },
+      { rotulo: 'Proteína Vegetal', queryParams: { categoria: 'Proteína Vegetal' } },
+      { rotulo: 'Caseína', queryParams: { categoria: 'Caseína' } },
+      { rotulo: 'Albumina', queryParams: { categoria: 'Albumina' } },
+      { rotulo: 'Hipercalórico', queryParams: { categoria: 'Hipercalórico' } },
+      { rotulo: 'Bebidas Proteicas (RTD)', queryParams: { categoria: 'Bebidas Proteicas (RTD)' } },
+    ],
+  },
+  {
+    id: 'suplementos',
+    titulo: 'Suplementos',
+    queryParams: { categoria: 'Creatina' },
+    subtemas: [
+      { rotulo: 'Creatina', queryParams: { categoria: 'Creatina' } },
+      { rotulo: 'Pré-Treino', queryParams: { categoria: 'Pré-Treino' } },
+      { rotulo: 'Aminoácidos', queryParams: { categoria: 'Aminoácidos' } },
+      { rotulo: 'Termogênicos', queryParams: { categoria: 'Termogênicos' } },
+      { rotulo: 'Carboidratos', queryParams: { categoria: 'Carboidratos' } },
+      { rotulo: 'Eletrólitos e Isotônicos', queryParams: { categoria: 'Eletrólitos e Isotônicos' } },
+    ],
+  },
+  {
+    id: 'vitaminas',
+    titulo: 'Vitaminas',
+    queryParams: { categoria: 'Multivitamínicos e Minerais' },
+    subtemas: [
+      { rotulo: 'Multivitamínicos e Minerais', queryParams: { categoria: 'Multivitamínicos e Minerais' } },
+      { rotulo: 'Ômega-3 e Ácidos Graxos', queryParams: { categoria: 'Ômega-3 e Ácidos Graxos' } },
+      { rotulo: 'Colágeno', queryParams: { categoria: 'Colágeno' } },
+      { rotulo: 'Probióticos e Saúde Intestinal', queryParams: { categoria: 'Probióticos e Saúde Intestinal' } },
+    ],
+  },
+  {
+    id: 'snacks',
+    titulo: 'Barras, Snacks & Alimentos',
+    queryParams: { categoria: 'Barra de Proteína' },
+    subtemas: [
+      { rotulo: 'Barra de Proteína', queryParams: { categoria: 'Barra de Proteína' } },
+      { rotulo: 'Gummies e Doces Proteicos', queryParams: { categoria: 'Gummies e Doces Proteicos' } },
+      { rotulo: 'Bebidas Proteicas (RTD)', queryParams: { categoria: 'Bebidas Proteicas (RTD)' } },
+    ],
+  },
+  {
+    id: 'colabs',
+    titulo: 'Colabs',
+    queryParams: { filtro: 'kits' },
+    subtemas: [
+      { rotulo: 'Kits Exclusivos', queryParams: { categoria: 'Kits Promocionais' } },
+      { rotulo: 'Edições Especiais', queryParams: { filtro: 'ofertas' } },
+      { rotulo: 'Linha Vegetal & Clean', queryParams: { dieta: 'vegano' } },
+    ],
+  },
+];
+
 @Component({
   selector: 'app-loja-layout',
   imports: [
     CurrencyPipe,
     RouterOutlet,
     RouterLink,
-    RouterLinkActive,
     MatButtonModule,
     MatIconModule,
     MatBadgeModule,
@@ -31,6 +113,8 @@ export class LojaLayout {
   sessao = inject(SessaoService);
 
   termoBusca = signal('');
+  menuAberto = signal<string | null>(null);
+  temasMenu = TEMAS_MENU;
   ano = new Date().getFullYear();
 
   constructor() {
@@ -40,13 +124,19 @@ export class LojaLayout {
   }
 
   pesquisar(termo: string): void {
-    this.router.navigate(['/loja'], { queryParams: { busca: termo.trim() || null } });
+    this.menuAberto.set(null);
+    this.router.navigate(['/loja/catalogo'], { queryParams: { busca: termo.trim() || null } });
   }
 
   limparBusca(input: HTMLInputElement): void {
     input.value = '';
     this.termoBusca.set('');
     this.pesquisar('');
+  }
+
+  navegarCategoria(queryParams: Record<string, string>): void {
+    this.menuAberto.set(null);
+    this.router.navigate(['/loja/catalogo'], { queryParams });
   }
 
   sair(): void {

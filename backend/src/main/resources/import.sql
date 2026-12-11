@@ -45,7 +45,7 @@ insert into municipio (nome, codigoIbge, id_estado, dataCadastro) values ('Belo 
 insert into municipio (nome, codigoIbge, id_estado, dataCadastro) values ('Curitiba', '4106902', (select id from estado where sigla = 'PR'), now());
 insert into municipio (nome, codigoIbge, id_estado, dataCadastro) values ('Porto Alegre', '4314902', (select id from estado where sigla = 'RS'), now());
 
--- ---------- Categorias (10) ----------
+-- ---------- Categorias (19 — apenas consumíveis) ----------
 insert into categoria (nome, descricao, dataCadastro) values ('Whey Protein', 'Proteínas do soro do leite para recuperação e ganho de massa.', now());
 insert into categoria (nome, descricao, dataCadastro) values ('Proteína Vegetal', 'Fontes proteicas 100% vegetais (ervilha, arroz, soja).', now());
 insert into categoria (nome, descricao, dataCadastro) values ('Barra de Proteína', 'Snacks práticos com alto teor proteico.', now());
@@ -56,6 +56,15 @@ insert into categoria (nome, descricao, dataCadastro) values ('Caseína', 'Prote
 insert into categoria (nome, descricao, dataCadastro) values ('Aminoácidos', 'BCAA, glutamina e aminoácidos essenciais.', now());
 insert into categoria (nome, descricao, dataCadastro) values ('Hipercalórico', 'Fórmulas energéticas para ganho de peso e massa muscular.', now());
 insert into categoria (nome, descricao, dataCadastro) values ('Colágeno', 'Peptídeos bioativos para articulações, pele e tendões.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Termogênicos', 'Fórmulas termogênicas e cafeína para energia e emagrecimento.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Multivitamínicos e Minerais', 'Complexos vitamínicos, Vitamina D, C, Zinco e Magnésio.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Ômega-3 e Ácidos Graxos', 'Ácidos graxos essenciais EPA e DHA para saúde cardiovascular.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Carboidratos', 'Palatinose, maltodextrina e waxy maize para suporte energético.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Gummies e Doces Proteicos', 'Gummies funcionais, cookies, pastas e misturas proteicas.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Bebidas Proteicas (RTD)', 'Shakes e bebidas proteicas prontas para o consumo.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Probióticos e Saúde Intestinal', 'Fibras prebióticas e probióticos para imunidade e digestão.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Eletrólitos e Isotônicos', 'Reposição hidroeletrolítica para treinos de resistência.', now());
+insert into categoria (nome, descricao, dataCadastro) values ('Kits Promocionais', 'Combos completos de suplementação com desconto especial.', now());
 
 -- ---------- Marcas (10) ----------
 insert into marca (nome, cnpj, emailContato, ativa, dataCadastro) values ('Growth Supplements', '11222333000181', 'contato@growth.com.br', true, now());
@@ -93,7 +102,7 @@ insert into sabor (nome, descricao, dataCadastro) values ('Capuccino', 'Café es
 insert into sabor (nome, descricao, dataCadastro) values ('Frutas Vermelhas', 'Mix refrescante de frutas vermelhas.', now());
 insert into sabor (nome, descricao, dataCadastro) values ('Coco', 'Coco cremoso tropical.', now());
 
--- ---------- Produtos (12 — marca, categoria e fornecedor pelos ids acima) ----------
+-- ---------- Produtos (38 — marca, categoria e fornecedor pelos ids acima) ----------
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Whey Protein Concentrado 1kg', 'Whey concentrado com 24g de proteína por dose.', 129.90, 1000, 40, 1, true, 1, 1, 1, now());
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Whey Isolado 900g', 'Isolado de alta pureza, baixo teor de lactose.', 219.90, 900, 25, 2, true, 1, 4, 2, now());
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('100% Whey Max 2kg', 'Blend de concentrado e isolado.', 239.00, 2000, 18, 4, true, 1, 2, 2, now());
@@ -106,6 +115,32 @@ insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, 
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Cacao Whey Essential 450g', 'Whey hidrolisado e isolado com cacau puro.', 189.00, 450, 14, 3, true, 1, 6, 5, now());
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Caseína Micelar 900g', 'Liberação prolongada de aminoácidos durante o sono.', 209.90, 900, 10, 4, true, 7, 8, 6, now());
 insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Mass Monster 3kg', 'Hipercalórico com blend proteico e carboidratos complexos.', 159.90, 3000, 20, 4, true, 9, 10, 7, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Creatina Monohidratada 250g', 'Creatina pura micronizada para força e explosão muscular.', 89.90, 250, 50, 1, true, 5, 1, 1, 15.00, 'Oferta Semana', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Thermo Fire Hardcore 60 caps', 'Termogênico com cafeína anidra e L-carnitina para definição.', 109.90, 120, 32, 1, true, 11, 9, 2, 20.00, 'Promoção de Natal', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Multivitamínico Ultra A-Z 90 caps', 'Complexo completo de vitaminas e minerais essenciais.', 69.90, 150, 45, 5, true, 12, 7, 4, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Palatinose Pura 300g', 'Carboidrato de baixo índice glicêmico para energia contínua.', 79.90, 300, 28, 5, true, 14, 6, 5, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Gummies Creatina + Vitamina C 60un', 'Gomas funcionais sabor frutas vermelhas sem adição de açúcar.', 74.90, 180, 35, 5, true, 15, 4, 2, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Kit Hipertrofia Whey + Creatina', 'Combo completo com Whey Concentrado 1kg + Creatina 250g.', 219.80, 1250, 16, 1, true, 19, 1, 1, 18.00, 'Kit Promocional', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Pré-Treino Évora PW 300g', 'Fórmula com beta-alanina, taurina e cafeína para foco máximo.', 114.90, 300, 35, 1, true, 4, 3, 8, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Pré-Treino Horus 300g', 'Estímulo energético intenso com arginina e vitaminas do complexo B.', 119.90, 300, 28, 1, true, 4, 2, 7, 10.00, 'Oferta Energia', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Creatina Creapure 200g', 'Selo alemão de pureza com absorção superior.', 134.90, 200, 30, 1, true, 5, 4, 5, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Creatina Hardcore 300g', 'Creatina monohidratada para ganho de força e resistência.', 79.90, 300, 45, 1, true, 5, 9, 9, 12.00, 'Promoção de Natal', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Albumina Pura 500g', 'Proteína da clara do ovo com alto valor biológico e lenta absorção.', 69.90, 500, 24, 4, true, 6, 1, 1, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('L-Glutamina Pura 300g', 'Suporte imunológico e recuperação muscular pós-exercício.', 84.90, 300, 33, 5, true, 8, 7, 4, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('BCAA 2:1:1 em Pó 250g', 'Aminoácidos de cadeia ramificada para redução da fadiga.', 74.90, 250, 26, 5, true, 8, 8, 6, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Colágeno Verisol Hidrolisado 300g', 'Peptídeos bioativos de colágeno com vitamina C e ácido hialurônico.', 159.90, 300, 19, 3, true, 10, 6, 5, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Colágeno Articular Tipo II 60 caps', 'Proteção avançada para articulações, cartilagens e tendões.', 119.00, 90, 22, 3, true, 10, 7, 10, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Ômega-3 Ultra EPA/DHA 120 caps', 'Óleo de peixe ultrapurificado com certificação IFOS.', 129.90, 180, 38, 5, true, 13, 6, 4, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Ômega-3 Concentrado 60 caps', 'Ácidos graxos essenciais para saúde cardiovascular e cognitiva.', 59.90, 90, 50, 5, true, 13, 1, 1, 10.00, 'Saúde Diária', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Waxy Maize 1kg', 'Carboidrato complexo de rápida reposição de glicogênio.', 64.90, 1000, 27, 5, true, 14, 2, 3, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Maltodextrina Pura 1kg', 'Fonte prática de energia para treinos prolongados.', 34.90, 1000, 60, 5, true, 14, 8, 6, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Pasta de Amendoim Proteica 500g', 'Creme integral de amendoim enriquecido com whey protein.', 44.90, 500, 40, 4, true, 15, 4, 2, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Cookie Proteico Caixa 8un', 'Cookies assados com 12g de proteína e zero adição de açúcar.', 68.90, 480, 29, 4, true, 15, 3, 8, 15.00, 'Snack Fit', now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Shake Proteico RTD 250ml Pack 6un', 'Bebida proteica pronta para beber com 20g de proteína por unidade.', 89.90, 1500, 25, 1, true, 16, 4, 5, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Protein Drink Zero Lactose Pack 6un', 'Bebida láctea proteica prática e cremosa para o dia a dia.', 79.90, 1500, 31, 2, true, 16, 6, 9, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Probiótico Flora Balance 30 caps', 'Blend de lactobacilos e fibras prebióticas para saúde intestinal.', 94.90, 60, 20, 5, true, 17, 7, 10, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, dataCadastro) values ('Isotônico Eletrólitos Hydro 450g', 'Reposição rápida de sódio, potássio e magnésio durante o treino.', 62.90, 450, 34, 5, true, 18, 10, 7, now());
+insert into produto (nome, descricao, preco, pesoGramas, estoque, tipoProteina, ativo, id_categoria, id_marca, id_fornecedor, percentualDesconto, nomePromocao, dataCadastro) values ('Kit Definição Termo + Whey Isolado', 'Combo estratégico com Whey Isolado 900g + Termogênico 60 caps.', 269.90, 1020, 14, 2, true, 19, 9, 9, 22.00, 'Promoção de Natal', now());
 
 insert into produto_sabor (id_produto, id_sabor) values (1, 1);
 insert into produto_sabor (id_produto, id_sabor) values (1, 2);
@@ -128,6 +163,40 @@ insert into produto_sabor (id_produto, id_sabor) values (11, 2);
 insert into produto_sabor (id_produto, id_sabor) values (11, 10);
 insert into produto_sabor (id_produto, id_sabor) values (12, 1);
 insert into produto_sabor (id_produto, id_sabor) values (12, 7);
+insert into produto_sabor (id_produto, id_sabor) values (13, 5);
+insert into produto_sabor (id_produto, id_sabor) values (14, 5);
+insert into produto_sabor (id_produto, id_sabor) values (15, 5);
+insert into produto_sabor (id_produto, id_sabor) values (16, 5);
+insert into produto_sabor (id_produto, id_sabor) values (17, 9);
+insert into produto_sabor (id_produto, id_sabor) values (18, 1);
+insert into produto_sabor (id_produto, id_sabor) values (18, 2);
+insert into produto_sabor (id_produto, id_sabor) values (19, 9);
+insert into produto_sabor (id_produto, id_sabor) values (20, 9);
+insert into produto_sabor (id_produto, id_sabor) values (21, 5);
+insert into produto_sabor (id_produto, id_sabor) values (22, 5);
+insert into produto_sabor (id_produto, id_sabor) values (23, 5);
+insert into produto_sabor (id_produto, id_sabor) values (23, 1);
+insert into produto_sabor (id_produto, id_sabor) values (24, 5);
+insert into produto_sabor (id_produto, id_sabor) values (25, 9);
+insert into produto_sabor (id_produto, id_sabor) values (26, 9);
+insert into produto_sabor (id_produto, id_sabor) values (26, 5);
+insert into produto_sabor (id_produto, id_sabor) values (27, 5);
+insert into produto_sabor (id_produto, id_sabor) values (28, 5);
+insert into produto_sabor (id_produto, id_sabor) values (29, 5);
+insert into produto_sabor (id_produto, id_sabor) values (30, 5);
+insert into produto_sabor (id_produto, id_sabor) values (31, 5);
+insert into produto_sabor (id_produto, id_sabor) values (32, 6);
+insert into produto_sabor (id_produto, id_sabor) values (32, 1);
+insert into produto_sabor (id_produto, id_sabor) values (33, 4);
+insert into produto_sabor (id_produto, id_sabor) values (33, 1);
+insert into produto_sabor (id_produto, id_sabor) values (34, 1);
+insert into produto_sabor (id_produto, id_sabor) values (34, 3);
+insert into produto_sabor (id_produto, id_sabor) values (35, 2);
+insert into produto_sabor (id_produto, id_sabor) values (35, 10);
+insert into produto_sabor (id_produto, id_sabor) values (36, 5);
+insert into produto_sabor (id_produto, id_sabor) values (37, 9);
+insert into produto_sabor (id_produto, id_sabor) values (38, 1);
+insert into produto_sabor (id_produto, id_sabor) values (38, 2);
 
 -- ---------- Clientes (10 — Endereco -> Pessoa -> Telefone -> Cliente) ----------
 insert into endereco (cep, logradouro, numero, complemento, bairro, id_municipio, dataCadastro) values ('77001002', 'Quadra 101 Sul Avenida LO 1', '10', 'Sala 2', 'Plano Diretor Sul', (select id from municipio where codigoIbge = '1721000'), now());
@@ -174,3 +243,8 @@ insert into cliente (id_pessoa, aceitaNovidades, ativo, dataCadastro) values (7,
 insert into cliente (id_pessoa, aceitaNovidades, ativo, dataCadastro) values (8, false, true, now());
 insert into cliente (id_pessoa, aceitaNovidades, ativo, dataCadastro) values (9, true, true, now());
 insert into cliente (id_pessoa, aceitaNovidades, ativo, dataCadastro) values (10, true, true, now());
+
+-- ---------- Banners de Destaque da Loja (3) ----------
+insert into banner_destaque (etiqueta, titulo, subtitulo, ctaTexto, tipoDestino, parametroDestino, imagemUrl, ordem, ativo, dataCadastro) values ('Mais Vendidos', 'Performance Máxima em Cada Dose', 'Os suplementos mais procurados pelos nossos atletas com entrega rápida para todo o Brasil.', 'Ver Mais Vendidos', 'MAIS_VENDIDOS', '', null, 1, true, now());
+insert into banner_destaque (etiqueta, titulo, subtitulo, ctaTexto, tipoDestino, parametroDestino, imagemUrl, ordem, ativo, dataCadastro) values ('Ofertas & Kits', 'Kits Promocionais com até 20% OFF', 'Combine Whey, Creatina e Snacks Proteicos com descontos exclusivos na vitrine.', 'Conferir Ofertas', 'PROMOCAO', '', null, 2, true, now());
+insert into banner_destaque (etiqueta, titulo, subtitulo, ctaTexto, tipoDestino, parametroDestino, imagemUrl, ordem, ativo, dataCadastro) values ('Linha 100% Vegetal', 'Proteínas Veganas & Nutrição Limpa', 'Suplementação plant-based com alta digestibilidade e zero lactose.', 'Explorar Veganos', 'OBJETIVO', 'vegano', null, 3, true, now());

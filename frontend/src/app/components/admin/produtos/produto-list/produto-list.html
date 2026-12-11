@@ -9,8 +9,8 @@
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
           Catálogo Geral
         </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0b3d24]"></span>
           {{ totalItems() }} produtos cadastrados
         </span>
       </div>
@@ -126,10 +126,10 @@
     }
 
     @if (selecionados().length > 0) {
-      <div class="px-space-lg py-3 bg-[#dcfce7]/60 border-b border-[#15803d]/25 flex flex-wrap items-center justify-between gap-3">
+      <div class="px-space-lg py-3 bg-[#cfe3d7]/60 border-b border-[#0b3d24]/25 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#15803d] text-[20px]">local_offer</span>
-          <strong class="font-title-sm text-title-sm text-[#14532d]">
+          <span class="material-symbols-outlined text-[#0b3d24] text-[20px]">local_offer</span>
+          <strong class="font-title-sm text-title-sm text-[#062817]">
             {{ selecionados().length }} {{ selecionados().length === 1 ? 'produto selecionado' : 'produtos selecionados' }}
           </strong>
         </div>
@@ -253,8 +253,8 @@
                 <span class="text-[11px] text-on-surface-variant line-through font-normal">
                   {{ produto.preco | currency: 'BRL' }}
                 </span>
-                <span class="text-[#15803d]">{{ produto.precoPromocional | currency: 'BRL' }}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#dcfce7] text-[#14532d]">
+                <span class="text-[#0b3d24]">{{ produto.precoPromocional | currency: 'BRL' }}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#cfe3d7] text-[#062817]">
                   -{{ produto.percentualDesconto }}% {{ produto.nomePromocao || 'Oferta' }}
                 </span>
               </div>

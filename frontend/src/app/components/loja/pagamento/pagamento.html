@@ -4,7 +4,7 @@
     <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
         @for (etapa of ['1. Carrinho', '2. Confirmação e Entrega', '3. Pagamento', '4. Status da Entrega']; track etapa) {
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-[#dcfce7]/70 border border-[#15803d]/30">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-[#cfe3d7]/70 border border-[#0b3d24]/30">
             <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
               <span class="material-symbols-outlined text-[18px]">check</span>
             </div>
@@ -18,20 +18,20 @@
     </section>
 
     <!-- HERO DE CONFIRMAÇÃO -->
-    <section class="rounded-2xl bg-gradient-to-br from-[#00210a] via-[#121e16] to-[#005323] text-white p-space-lg md:p-10 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+    <section class="rounded-2xl bg-gradient-to-br from-[#032212] via-[#0b1911] to-[#064e2b] text-white p-space-lg md:p-10 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
       <div class="flex items-start gap-5">
-        <div class="w-16 h-16 rounded-2xl bg-[#15803d] border border-[#95f8a7]/40 flex items-center justify-center text-[#95f8a7] shrink-0 shadow-lg">
+        <div class="w-16 h-16 rounded-2xl bg-[#0b3d24] border border-[#6ee7b7]/40 flex items-center justify-center text-[#6ee7b7] shrink-0 shadow-lg">
           <span class="material-symbols-outlined text-[36px]">check_circle</span>
         </div>
         <div class="flex flex-col gap-1.5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-[#79db8d]/20 text-[#95f8a7] font-label-sm text-label-sm uppercase tracking-wider font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#34d399]/20 text-[#6ee7b7] font-label-sm text-label-sm uppercase tracking-wider font-bold">
               {{ statusPedidoCriado() }}
             </span>
             <span class="font-mono text-body-sm text-white/75">Data: {{ dataEmissao() }}</span>
           </div>
           <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Pedido <span class="text-[#95f8a7]">#{{ numeroPedido }}</span> realizado!
+            Pedido <span class="text-[#6ee7b7]">#{{ numeroPedido }}</span> realizado!
           </h1>
           <p class="font-body-md text-body-md text-white/80 max-w-2xl">
             Enviamos a confirmação e os detalhes do seu pedido para
@@ -50,7 +50,7 @@
         </a>
         <a
           routerLink="/loja"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#00652c] text-white font-title-sm text-title-sm font-bold shadow-md transition-all"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0b3d24] hover:bg-[#115e38] text-white font-title-sm text-title-sm font-bold shadow-md transition-all"
         >
           <span class="material-symbols-outlined text-[18px]">storefront</span>
           <span>Continuar comprando</span>
@@ -69,14 +69,14 @@
                 Status do Pedido e Entrega
               </h2>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+            <span class="px-3 py-1 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
               {{ statusPedidoCriado() }}
             </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2">
-            <div class="p-3.5 rounded-xl bg-[#dcfce7]/50 border border-[#15803d]/30 flex flex-col gap-1">
-              <span class="font-label-sm text-label-sm text-[#14532d] uppercase">1. Pedido</span>
+            <div class="p-3.5 rounded-xl bg-[#cfe3d7]/50 border border-[#0b3d24]/30 flex flex-col gap-1">
+              <span class="font-label-sm text-label-sm text-[#062817] uppercase">1. Pedido</span>
               <span class="font-title-sm text-title-sm text-on-surface font-bold">Pedido recebido</span>
               <span class="font-body-sm text-body-sm text-on-surface-variant">Confirmado agora</span>
             </div>
@@ -84,7 +84,7 @@
               class="p-3.5 rounded-xl border flex flex-col gap-1"
               [class]="
                 form.controls.forma.value === 'cartao'
-                  ? 'bg-[#dcfce7]/50 border-[#15803d]/30'
+                  ? 'bg-[#cfe3d7]/50 border-[#0b3d24]/30'
                   : 'bg-[#fef3c7]/50 border-[#f7be1d]/40'
               "
             >
@@ -213,7 +213,7 @@
           class="flex items-center gap-3 p-3 rounded-xl text-left transition-colors cursor-pointer"
           [class]="
             etapaAtual() === 2
-              ? 'bg-[#dcfce7]/70 border border-[#15803d]/30'
+              ? 'bg-[#cfe3d7]/70 border border-[#0b3d24]/30'
               : 'bg-surface-container-low hover:bg-surface-container'
           "
         >
@@ -236,7 +236,7 @@
           class="flex items-center gap-3 p-3 rounded-xl"
           [class]="
             etapaAtual() === 3
-              ? 'bg-[#dcfce7]/70 border border-[#15803d]/30'
+              ? 'bg-[#cfe3d7]/70 border border-[#0b3d24]/30'
               : 'bg-surface-container-low/60 text-on-surface-variant'
           "
         >
@@ -422,7 +422,7 @@
                   class="p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-3 cursor-pointer"
                   [class]="
                     modalidadeLogistica() === 'rodonaves'
-                      ? 'bg-[#dcfce7]/50 border-[#15803d] shadow-xs'
+                      ? 'bg-[#cfe3d7]/50 border-[#0b3d24] shadow-xs'
                       : 'bg-surface-container-low/50 border-outline-variant/40 hover:bg-surface-container-low'
                   "
                 >
@@ -441,7 +441,7 @@
                   class="p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-3 cursor-pointer"
                   [class]="
                     modalidadeLogistica() === 'gollog'
-                      ? 'bg-[#dcfce7]/50 border-[#15803d] shadow-xs'
+                      ? 'bg-[#cfe3d7]/50 border-[#0b3d24] shadow-xs'
                       : 'bg-surface-container-low/50 border-outline-variant/40 hover:bg-surface-container-low'
                   "
                 >
@@ -485,7 +485,7 @@
                 class="p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-2"
                 [class]="
                   form.controls.forma.value === 'pix'
-                    ? 'bg-[#dcfce7]/60 border-[#15803d] shadow-xs'
+                    ? 'bg-[#cfe3d7]/60 border-[#0b3d24] shadow-xs'
                     : 'bg-surface-container-low/50 border-outline-variant/40 hover:bg-surface-container-low'
                 "
               >
@@ -505,7 +505,7 @@
                 class="p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-2"
                 [class]="
                   form.controls.forma.value === 'cartao'
-                    ? 'bg-[#dcfce7]/60 border-[#15803d] shadow-xs'
+                    ? 'bg-[#cfe3d7]/60 border-[#0b3d24] shadow-xs'
                     : 'bg-surface-container-low/50 border-outline-variant/40 hover:bg-surface-container-low'
                 "
               >
@@ -525,7 +525,7 @@
                 class="p-4 rounded-xl border cursor-pointer transition-all flex flex-col justify-between gap-2"
                 [class]="
                   form.controls.forma.value === 'boleto'
-                    ? 'bg-[#dcfce7]/60 border-[#15803d] shadow-xs'
+                    ? 'bg-[#cfe3d7]/60 border-[#0b3d24] shadow-xs'
                     : 'bg-surface-container-low/50 border-outline-variant/40 hover:bg-surface-container-low'
                 "
               >
@@ -542,12 +542,12 @@
             </mat-radio-group>
 
             @if (form.controls.forma.value === 'pix') {
-              <div class="p-4 rounded-xl bg-[#dcfce7]/50 border border-[#15803d]/30 flex items-center gap-4">
+              <div class="p-4 rounded-xl bg-[#cfe3d7]/50 border border-[#0b3d24]/30 flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined text-[28px]">qr_code_scanner</span>
                 </div>
                 <div class="flex flex-col">
-                  <strong class="font-title-sm text-title-sm text-[#14532d]">
+                  <strong class="font-title-sm text-title-sm text-[#062817]">
                     Você economiza {{ descontoPix() | currency: 'BRL' }} pagando com Pix!
                   </strong>
                   <span class="font-body-sm text-body-sm text-on-surface-variant">
@@ -616,7 +616,7 @@
         <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-md flex flex-col gap-space-md">
           <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/25">
             <h2 class="font-title-lg text-title-lg text-on-surface font-bold">Resumo do Pedido</h2>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#14532d] font-label-sm text-label-sm font-bold">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
               {{ carrinho.quantidadeTotal() }} un
             </span>
           </div>

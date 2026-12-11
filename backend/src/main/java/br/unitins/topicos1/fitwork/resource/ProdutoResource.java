@@ -46,11 +46,20 @@ public class ProdutoResource {
 
     @GET
     @PermitAll
-    public PageResponse<ProdutoResponseDTO> buscarTodos(@QueryParam("nome") String nome,
+    public PageResponse<ProdutoResponseDTO> buscarTodos(
+            @QueryParam("nome") String nome,
+            @QueryParam("idTipoProteina") Long idTipoProteina,
+            @QueryParam("idCategoria") Long idCategoria,
+            @QueryParam("idMarca") Long idMarca,
+            @QueryParam("ativo") Boolean ativo,
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
-        if (nome != null && !nome.isBlank()) {
-            return service.findByNome(nome, page, pageSize);
+        if ((nome != null && !nome.isBlank())
+                || idTipoProteina != null
+                || idCategoria != null
+                || idMarca != null
+                || ativo != null) {
+            return service.buscar(nome, idTipoProteina, idCategoria, idMarca, ativo, page, pageSize);
         }
         return service.findAll(page, pageSize);
     }

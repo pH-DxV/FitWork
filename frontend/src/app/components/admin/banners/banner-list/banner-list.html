@@ -1,0 +1,115 @@
+<div class="pagina flex flex-col gap-6">
+  <div class="topo-pagina">
+    <div>
+      <h1>Banners da Loja</h1>
+      <p class="subtitulo">Gerencie os banners full-width exibidos na página inicial e seus destinos na vitrine.</p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="novo()">
+      <mat-icon>add</mat-icon>
+      Novo Banner
+    </button>
+  </div>
+
+  @if (formularioVisivel()) {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="cartao flex flex-col gap-4">
+      <h2 class="font-title-lg text-lg font-bold text-primary">
+        {{ editandoId() ? 'Editar Banner' : 'Novo Banner' }}
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="outline">
+          <mat-label>Etiqueta (Badge)</mat-label>
+          <input matInput formControlName="etiqueta" placeholder="Ex: Ofertas & Kits" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Título Principal</mat-label>
+          <input matInput formControlName="titulo" placeholder="Ex: Kits Promocionais com até 20% OFF" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="md:col-span-2">
+          <mat-label>Subtítulo</mat-label>
+          <input matInput formControlName="subtitulo" placeholder="Descrição curta do destaque" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Texto do Botão (CTA)</mat-label>
+          <input matInput formControlName="ctaTexto" placeholder="Ex: Conferir Ofertas" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ordem de Exibição</mat-label>
+          <input matInput type="number" formControlName="ordem" min="1" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de Destino</mat-label>
+          <mat-select formControlName="tipoDestino">
+            @for (tipo of tiposDestino; track tipo.valor) {
+              <mat-option [value]="tipo.valor">{{ tipo.rotulo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Parâmetro do Destino (Opcional)</mat-label>
+          <input matInput formControlName="parametroDestino" placeholder="Ex: Creatina ou emagrecimento" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="md:col-span-2">
+          <mat-label>URL da Imagem de Fundo (Opcional)</mat-label>
+          <input matInput formControlName="imagemUrl" placeholder="https://..." />
+        </mat-form-field>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <mat-slide-toggle formControlName="ativo">Banner ativo na loja</mat-slide-toggle>
+
+        <div class="flex items-center gap-3">
+          <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit">Salvar Banner</button>
+        </div>
+      </div>
+    </form>
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (banner of banners(); track banner.id) {
+      <article class="cartao flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="selo">{{ banner.etiqueta }}</span>
+            <span class="selo" [class.neutro]="!banner.ativo">
+              {{ banner.ativo ? 'Ativo · Ordem ' + banner.ordem : 'Inativo' }}
+            </span>
+          </div>
+          <h3 class="font-title-lg text-lg font-bold text-on-surface mt-1">{{ banner.titulo }}</h3>
+          @if (banner.subtitulo) {
+            <p class="font-body-sm text-sm text-on-surface-variant">{{ banner.subtitulo }}</p>
+          }
+          <span class="font-label-sm text-xs text-primary mt-1">
+            Destino: {{ banner.tipoDestino }}
+            @if (banner.parametroDestino) {
+              ({{ banner.parametroDestino }})
+            }
+          </span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/30">
+          <button mat-stroked-button type="button" (click)="editar(banner)">
+            <mat-icon>edit</mat-icon>
+            Editar
+          </button>
+          <button mat-stroked-button color="warn" type="button" (click)="excluir(banner)">
+            <mat-icon>delete</mat-icon>
+            Excluir
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="cartao md:col-span-2 vazio">
+        Nenhum banner cadastrado ainda. Clique em "Novo Banner" para começar.
+      </div>
+    }
+  </div>
+</div>

@@ -43,7 +43,7 @@
       <nav class="flex flex-col gap-1 px-space-sm py-space-md" aria-label="Menu administrativo">
         <a
           routerLink="/admin/painel"
-          routerLinkActive="bg-[#dcfce7] text-[#14532d] border-l-4 border-primary-container font-bold shadow-xs"
+          routerLinkActive="bg-[#cfe3d7] text-[#062817] border-l-4 border-primary-container font-bold shadow-xs"
           (click)="fecharMenuMobile()"
           class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-title-sm text-title-sm"
         >
@@ -60,7 +60,7 @@
         @for (item of menuCadastros; track item.rota) {
           <a
             [routerLink]="item.rota"
-            routerLinkActive="bg-[#dcfce7] text-[#14532d] border-l-4 border-primary-container font-bold shadow-xs"
+            routerLinkActive="bg-[#cfe3d7] text-[#062817] border-l-4 border-primary-container font-bold shadow-xs"
             (click)="fecharMenuMobile()"
             class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-title-sm text-title-sm"
           >

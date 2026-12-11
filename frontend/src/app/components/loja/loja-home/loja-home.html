@@ -1,0 +1,439 @@
+<div class="flex flex-col">
+  <!-- 1. SEPARADOR PROMOCIONAL (15% OFF + Clube de Assinatura) -->
+  <section class="w-full bg-[#115e38] text-white border-b border-white/15">
+    <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-bold tracking-wide">
+        <span class="px-2 py-0.5 rounded bg-[#6ee7b7] text-[#032212] font-extrabold">15% OFF</span>
+        <span>15% de desconto no seu primeiro pedido</span>
+      </div>
+      <a
+        href="#planos-assinatura"
+        class="inline-flex items-center gap-1.5 font-body-sm text-xs sm:text-sm text-[#d1fae5] hover:text-white underline-offset-4 hover:underline transition-colors"
+      >
+        <span>Faça parte do nosso Clube de Assinatura e encontre o que mais se encaixa com você!</span>
+        <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. BANNER FULL-WIDTH (Gerenciado pelo Administrador e Clicável) -->
+  @if (banners()[bannerAtual()]; as banner) {
+    <section
+      class="w-full relative overflow-hidden bg-gradient-to-r from-[#032212] via-[#0b3d24] to-[#115e38] text-white cursor-pointer group"
+      (click)="abrirBanner(banner)"
+      role="button"
+      tabindex="0"
+      (keydown.enter)="abrirBanner(banner)"
+      [attr.aria-label]="banner.titulo"
+    >
+      @if (banner.imagemUrl) {
+        <img
+          [src]="banner.imagemUrl"
+          [alt]="banner.titulo"
+          class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:scale-105 transition-transform duration-700"
+        />
+      }
+
+      <div class="relative z-10 max-w-[1440px] mx-auto px-space-md md:px-space-xl py-12 md:py-16 flex flex-col md:flex-row items-center justify-between gap-8 min-h-[280px]">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <span class="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-white/10 border border-[#6ee7b7]/35 text-[#6ee7b7] font-label-sm text-xs uppercase tracking-wider font-bold">
+            <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>
+            {{ banner.etiqueta }}
+          </span>
+
+          <h1 class="font-display-md text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            {{ banner.titulo }}
+          </h1>
+
+          @if (banner.subtitulo) {
+            <p class="font-body-lg text-base sm:text-lg text-[#e2f1e8]/90 leading-relaxed">
+              {{ banner.subtitulo }}
+            </p>
+          }
+
+          <div class="pt-2">
+            <span class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#6ee7b7] group-hover:bg-[#34d399] text-[#032212] font-title-sm text-sm font-extrabold shadow-lg transition-all">
+              <span>{{ banner.ctaTexto }}</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center justify-center shrink-0">
+          <div class="w-48 h-48 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center gap-2 shadow-2xl group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined text-[60px] text-[#6ee7b7]">workspace_premium</span>
+            <span class="font-title-sm text-xs uppercase tracking-widest text-white/85 font-bold">Destaque FitWork</span>
+          </div>
+        </div>
+      </div>
+
+      @if (banners().length > 1) {
+        <div
+          class="relative z-20 max-w-[1440px] mx-auto px-space-md md:px-space-xl pb-4 flex items-center justify-between"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="flex items-center gap-2">
+            @for (b of banners(); track b.id; let i = $index) {
+              <button
+                type="button"
+                (click)="bannerAtual.set(i)"
+                [attr.aria-label]="'Ir para banner ' + (i + 1)"
+                class="h-2 rounded-full transition-all cursor-pointer"
+                [class]="i === bannerAtual() ? 'w-8 bg-[#6ee7b7]' : 'w-2 bg-white/35 hover:bg-white/60'"
+              ></button>
+            }
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="anteriorBanner()"
+              aria-label="Banner anterior"
+              class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              (click)="proximoBanner()"
+              aria-label="Próximo banner"
+              class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- 3. SEPARADOR DE VANTAGENS MINIMALISTA (Ícone + Título Curto) -->
+  <section class="w-full bg-surface-container-lowest border-b border-outline-variant/40">
+    <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="flex items-center justify-center gap-2.5 text-on-surface">
+        <span class="material-symbols-outlined text-primary text-[22px]">verified</span>
+        <span class="font-title-sm text-xs sm:text-sm font-bold">Produtos Originais</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-on-surface">
+        <span class="material-symbols-outlined text-primary text-[22px]">local_shipping</span>
+        <span class="font-title-sm text-xs sm:text-sm font-bold">Entrega Rápida</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-on-surface">
+        <span class="material-symbols-outlined text-primary text-[22px]">lock</span>
+        <span class="font-title-sm text-xs sm:text-sm font-bold">Compra 100% Segura</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-on-surface">
+        <span class="material-symbols-outlined text-primary text-[22px]">redeem</span>
+        <span class="font-title-sm text-xs sm:text-sm font-bold">Frete Grátis R$ 199+</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-[1440px] w-full mx-auto px-space-md md:px-space-xl py-space-xl flex flex-col gap-14">
+    <!-- 4. SEÇÃO INTERATIVA: QUAL O SEU OBJETIVO? -->
+    <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-space-lg md:p-10 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Esquerda: Pergunta atrativa + Botões de Objetivo -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs uppercase tracking-wider font-bold">
+              Recomendação Inteligente
+            </span>
+            <h2 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface leading-tight">
+              Qual o seu objetivo hoje?
+            </h2>
+            <p class="font-body-md text-on-surface-variant">
+              Selecione sua finalidade principal para visualizar o perfil ideal de suplementação.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            @for (obj of objetivos; track obj.id) {
+              <button
+                type="button"
+                (click)="objetivoSelecionadoId.set(obj.id)"
+                class="flex items-center gap-2.5 px-4 py-3 rounded-xl border text-left font-title-sm text-sm font-semibold transition-all cursor-pointer"
+                [class]="
+                  objetivoSelecionadoId() === obj.id
+                    ? 'bg-[#0b3d24] text-white border-[#0b3d24] shadow-md'
+                    : 'bg-surface-container-low hover:bg-surface-container text-on-surface border-outline-variant/40'
+                "
+              >
+                <span class="material-symbols-outlined text-[20px]">{{ obj.icone }}</span>
+                <span>{{ obj.titulo }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Direita: Quadro dinâmico com barras de nível (Pouco / Médio / Muito) -->
+        <div class="lg:col-span-7 bg-[#062817] text-white rounded-2xl p-space-lg md:p-8 flex flex-col gap-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <span class="font-label-sm text-xs uppercase tracking-widest text-[#6ee7b7]">
+                Perfil Recomendado
+              </span>
+              <h3 class="font-headline-sm text-xl font-bold text-white mt-0.5">
+                {{ objetivoAtivo().titulo }}
+              </h3>
+            </div>
+            <a
+              [routerLink]="['/loja/catalogo']"
+              [queryParams]="objetivoAtivo().queryParams"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212] font-title-sm text-xs sm:text-sm font-extrabold transition-colors"
+            >
+              <span>Ver suplementos indicados</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+
+          <p class="font-body-sm text-sm text-[#e2f1e8]/85 -mt-2">
+            {{ objetivoAtivo().resumo }}
+          </p>
+
+          <div class="flex flex-col gap-4">
+            @for (barra of objetivoAtivo().barras; track barra.nome) {
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                  <span class="font-title-sm font-semibold text-white">{{ barra.nome }}</span>
+                  <span class="font-label-sm text-[#6ee7b7] font-bold">{{ barra.rotuloNivel }}</span>
+                </div>
+                <div class="relative h-3 rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    class="h-full rounded-full bg-gradient-to-r from-[#34d399] to-[#6ee7b7] transition-all duration-500 ease-out"
+                    [style.width.%]="barra.nivelPercentual"
+                  ></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-white/55 uppercase tracking-wider">
+                  <span>Pouco</span>
+                  <span>Médio</span>
+                  <span>Muito</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VITRINE RESUMIDA ("MAIS PROCURADOS" + Botão para Vitrine Completa) -->
+    <section class="flex flex-col gap-space-lg">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-label-sm text-xs uppercase tracking-widest text-primary font-bold">
+            Destaques da Loja
+          </span>
+          <h2 class="font-headline-md text-2xl sm:text-3xl font-extrabold text-on-surface mt-1">
+            Produtos Mais Procurados
+          </h2>
+        </div>
+        <a
+          routerLink="/loja/catalogo"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-sm font-bold shadow-sm transition-all"
+        >
+          <span>Explorar Vitrine Completa</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </div>
+
+      @if (carregandoProdutos()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+          @for (item of [1, 2, 3]; track item) {
+            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg h-80 animate-pulse"></div>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+          @for (produto of produtosDestaque(); track produto.id) {
+            <article class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-5 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+              <a [routerLink]="['/loja/produto', produto.id]" class="flex items-center gap-4 group">
+                <div class="w-20 h-20 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0 overflow-hidden border border-outline-variant/30">
+                  @if (urlImagem(produto); as imgUrl) {
+                    <img [src]="imgUrl" [alt]="produto.nome" class="w-full h-full object-contain p-1.5" />
+                  } @else {
+                    <span class="font-headline-sm text-xl font-extrabold text-primary">{{ iniciais(produto.nome) }}</span>
+                  }
+                </div>
+                <div class="min-w-0 flex flex-col gap-1">
+                  <span class="font-label-sm text-[11px] uppercase tracking-wider text-primary font-bold truncate">
+                    {{ produto.marca.nome }} · {{ produto.categoria.nome }}
+                  </span>
+                  <h3 class="font-title-md text-base font-bold text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                    {{ produto.nome }}
+                  </h3>
+                </div>
+              </a>
+
+              <div class="flex items-center justify-between gap-3 pt-3 border-t border-outline-variant/25">
+                <div class="flex flex-col">
+                  @if (produto.precoPromocional) {
+                    <span class="font-label-sm text-xs text-on-surface-variant line-through">
+                      {{ produto.preco | currency: 'BRL' }}
+                    </span>
+                    <span class="font-headline-sm text-xl font-extrabold text-primary">
+                      {{ produto.precoPromocional | currency: 'BRL' }}
+                    </span>
+                  } @else {
+                    <span class="font-headline-sm text-xl font-extrabold text-on-surface">
+                      {{ produto.preco | currency: 'BRL' }}
+                    </span>
+                  }
+                </div>
+
+                <button
+                  type="button"
+                  (click)="adicionarAoCarrinho(produto)"
+                  [disabled]="produto.estoque <= 0"
+                  class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container disabled:opacity-50 text-on-primary font-title-sm text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[17px]">add_shopping_cart</span>
+                  <span>{{ produto.estoque > 0 ? 'Adicionar' : 'Esgotado' }}</span>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- 6. PLANOS DE ASSINATURA — CLUBE FITWORK (Estilo drinkag1.com, 4 pacotes crescentes) -->
+    <section id="planos-assinatura" class="flex flex-col gap-space-lg scroll-mt-24">
+      <div class="text-center max-w-2xl mx-auto flex flex-col gap-2">
+        <span class="inline-flex items-center gap-1.5 self-center px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs uppercase tracking-wider font-bold">
+          Clube de Assinatura FitWork
+        </span>
+        <h2 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">
+          Receba Brindes Proteicos Todo Mês
+        </h2>
+        <p class="font-body-md text-on-surface-variant">
+          Barrinhas de proteína, gummies, doces proteicos e panquecas funcionais selecionados para complementar sua rotina.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+        @for (plano of planos; track plano.id) {
+          <article
+            class="rounded-2xl p-6 flex flex-col justify-between gap-6 border transition-all"
+            [class]="
+              plano.id === 'plus'
+                ? 'bg-[#062817] text-white border-[#34d399] shadow-xl'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 shadow-sm hover:shadow-md'
+            "
+          >
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-headline-sm text-xl font-extrabold">{{ plano.nome }}</h3>
+                @if (plano.destaque) {
+                  <span
+                    class="px-2.5 py-0.5 rounded-full font-label-sm text-[11px] font-bold"
+                    [class]="plano.id === 'plus' ? 'bg-[#6ee7b7] text-[#032212]' : 'bg-surface-container text-primary'"
+                  >
+                    {{ plano.destaque }}
+                  </span>
+                }
+              </div>
+
+              <p
+                class="font-body-sm text-sm"
+                [class]="plano.id === 'plus' ? 'text-[#e2f1e8]/80' : 'text-on-surface-variant'"
+              >
+                {{ plano.subtitulo }}
+              </p>
+
+              <div class="flex items-baseline gap-1 pt-1">
+                <span class="font-display-md text-3xl font-extrabold">
+                  {{ plano.preco | currency: 'BRL' }}
+                </span>
+                <span
+                  class="font-body-sm text-xs"
+                  [class]="plano.id === 'plus' ? 'text-[#e2f1e8]/75' : 'text-on-surface-variant'"
+                >
+                  /mês
+                </span>
+              </div>
+
+              <ul class="flex flex-col gap-2.5 pt-3 border-t" [class]="plano.id === 'plus' ? 'border-white/15' : 'border-outline-variant/30'">
+                @for (brinde of plano.brindes; track brinde) {
+                  <li class="flex items-start gap-2 text-sm">
+                    <span
+                      class="material-symbols-outlined text-[18px] shrink-0 mt-0.5"
+                      [class]="plano.id === 'plus' ? 'text-[#6ee7b7]' : 'text-primary'"
+                    >
+                      check_circle
+                    </span>
+                    <span>{{ brinde }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              (click)="assinarPlano(plano)"
+              class="w-full h-11 rounded-xl font-title-sm text-sm font-extrabold transition-all cursor-pointer"
+              [class]="
+                plano.id === 'plus'
+                  ? 'bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212]'
+                  : 'bg-primary hover:bg-primary-container text-on-primary'
+              "
+            >
+              Assinar {{ plano.nome }}
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- 7. CARROSSEL "MARCAS PROFISSIONAIS" (Estilo br.iherb.com) -->
+    @if (marcas().length > 0) {
+      <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-space-lg md:p-8 shadow-sm flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <span class="font-label-sm text-xs uppercase tracking-widest text-primary font-bold">
+              Parceiros Oficiais
+            </span>
+            <h2 class="font-headline-sm text-xl sm:text-2xl font-extrabold text-on-surface">
+              Marcas Profissionais
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="rolarMarcas(-1)"
+              aria-label="Marcas anteriores"
+              class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <button
+              type="button"
+              (click)="rolarMarcas(1)"
+              aria-label="Próximas marcas"
+              class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          #carrosselMarcas
+          class="flex items-stretch gap-4 overflow-x-auto scroll-smooth pb-2 no-scrollbar"
+        >
+          @for (marca of marcas(); track marca.id) {
+            <button
+              type="button"
+              (click)="filtrarPorMarca(marca)"
+              class="min-w-[180px] sm:min-w-[200px] shrink-0 rounded-2xl bg-surface-container-low hover:bg-[#0b3d24] hover:text-white border border-outline-variant/40 p-5 flex flex-col items-center justify-center gap-2 text-center transition-all group cursor-pointer"
+            >
+              <div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-primary group-hover:bg-[#6ee7b7] group-hover:text-[#032212] font-headline-sm text-lg font-extrabold flex items-center justify-center shadow-xs transition-colors">
+                {{ iniciais(marca.nome) }}
+              </div>
+              <span class="font-title-sm text-sm font-bold">{{ marca.nome }}</span>
+              <span class="font-label-sm text-[11px] opacity-75">Ver produtos →</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>
