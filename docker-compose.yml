@@ -1,40 +1,143 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fitwork-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-fitworkdb}
+      POSTGRES_USER: ${DB_USER:-fitwork}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+    volumes:
+      - fitwork_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-fitwork} -d $${POSTGRES_DB:-fitworkdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - fitwork-net
+    restart: unless-stopped
+
   rustfs:
     image: rustfs/rustfs:latest
     container_name: fitwork-rustfs
-    ports:
-      - "9000:9000"
-      - "9001:9001"
     environment:
       RUSTFS_ADDRESS: ":9000"
       RUSTFS_CONSOLE_ADDRESS: ":9001"
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-fitwork}
-      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-fitwork123}
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY no .env}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?Defina S3_SECRET_KEY no .env}
     volumes:
-      - rustfs_data:/data
+      - fitwork_rustfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - fitwork-net
     restart: unless-stopped
 
-  # Provedor de identidade (IAM). Apenas o back-end Quarkus conversa com ele.
-  # Os valores padrão abaixo servem SOMENTE para desenvolvimento local:
-  # em qualquer outro ambiente defina as variáveis em um arquivo .env (nunca versionado).
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
     container_name: fitwork-keycloak
     command: ["start-dev", "--import-realm"]
-    ports:
-      - "8180:8080"
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Defina KEYCLOAK_ADMIN_PASSWORD no .env}
       KC_HEALTH_ENABLED: "true"
-      # usado pelo placeholder ${KEYCLOAK_CLIENT_SECRET} do fitwork-realm.json
-      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-fitwork-backend-dev-secret}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Defina KEYCLOAK_CLIENT_SECRET no .env}
     volumes:
       - ./keycloak/fitwork-realm.json:/opt/keycloak/data/import/fitwork-realm.json:ro
-      - keycloak_data:/opt/keycloak/data
+      - fitwork_keycloak_data:/opt/keycloak/data
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'UP' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    networks:
+      - fitwork-net
     restart: unless-stopped
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fitwork-backend
+    environment:
+      QUARKUS_PROFILE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-fitworkdb}
+      DB_USER: ${DB_USER:-fitwork}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:-fitwork}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-fitwork-backend}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Defina KEYCLOAK_CLIENT_SECRET no .env}
+      S3_ENDPOINT: http://rustfs:9000
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Defina S3_ACCESS_KEY no .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Defina S3_SECRET_KEY no .env}
+      S3_BUCKET: ${S3_BUCKET:-fitwork-arquivos}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+    secrets:
+      - fitwork_rsa_private
+      - fitwork_rsa_public
+      - fitwork_internal_secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/q/health/ready | grep -q '\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - fitwork-net
+    restart: unless-stopped
+
+  proxy:
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    container_name: fitwork-proxy
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fitwork-net
+    restart: unless-stopped
+
+secrets:
+  fitwork_rsa_private:
+    file: ./deploy/secrets/fitwork_rsa_private.pem
+  fitwork_rsa_public:
+    file: ./deploy/secrets/fitwork_rsa_public.pem
+  fitwork_internal_secret:
+    file: ./deploy/secrets/fitwork_internal_secret.txt
+
+networks:
+  fitwork-net:
+    driver: bridge
+
 volumes:
-  rustfs_data:
-  keycloak_data:
+  fitwork_pg_data:
+  fitwork_rustfs_data:
+  fitwork_keycloak_data:
