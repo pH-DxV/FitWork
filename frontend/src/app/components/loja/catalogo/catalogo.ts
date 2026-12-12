@@ -20,7 +20,13 @@ import { ProdutoService } from '../../../services/produto.service';
 import { mensagemDaApi } from '../../../shared/erros-formulario';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 
-export type OrdemCatalogo = 'destaques' | 'menor_preco' | 'maior_preco' | 'nome_az';
+export type OrdemCatalogo =
+  | 'destaques'
+  | 'mais_procurados'
+  | 'menos_procurados'
+  | 'menor_preco'
+  | 'maior_preco'
+  | 'nome_az';
 export type DietaFiltro = 'vegano' | 'vegetariano' | null;
 export type ObjetivoFiltro = 'ganho-massa' | 'emagrecimento' | 'energia' | 'recuperacao' | null;
 
@@ -140,6 +146,20 @@ export class Catalogo implements OnInit {
     }
 
     const ordem = this.ordenacao();
+    if (ordem === 'mais_procurados') {
+      return lista.sort((a, b) => {
+        const scoreA = (a.percentualDesconto ?? 0) * 10 + (100 - Math.min(a.estoque, 100));
+        const scoreB = (b.percentualDesconto ?? 0) * 10 + (100 - Math.min(b.estoque, 100));
+        return scoreB - scoreA;
+      });
+    }
+    if (ordem === 'menos_procurados') {
+      return lista.sort((a, b) => {
+        const scoreA = (a.percentualDesconto ?? 0) * 10 + (100 - Math.min(a.estoque, 100));
+        const scoreB = (b.percentualDesconto ?? 0) * 10 + (100 - Math.min(b.estoque, 100));
+        return scoreA - scoreB;
+      });
+    }
     if (ordem === 'menor_preco') {
       return lista.sort((a, b) => (a.precoPromocional ?? a.preco) - (b.precoPromocional ?? b.preco));
     }
@@ -153,11 +173,32 @@ export class Catalogo implements OnInit {
   });
 
   constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((pathParams) => {
+      const id = pathParams.get('id');
+      const tipo = this.route.snapshot.data['tipoFiltroRota'];
+      if (id && tipo === 'marca') {
+        this.marcaSelecionada.set(Number(id));
+      } else if (id && tipo === 'categoria') {
+        this.categoriaSelecionada.set(Number(id));
+      }
+      this.pageIndex.set(0);
+      this.carregar();
+    });
+
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.busca.set(params.get('busca') ?? '');
 
+      const idRota = this.route.snapshot.paramMap.get('id');
+      const tipoRota = this.route.snapshot.data['tipoFiltroRota'];
+
       const marcaParam = params.get('marca');
-      this.marcaSelecionada.set(marcaParam ? Number(marcaParam) : null);
+      if (marcaParam) {
+        this.marcaSelecionada.set(Number(marcaParam));
+      } else if (tipoRota === 'marca' && idRota) {
+        this.marcaSelecionada.set(Number(idRota));
+      } else {
+        this.marcaSelecionada.set(null);
+      }
 
       const filtroParam = params.get('filtro');
       this.apenasOfertas.set(filtroParam === 'ofertas');
@@ -178,6 +219,8 @@ export class Catalogo implements OnInit {
       const catParam = params.get('categoria');
       if (catParam) {
         this.resolverCategoriaPorParam(catParam);
+      } else if (tipoRota === 'categoria' && idRota) {
+        this.categoriaSelecionada.set(Number(idRota));
       } else {
         this.categoriaNomePendente = null;
         this.categoriaSelecionada.set(null);
@@ -312,7 +355,7 @@ export class Catalogo implements OnInit {
     this.objetivoSelecionado.set(null);
     this.ordenacao.set('destaques');
     this.pageIndex.set(0);
-    this.router.navigate(['/loja/catalogo'], { queryParams: {} });
+    this.router.navigate(['/produtos'], { queryParams: {} });
   }
 
   mudarPagina(evento: PageEvent): void {

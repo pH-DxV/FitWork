@@ -9,13 +9,22 @@
       </p>
     </div>
 
-    <a
-      routerLink="/loja"
-      class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-bold shadow-sm transition-all self-start sm:self-auto"
-    >
-      <span class="material-symbols-outlined text-[18px]">storefront</span>
-      <span>Ir para a loja</span>
-    </a>
+    <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm font-semibold shadow-xs transition-all"
+      >
+        <span class="material-symbols-outlined text-[18px] text-primary">home</span>
+        <span>Página Principal</span>
+      </a>
+      <a
+        routerLink="/produtos"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-bold shadow-sm transition-all"
+      >
+        <span class="material-symbols-outlined text-[18px]">storefront</span>
+        <span>Vitrine de Produtos</span>
+      </a>
+    </div>
   </div>
 
   <!-- Filtros -->
@@ -67,10 +76,10 @@
         Quando você realizar uma compra na loja, ela aparecerá aqui com todos os detalhes.
       </p>
       <a
-        routerLink="/loja"
+        routerLink="/produtos"
         class="mt-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold"
       >
-        Explorar produtos
+        Explorar vitrine de produtos
       </a>
     </section>
   } @else {

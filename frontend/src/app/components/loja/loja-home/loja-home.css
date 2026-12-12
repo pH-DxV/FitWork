@@ -10,3 +10,40 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes fitwork-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.fitwork-marquee-wrapper {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.fitwork-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: fitwork-marquee 32s linear infinite;
+}
+
+.fitwork-brands-wrapper {
+  overflow: hidden;
+  width: 100%;
+  padding: 6px 0;
+}
+
+.fitwork-brands-track {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  animation: fitwork-marquee 38s linear infinite;
+}

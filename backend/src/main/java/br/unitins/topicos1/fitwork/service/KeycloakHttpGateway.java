@@ -218,21 +218,7 @@ public class KeycloakHttpGateway implements KeycloakGateway {
     }
 
     private void atribuirPerfilCliente(String tokenAdmin, String keycloakId) {
-        HttpRequest buscarRole = HttpRequest.newBuilder(
-                URI.create(urlBaseAdmin() + "/roles/" + encodePath(PERFIL_CLIENTE)))
-                .timeout(TIMEOUT)
-                .header("Authorization", "Bearer " + tokenAdmin)
-                .header("Accept", "application/json")
-                .GET()
-                .build();
-
-        HttpResponse<String> roleResp = executar(buscarRole);
-        if (roleResp.statusCode() != 200) {
-            LOG.errorf("Role %s não encontrada no Keycloak (HTTP %d).", PERFIL_CLIENTE, roleResp.statusCode());
-            throw new ServiceUnavailableException("Configuração de perfil de acesso indisponível.");
-        }
-
-        JsonNode roleJson = lerJson(roleResp.body());
+        JsonNode roleJson = buscarRoleCliente(tokenAdmin, keycloakId);
         List<Map<String, Object>> roles = List.of(Map.of(
                 "id", roleJson.path("id").asText(),
                 "name", roleJson.path("name").asText(PERFIL_CLIENTE)));
@@ -243,6 +229,46 @@ public class KeycloakHttpGateway implements KeycloakGateway {
             LOG.errorf("Falha ao atribuir role CLIENTE ao usuário %s (HTTP %d).", keycloakId, mapResp.statusCode());
             throw new ServiceUnavailableException("Não foi possível atribuir o perfil de cliente à conta.");
         }
+    }
+
+    private JsonNode buscarRoleCliente(String tokenAdmin, String keycloakId) {
+        HttpRequest buscarRole = HttpRequest.newBuilder(
+                URI.create(urlBaseAdmin() + "/roles/" + encodePath(PERFIL_CLIENTE)))
+                .timeout(TIMEOUT)
+                .header("Authorization", "Bearer " + tokenAdmin)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+
+        HttpResponse<String> roleResp = executar(buscarRole);
+        if (roleResp.statusCode() == 200) {
+            return lerJson(roleResp.body());
+        }
+
+        // Fallback usando endpoint de role-mappings do usuário (funciona mesmo sem view-realm)
+        String urlDisponiveis = urlAdminUsuarios() + "/" + encodePath(keycloakId) + "/role-mappings/realm/available";
+        HttpRequest buscarDisponiveis = HttpRequest.newBuilder(URI.create(urlDisponiveis))
+                .timeout(TIMEOUT)
+                .header("Authorization", "Bearer " + tokenAdmin)
+                .header("Accept", "application/json")
+                .GET()
+                .build();
+
+        HttpResponse<String> dispResp = executar(buscarDisponiveis);
+        if (dispResp.statusCode() == 200) {
+            JsonNode lista = lerJson(dispResp.body());
+            if (lista.isArray()) {
+                for (JsonNode item : lista) {
+                    if (PERFIL_CLIENTE.equals(item.path("name").asText())) {
+                        return item;
+                    }
+                }
+            }
+        }
+
+        LOG.errorf("Role %s não encontrada no Keycloak (HTTP %d / fallback HTTP %d).",
+                PERFIL_CLIENTE, roleResp.statusCode(), dispResp.statusCode());
+        throw new ServiceUnavailableException("Configuração de perfil de acesso indisponível.");
     }
 
     private String obterTokenServiceAccount() {

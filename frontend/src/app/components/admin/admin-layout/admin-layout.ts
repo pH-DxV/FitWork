@@ -41,18 +41,63 @@ export class AdminLayout {
   });
 
   menuMobileAberto = signal(false);
+  personalizacaoAberta = signal(false);
+  temaEscuro = signal(false);
 
-  menuCadastros: ItemMenu[] = [
-    { rota: '/admin/produtos', rotulo: 'Produtos', icone: 'inventory_2' },
-    { rota: '/admin/banners', rotulo: 'Banners da Loja', icone: 'view_carousel' },
-    { rota: '/admin/avisos', rotulo: 'Avisos do Topo', icone: 'campaign' },
-    { rota: '/admin/estoque', rotulo: 'Estoque & Lotes', icone: 'inventory' },
+  constructor() {
+    const salvo = localStorage.getItem('fitwork-tema-escuro') === 'true';
+    this.temaEscuro.set(salvo);
+    document.documentElement.classList.toggle('fitwork-dark', salvo);
+  }
+
+  alternarTema(event: MouseEvent): void {
+    const proximo = !this.temaEscuro();
+    const aplicar = () => {
+      this.temaEscuro.set(proximo);
+      document.documentElement.classList.toggle('fitwork-dark', proximo);
+      localStorage.setItem('fitwork-tema-escuro', String(proximo));
+    };
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      aplicar();
+      return;
+    }
+    const x = event.clientX || window.innerWidth / 2;
+    const y = event.clientY || 32;
+    const raioMax = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transicao = doc.startViewTransition(() => aplicar());
+    transicao.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raioMax}px at ${x}px ${y}px)`] },
+        { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    });
+  }
+
+  menuCadastrosAntes: ItemMenu[] = [
     { rota: '/admin/categorias', rotulo: 'Categorias', icone: 'category' },
-    { rota: '/admin/marcas', rotulo: 'Marcas', icone: 'verified' },
-    { rota: '/admin/sabores', rotulo: 'Sabores', icone: 'icecream' },
-    { rota: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'local_shipping' },
     { rota: '/admin/clientes', rotulo: 'Clientes', icone: 'group' },
+    { rota: '/admin/estoque', rotulo: 'Estoque & Lotes', icone: 'inventory' },
+    { rota: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'local_shipping' },
+    { rota: '/admin/marcas', rotulo: 'Marcas', icone: 'verified' },
   ];
+
+  menuPersonalizacao: ItemMenu[] = [
+    { rota: '/admin/avisos', rotulo: 'Avisos do Topo', icone: 'campaign' },
+    { rota: '/admin/banners', rotulo: 'Banners da Loja', icone: 'view_carousel' },
+  ];
+
+  menuCadastrosDepois: ItemMenu[] = [
+    { rota: '/admin/produtos', rotulo: 'Produtos', icone: 'inventory_2' },
+    { rota: '/admin/promocoes', rotulo: 'Promoções', icone: 'local_offer' },
+    { rota: '/admin/sabores', rotulo: 'Sabores', icone: 'icecream' },
+  ];
+
+  alternarPersonalizacao(): void {
+    this.personalizacaoAberta.update((v) => !v);
+  }
 
   fecharMenuMobile(): void {
     this.menuMobileAberto.set(false);
@@ -70,7 +115,7 @@ export class AdminLayout {
 
   sair(): void {
     this.sessao.sair().subscribe(() => {
-      this.router.navigateByUrl('/loja/login');
+      this.router.navigateByUrl('/usuario/login');
     });
   }
 }

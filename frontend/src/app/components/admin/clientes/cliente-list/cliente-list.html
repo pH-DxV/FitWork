@@ -9,12 +9,9 @@
       </nav>
       <div class="flex items-center gap-3">
         <h1 class="font-headline text-2xl font-extrabold text-[#191C1B] tracking-tight">Gestão de Clientes</h1>
-        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2E7D32]/10 text-[#006D2F]">
-          {{ totalItems() }} Clientes Cadastrados
-        </span>
       </div>
       <p class="text-xs text-[#40493E] mt-0.5">
-        Gerenciamento de clientes, validação de CPF, múltiplos contatos telefônicos (`FormArray`) e endereços integrados ao ViaCEP.
+        Gerenciamento de clientes, contatos telefônicos e endereços.
       </p>
     </div>
 
@@ -26,12 +23,6 @@
         <span class="material-symbols-outlined text-base">download</span>
         Exportar Relatório
       </button>
-      <a
-        routerLink="/admin/clientes/novo"
-        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-bold text-[#006D2F] bg-[#2E7D32]/10 hover:bg-[#2E7D32]/20 transition-all">
-        <span class="material-symbols-outlined text-base">open_in_new</span>
-        Página Completa
-      </a>
       <button
         type="button"
         (click)="abrirNovoClienteDrawer()"
@@ -268,51 +259,58 @@
   </div>
 </div>
 
-<!-- SLIDE-OVER LATERAL DRAWER: CADASTRO / EDIÇÃO DE CLIENTE -->
+<!-- MODAL FLUTUANTE CENTRALIZADO: CADASTRO / EDIÇÃO DE CLIENTE -->
 @if (drawerAberto()) {
-  <div class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[2px]">
-    <div class="w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden">
-      <!-- Drawer Header -->
-      <div class="px-6 py-4 bg-[#111412] text-white flex items-center justify-between shrink-0">
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+    <div class="w-full max-w-6xl max-h-[92vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-[#0f172a] text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-[#2E7D32] flex items-center justify-center text-white">
+          <div class="w-9 h-9 rounded-lg bg-[#10b981] flex items-center justify-center text-[#052e16]">
             <span class="material-symbols-outlined text-xl">{{ editandoId() ? 'manage_accounts' : 'person_add' }}</span>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-headline text-base font-bold">
-                {{ editandoId() ? 'Editar Cliente' : 'Novo Cliente' }}
-              </h2>
-              @if (editandoId()) {
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#2E7D32]/30 text-[#6FE68C]">
-                  #CLI-{{ editandoId()!.toString().padStart(3, '0') }}
-                </span>
-              }
-            </div>
-            <p class="text-xs text-slate-400">
-              Formulário Reativo (`ClienteForm`) · Integração automática ViaCEP + `FormArray` de Telefones
-            </p>
+          <div class="flex items-center gap-2">
+            <h2 class="font-headline text-base font-bold">
+              {{ editandoId() ? 'Editar Cliente' : 'Novo Cliente' }}
+            </h2>
+            @if (editandoId()) {
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#10b981]/20 text-[#6ee7b7]">
+                #CLI-{{ editandoId()!.toString().padStart(3, '0') }}
+              </span>
+            }
           </div>
         </div>
-        <button
-          type="button"
-          (click)="fecharDrawer()"
-          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-xl">close</span>
-        </button>
+        <div class="flex items-center gap-3">
+          <a
+            [routerLink]="editandoId() ? ['/admin/clientes/editar', editandoId()] : ['/admin/clientes/novo']"
+            (click)="fecharDrawer()"
+            class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-[#6ee7b7] transition-colors"
+            title="Abrir em página completa"
+          >
+            <span class="material-symbols-outlined text-sm">open_in_new</span>
+            <span class="hidden sm:inline">Página completa</span>
+          </a>
+          <button
+            type="button"
+            (click)="fecharDrawer()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Drawer Scrollable Body -->
-      <form [formGroup]="form" (ngSubmit)="salvarDrawer()" class="flex-1 overflow-y-auto p-6 space-y-6">
+      <!-- Modal Body Horizontal (3 Colunas sem scroll no desktop) -->
+      <form [formGroup]="form" (ngSubmit)="salvarDrawer()" class="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
         @if (erroFormulario()) {
-          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+          <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
             <span class="material-symbols-outlined text-base">error</span>
             <span>{{ erroFormulario() }}</span>
           </div>
         }
 
-        <!-- Section 1: Dados Pessoais -->
-        <div class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Coluna 1 (4 cols): Dados Pessoais -->
+          <div class="lg:col-span-4 space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2">
             <h3 class="font-headline text-xs font-extrabold text-[#191C1B] uppercase tracking-wider flex items-center gap-1.5">
               <span class="material-symbols-outlined text-base text-[#006D2F]">badge</span>
@@ -396,15 +394,15 @@
           </div>
         </div>
 
-        <!-- Section 2: Telefones (FormArray 1..* Composition) -->
-        <div class="space-y-3" formArrayName="telefones">
+        <!-- Coluna 2 (4 cols): Telefones + Preferências -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80" formArrayName="telefones">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2">
             <div>
               <h3 class="font-headline text-xs font-extrabold text-[#191C1B] uppercase tracking-wider flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-base text-[#006D2F]">call</span>
-                2. Telefones de Contato (`FormArray` · 1..*)
+                2. Telefones de Contato
               </h3>
-              <p class="text-[11px] text-[#40493E]">Composição 1..*: ao menos um telefone válido é obrigatório.</p>
             </div>
             <button
               type="button"
@@ -455,18 +453,36 @@
           }
         </div>
 
-        <!-- Section 3: Endereço & Integração ViaCEP -->
-        <div class="space-y-4" [formGroup]="endereco">
+          <!-- Preferências e Situação -->
+          <div class="p-3.5 rounded-xl bg-[#F8FAF8] border border-slate-200/80 flex flex-col gap-3">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <p class="text-xs font-bold text-[#191C1B]">Cliente Ativo</p>
+                <p class="text-[11px] text-[#40493E]">Habilitado para compras na loja</p>
+              </div>
+              <input type="checkbox" formControlName="ativo" class="w-4 h-4 rounded text-[#2E7D32] focus:ring-[#2E7D32]" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <p class="text-xs font-bold text-[#191C1B]">Receber Novidades</p>
+                <p class="text-[11px] text-[#40493E]">Ofertas e lançamentos</p>
+              </div>
+              <input type="checkbox" formControlName="aceitaNovidades" class="w-4 h-4 rounded text-[#2E7D32] focus:ring-[#2E7D32]" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Coluna 3 (4 cols): Endereço -->
+        <div class="lg:col-span-4 space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80" [formGroup]="endereco">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2">
             <div>
               <h3 class="font-headline text-xs font-extrabold text-[#191C1B] uppercase tracking-wider flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-base text-[#00695C]">location_on</span>
-                3. Endereço Estruturado & Integração ViaCEP
+                3. Endereço
               </h3>
-              <p class="text-[11px] text-[#40493E]">Hierarquia `Endereco → Municipio → Estado → Regiao` sincronizada pelo CEP.</p>
             </div>
             @if (enderecoPeloCep()) {
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00695C]/10 text-[#00695C]">ViaCEP Conectado</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00695C]/10 text-[#00695C]">CEP encontrado</span>
             }
           </div>
 
@@ -583,26 +599,9 @@
             </div>
           </div>
         </div>
-
-        <!-- Section 4: Preferências e Situação -->
-        <div class="p-3.5 rounded-xl bg-[#F8FAF8] border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label class="flex items-center justify-between cursor-pointer">
-            <div>
-              <p class="text-xs font-bold text-[#191C1B]">Cliente Ativo (`ativo`)</p>
-              <p class="text-[11px] text-[#40493E]">Habilitado para compras na loja</p>
-            </div>
-            <input type="checkbox" formControlName="ativo" class="w-4 h-4 rounded text-[#2E7D32] focus:ring-[#2E7D32]" />
-          </label>
-          <label class="flex items-center justify-between cursor-pointer">
-            <div>
-              <p class="text-xs font-bold text-[#191C1B]">Receber Novidades (`aceitaNovidades`)</p>
-              <p class="text-[11px] text-[#40493E]">Opt-in para ofertas e lançamentos</p>
-            </div>
-            <input type="checkbox" formControlName="aceitaNovidades" class="w-4 h-4 rounded text-[#2E7D32] focus:ring-[#2E7D32]" />
-          </label>
         </div>
 
-        <!-- Drawer Footer Actions -->
+        <!-- Modal Footer Actions -->
         <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
           <button
             type="button"

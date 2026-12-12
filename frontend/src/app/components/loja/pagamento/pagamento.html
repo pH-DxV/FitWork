@@ -42,14 +42,14 @@
 
       <div class="flex flex-wrap items-center gap-3 shrink-0">
         <a
-          routerLink="/loja/pedidos"
+          routerLink="/usuario/pedidos"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-title-sm text-title-sm transition-all"
         >
           <span class="material-symbols-outlined text-[18px]">receipt_long</span>
           <span>Histórico de Compras</span>
         </a>
         <a
-          routerLink="/loja"
+          routerLink="/"
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0b3d24] hover:bg-[#115e38] text-white font-title-sm text-title-sm font-bold shadow-md transition-all"
         >
           <span class="material-symbols-outlined text-[18px]">storefront</span>
@@ -195,7 +195,7 @@
     <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <a
-          routerLink="/loja/carrinho"
+          routerLink="/carrinho"
           class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors"
         >
           <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
@@ -285,7 +285,7 @@
         </p>
       </div>
       <a
-        routerLink="/loja/carrinho"
+        routerLink="/carrinho"
         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm self-start sm:self-auto"
       >
         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
@@ -308,7 +308,7 @@
                 <h2 class="font-title-lg text-title-lg text-on-surface font-bold">
                   Itens do Pedido ({{ carrinho.quantidadeTotal() }} un)
                 </h2>
-                <a routerLink="/loja/carrinho" class="font-label-md text-label-md text-primary hover:underline">
+                <a routerLink="/carrinho" class="font-label-md text-label-md text-primary hover:underline">
                   Alterar no carrinho
                 </a>
               </div>
@@ -340,9 +340,46 @@
 
           <!-- ENDEREÇO DE ENTREGA -->
           <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm flex flex-col gap-space-md">
-            <h2 class="font-title-lg text-title-lg text-on-surface font-bold pb-space-xs border-b border-outline-variant/20">
-              Endereço de Entrega
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-space-xs border-b border-outline-variant/20">
+              <h2 class="font-title-lg text-title-lg text-on-surface font-bold">
+                Endereço de Entrega
+              </h2>
+              <button
+                type="button"
+                (click)="abrirModalEndereco()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-title-sm text-xs font-bold cursor-pointer transition-colors"
+              >
+                <span class="material-symbols-outlined text-[16px]">add_location_alt</span>
+                <span>Adicionar endereço</span>
+              </button>
+            </div>
+
+            @if (sessao.enderecosUsuario().length > 0) {
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                @for (end of sessao.enderecosUsuario(); track end.id) {
+                  <button
+                    type="button"
+                    (click)="selecionarEnderecoSalvo(end)"
+                    class="p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-1"
+                    [class]="
+                      enderecoSelecionadoId() === end.id
+                        ? 'border-primary bg-surface-container-low/80 ring-1 ring-primary'
+                        : 'border-outline-variant/30 hover:border-primary/50'
+                    "
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <strong class="font-title-sm text-xs text-on-surface">{{ end.apelido }}</strong>
+                      @if (end.principal) {
+                        <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold">Principal</span>
+                      }
+                    </div>
+                    <span class="font-body-sm text-xs text-on-surface-variant">
+                      {{ end.logradouro }}, {{ end.numero }} · {{ end.cidade }}/{{ end.uf }}
+                    </span>
+                  </button>
+                }
+              </div>
+            }
 
             @if (avisoCep()) {
               <div class="p-3 rounded-xl bg-[#fef3c7] text-[#b45309] font-body-sm text-body-sm flex items-center gap-2">
@@ -648,14 +685,24 @@
           </div>
 
           @if (etapaAtual() === 3) {
-            <button
-              type="submit"
-              [disabled]="carrinho.itens().length === 0 || salvando()"
-              class="w-full h-12 rounded-xl bg-primary-container hover:bg-primary disabled:opacity-50 text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span class="material-symbols-outlined text-[20px]">check_circle</span>
-              <span>{{ salvando() ? 'Confirmando...' : 'Confirmar Pedido' }}</span>
-            </button>
+            <div class="flex flex-col gap-2.5">
+              <button
+                type="submit"
+                [disabled]="carrinho.itens().length === 0 || salvando()"
+                class="w-full h-12 rounded-xl bg-primary-container hover:bg-primary disabled:opacity-50 text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                <span>{{ salvando() ? 'Confirmando...' : 'Confirmar Pedido' }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="voltarParaEntrega()"
+                class="w-full h-10 rounded-xl border border-outline-variant/50 hover:bg-surface-container text-on-surface font-title-sm text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span>Voltar para seleção de endereço</span>
+              </button>
+            </div>
           } @else {
             <button
               type="button"
@@ -670,5 +717,63 @@
         </div>
       </aside>
     </form>
+  }
+
+  <!-- MODAL DE NOVO ENDEREÇO (Sem perda de dados do checkout) -->
+  @if (modalEnderecoAberto()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+      <div class="w-full max-w-2xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/40 overflow-hidden flex flex-col">
+        <div class="px-6 py-4 bg-[#052c26] text-white flex items-center justify-between">
+          <h3 class="font-title-lg text-base font-bold">Adicionar Novo Endereço</h3>
+          <button
+            type="button"
+            (click)="modalEnderecoAberto.set(false)"
+            class="p-1 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
+        </div>
+
+        <form [formGroup]="formNovoEndereco" (ngSubmit)="salvarEnderecoModal()" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <mat-form-field appearance="outline" class="sm:col-span-2">
+            <mat-label>Apelido (ex: Casa, Trabalho)</mat-label>
+            <input matInput formControlName="apelido" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>CEP</mat-label>
+            <input matInput formControlName="cep" (blur)="buscarCepModal()" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Número</mat-label>
+            <input matInput formControlName="numero" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="sm:col-span-2">
+            <mat-label>Logradouro</mat-label>
+            <input matInput formControlName="logradouro" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Bairro</mat-label>
+            <input matInput formControlName="bairro" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Complemento</mat-label>
+            <input matInput formControlName="complemento" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Cidade</mat-label>
+            <input matInput formControlName="cidade" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>UF</mat-label>
+            <input matInput formControlName="uf" maxlength="2" />
+          </mat-form-field>
+
+          <div class="sm:col-span-2 flex justify-end gap-3 pt-2">
+            <button type="button" mat-stroked-button (click)="modalEnderecoAberto.set(false)">Cancelar</button>
+            <button type="submit" mat-flat-button color="primary">Salvar e Usar Endereço</button>
+          </div>
+        </form>
+      </div>
+    </div>
   }
 </div>

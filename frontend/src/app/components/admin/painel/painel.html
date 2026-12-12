@@ -28,14 +28,14 @@
         class="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm shadow-xs transition-all"
       >
         <span class="material-symbols-outlined text-[18px] text-primary">person_add</span>
-        <span>+ Novo Cliente</span>
+        <span>Novo Cliente</span>
       </a>
       <a
         routerLink="/admin/produtos/novo"
         class="inline-flex items-center gap-2 px-5 h-10 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-bold shadow-sm transition-all"
       >
         <span class="material-symbols-outlined text-[18px]">add</span>
-        <span>+ Novo Produto</span>
+        <span>Novo Produto</span>
       </a>
     </div>
   </section>
@@ -141,7 +141,7 @@
               Distribuição por Tipo de Proteína
             </h3>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
-              Proporção calculada sobre os produtos cadastrados (Enum TipoProteina)
+              Proporção calculada sobre os produtos cadastrados
             </p>
           </div>
         </div>
@@ -172,9 +172,9 @@
       <div class="pt-3 border-t border-outline-variant/20 flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
         <span class="flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
-          Sincronizado com endpoint /produtos/tipos-proteina
+          Atualizado automaticamente com o catálogo
         </span>
-        <span class="font-mono text-label-sm">Módulo Catálogo</span>
+        <span class="font-label-sm">Catálogo</span>
       </div>
     </section>
 
@@ -187,10 +187,10 @@
           </div>
           <div>
             <h3 class="font-title-lg text-title-lg text-on-surface font-bold">
-              Cobertura Nacional por Região &amp; ViaCEP
+              Cobertura Nacional por Região
             </h3>
             <p class="font-body-sm text-body-sm text-on-surface-variant">
-              Hierarquia Endereço → Município (IBGE) → Estado → Região
+              Distribuição dos clientes cadastrados por região do Brasil
             </p>
           </div>
         </div>
@@ -221,39 +221,36 @@
       <div class="p-3 rounded-xl bg-[#cfe3d7]/60 border border-[#0b3d24]/25 flex items-center justify-between">
         <div class="flex items-center gap-2 text-[#062817] font-title-sm text-title-sm font-bold">
           <span class="material-symbols-outlined text-[18px]">explore</span>
-          <span>API Externa ViaCEP Online</span>
+          <span>Busca automática de CEP ativa</span>
         </div>
-        <span class="font-label-sm text-label-sm text-[#062817]">Autopreenchimento IBGE Ativo</span>
+        <span class="font-label-sm text-label-sm text-[#062817]">Endereços preenchidos automaticamente</span>
       </div>
     </section>
   </div>
 
-  <!-- TABELA DE ATIVIDADES RECENTES DO SISTEMA (DefaultEntity) -->
+  <!-- TABELA DE ATIVIDADES RECENTES DO SISTEMA -->
   <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-xs overflow-hidden">
     <div class="p-space-lg border-b border-outline-variant/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="material-symbols-outlined text-primary text-[22px]">history</span>
         <div>
           <h3 class="font-title-lg text-title-lg text-on-surface font-bold">
-            Registros &amp; Entidades Recentes (DefaultEntity)
+            Registros Recentes
           </h3>
           <p class="font-body-sm text-body-sm text-on-surface-variant">
-            Acesso direto para inspeção e edição de registros persistidos no PostgreSQL
+            Acesso direto para visualizar e editar registros da loja
           </p>
         </div>
       </div>
-      <span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
-        Auditoria JPA / Panache
-      </span>
     </div>
 
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase">
-            <th class="py-3 px-space-md">ID / Código</th>
-            <th class="py-3 px-space-md">Entidade / Registro</th>
-            <th class="py-3 px-space-md">Módulo UML</th>
+            <th class="py-3 px-space-md">Código</th>
+            <th class="py-3 px-space-md">Nome</th>
+            <th class="py-3 px-space-md">Tipo</th>
             <th class="py-3 px-space-md">Detalhamento</th>
             <th class="py-3 px-space-md text-center">Status</th>
             <th class="py-3 px-space-md text-right">Ação</th>

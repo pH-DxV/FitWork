@@ -1,11 +1,11 @@
 @import 'material-icons/iconfont/material-icons.css';
 
 :root {
-  --fitwork-gradiente: linear-gradient(135deg, #062817 0%, #0b3d24 55%, #115e38 100%);
-  --fitwork-gradiente-suave: linear-gradient(135deg, #cfe3d7 0%, #dce7e0 100%);
-  --fitwork-texto-suave: #2d4236;
-  --fitwork-sucesso: #0b3d24;
-  --fitwork-sucesso-fundo: #cfe3d7;
+  --fitwork-gradiente: linear-gradient(135deg, #031c1a 0%, #052c26 55%, #09453a 100%);
+  --fitwork-gradiente-suave: linear-gradient(135deg, #c5d4d0 0%, #d4dfdc 100%);
+  --fitwork-texto-suave: #27413c;
+  --fitwork-sucesso: #052c26;
+  --fitwork-sucesso-fundo: #c5d4d0;
   --fitwork-alerta: #b45309;
   --fitwork-alerta-fundo: #fef3c7;
   --fitwork-erro: #ba1a1a;
@@ -21,8 +21,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #e9f0ec;
-  color: #0b1911;
+  background-color: #d4dfdc;
+  color: #071714;
   font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -31,27 +31,180 @@ a {
   text-decoration: none;
 }
 
+.fitwork-expand {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+.fitwork-expand:hover:not(:disabled) {
+  transform: scale(1.022);
+}
+
 /* Fallback utilities when offline / before Tailwind CDN initializes */
-.bg-surface { background-color: #e9f0ec; }
+.bg-surface { background-color: #d4dfdc; }
 .bg-surface-container-lowest { background-color: #ffffff; }
-.bg-surface-container-low { background-color: #dce7e0; }
-.bg-surface-container { background-color: #d0dfd6; }
-.bg-surface-container-high { background-color: #c4d6cb; }
-.bg-surface-container-highest { background-color: #b8ccc0; }
-.bg-primary { background-color: #0b3d24; }
-.bg-primary-container { background-color: #115e38; }
-.bg-secondary { background-color: #425266; }
+.bg-surface-container-low { background-color: #c5d4d0; }
+.bg-surface-container { background-color: #b7cac4; }
+.bg-surface-container-high { background-color: #a9bfb8; }
+.bg-surface-container-highest { background-color: #9bb4ac; }
+.bg-primary { background-color: #052c26; }
+.bg-primary-container { background-color: #09453a; }
+.bg-secondary { background-color: #36495c; }
 .bg-secondary-container { background-color: #d5e0f8; }
 .bg-tertiary-container { background-color: #8c6a00; }
 .bg-error-container { background-color: #ffdad6; }
-.bg-inverse-surface { background-color: #091f14; }
+.bg-inverse-surface { background-color: #031714; }
 
-.text-on-surface { color: #0b1911; }
-.text-on-surface-variant { color: #2d4236; }
-.text-primary { color: #0b3d24; }
-.text-primary-container { color: #115e38; }
+.text-on-surface { color: #071714; }
+.text-on-surface-variant { color: #27413c; }
+.text-primary { color: #052c26; }
+.text-primary-container { color: #09453a; }
 .text-on-primary { color: #ffffff; }
-.text-on-primary-container { color: #d1fae5; }
+.text-on-primary-container { color: #ccfbf1; }
+
+/* Animação circular estilo Telegram na troca de tema */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Tema Escuro Acessível da Loja e Admin (Verde-floresta profundo com azul-marinho) */
+html.fitwork-dark,
+html.fitwork-dark body {
+  background-color: #020d0b;
+  color: #e4f2ee;
+}
+
+html.fitwork-dark .bg-surface { background-color: #020d0b !important; }
+html.fitwork-dark .bg-surface-container-lowest,
+html.fitwork-dark .bg-surface-container-lowest\/95 { background-color: #09221d !important; }
+html.fitwork-dark .bg-surface-container-low { background-color: #0d2c26 !important; }
+html.fitwork-dark .bg-surface-container { background-color: #113730 !important; }
+html.fitwork-dark .bg-surface-container-high { background-color: #16443b !important; }
+html.fitwork-dark .bg-primary { background-color: #0e6653 !important; }
+html.fitwork-dark .bg-primary-container { background-color: #127c65 !important; }
+html.fitwork-dark .text-on-surface { color: #e8f5f1 !important; }
+html.fitwork-dark .text-on-surface-variant { color: #b4d5cc !important; }
+html.fitwork-dark .text-primary { color: #5eead4 !important; }
+html.fitwork-dark .text-primary-container { color: #6ee7b7 !important; }
+
+/* Inversão de blocos escuros no tema claro -> claro no tema escuro (exceto nav/header) */
+html.fitwork-dark .fitwork-invert-block {
+  background-color: #d7ebe5 !important;
+  color: #04241e !important;
+  border-color: #5eead4 !important;
+}
+html.fitwork-dark .fitwork-invert-block h3,
+html.fitwork-dark .fitwork-invert-block p,
+html.fitwork-dark .fitwork-invert-block span:not(.material-symbols-outlined) {
+  color: #04241e !important;
+}
+html.fitwork-dark .fitwork-invert-block .fitwork-invert-accent {
+  color: #052c26 !important;
+}
+html.fitwork-dark .fitwork-invert-block .fitwork-invert-track {
+  background-color: rgba(4, 36, 30, 0.16) !important;
+}
+html.fitwork-dark .fitwork-invert-block .fitwork-invert-bar {
+  background: linear-gradient(to right, #052c26, #0d5c4b) !important;
+}
+html.fitwork-dark .fitwork-invert-block .fitwork-invert-btn {
+  background-color: #052c26 !important;
+  color: #ffffff !important;
+}
+html.fitwork-dark .fitwork-invert-block .fitwork-invert-btn span {
+  color: #ffffff !important;
+}
+
+/* Barra de vantagens abaixo do banner no tema escuro */
+html.fitwork-dark .fitwork-trust-bar {
+  background-color: #0a2a24 !important;
+  border-color: rgba(94, 234, 212, 0.24) !important;
+}
+html.fitwork-dark .fitwork-trust-bar span {
+  color: #d9f7ef !important;
+}
+html.fitwork-dark .fitwork-trust-bar .material-symbols-outlined {
+  color: #5eead4 !important;
+}
+
+/* Faixa de Destaques da Loja no tema escuro */
+html.fitwork-dark .fitwork-destaques-band {
+  background-color: #051814 !important;
+  border-color: rgba(94, 234, 212, 0.14) !important;
+}
+
+/* Suporte ao tema escuro no Painel Administrativo */
+html.fitwork-dark .fitwork-admin-main {
+  background-color: #020d0b !important;
+  color: #e4f2ee !important;
+}
+html.fitwork-dark .fitwork-admin-main .bg-white {
+  background-color: #09221d !important;
+  border-color: rgba(94, 234, 212, 0.2) !important;
+}
+html.fitwork-dark .fitwork-admin-main .bg-\[\#F8FAF8\]\/60,
+html.fitwork-dark .fitwork-admin-main .bg-\[\#F8FAF8\],
+html.fitwork-dark .fitwork-admin-main .bg-slate-50\/70 {
+  background-color: #0d2c26 !important;
+}
+html.fitwork-dark .fitwork-admin-main .text-\[\#191C1B\] {
+  color: #e8f5f1 !important;
+}
+html.fitwork-dark .fitwork-admin-main .text-\[\#40493E\] {
+  color: #a8ccc2 !important;
+}
+
+html.fitwork-dark input,
+html.fitwork-dark select,
+html.fitwork-dark textarea,
+html.fitwork-dark .mat-mdc-input-element {
+  color: #e4f2ee !important;
+  caret-color: #5eead4 !important;
+}
+html.fitwork-dark .mat-mdc-floating-label,
+html.fitwork-dark .mat-mdc-select-value-text,
+html.fitwork-dark .mat-mdc-slide-toggle .mdc-label {
+  color: #b4d5cc !important;
+}
+html.fitwork-dark .mdc-notched-outline__leading,
+html.fitwork-dark .mdc-notched-outline__notch,
+html.fitwork-dark .mdc-notched-outline__trailing {
+  border-color: rgba(94, 234, 212, 0.35) !important;
+}
+html.fitwork-dark .border-outline-variant\/40,
+html.fitwork-dark .border-outline-variant\/30,
+html.fitwork-dark .border-outline-variant\/25 {
+  border-color: rgba(94, 234, 212, 0.22) !important;
+}
+
+/* Paginação Material (vitrine e admin) acompanhando o tema escuro */
+html.fitwork-dark .mat-mdc-paginator,
+html.fitwork-dark .mat-mdc-paginator-container {
+  background-color: #071b18 !important;
+  color: #e4f2ee !important;
+}
+html.fitwork-dark .mat-mdc-paginator .mat-mdc-select-value,
+html.fitwork-dark .mat-mdc-paginator .mat-mdc-select-arrow,
+html.fitwork-dark .mat-mdc-paginator .mat-mdc-icon-button {
+  color: #e4f2ee !important;
+}
+html.fitwork-dark .mat-mdc-paginator .mat-mdc-icon-button[disabled] {
+  color: rgba(228, 242, 238, 0.35) !important;
+}
 .text-secondary { color: #425266; }
 .text-on-secondary-container { color: #475569; }
 .text-tertiary { color: #6e5300; }

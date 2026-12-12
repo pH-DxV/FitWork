@@ -62,7 +62,10 @@ export class ProdutoService {
   }
 
   urlImagem(produto: Produto | null | undefined, download = false): string | null {
-    if (!produto?.imagemUrl) return null;
+    if (!produto) return null;
+    if (!produto.imagemUrl) {
+      return this.imagemPadraoPorCategoria(produto);
+    }
     const caminho = produto.imagemUrl.startsWith('http')
       ? produto.imagemUrl
       : `${API_URL}${produto.imagemUrl}`;
@@ -72,6 +75,26 @@ export class ProdutoService {
       return `${caminho}${separador}download=true`;
     }
     return sufixoNome ? `${caminho}${separador}${sufixoNome}` : caminho;
+  }
+
+  private imagemPadraoPorCategoria(produto: Produto): string {
+    const texto = `${produto.nome} ${produto.categoria?.nome ?? ''}`.toLowerCase();
+    if (texto.includes('barra') || texto.includes('gumm') || texto.includes('doce') || texto.includes('snack')) {
+      return '/assets/produtos/barra.jpg';
+    }
+    if (texto.includes('colágeno') || texto.includes('colageno') || texto.includes('vitamin') || texto.includes('ômega') || texto.includes('omega') || texto.includes('probiótico')) {
+      return '/assets/produtos/colageno.jpg';
+    }
+    if (texto.includes('pré-treino') || texto.includes('pre-treino') || texto.includes('termogênico') || texto.includes('termogenico') || texto.includes('eletrólito') || texto.includes('cafeína')) {
+      return '/assets/produtos/pretreino.jpg';
+    }
+    if (texto.includes('hipercalórico') || texto.includes('hipercalorico') || texto.includes('maltodextrina') || texto.includes('carbo') || texto.includes('massa')) {
+      return '/assets/produtos/hipercalorico.jpg';
+    }
+    if (texto.includes('creatina') || texto.includes('bcaa') || texto.includes('amino') || texto.includes('glutamina')) {
+      return '/assets/produtos/creatina.jpg';
+    }
+    return '/assets/produtos/whey.jpg';
   }
 
   listarTiposProteina(): Observable<TipoProteina[]> {

@@ -62,7 +62,7 @@
 
     <div class="flex items-center gap-3">
       <a
-        routerLink="/loja"
+        routerLink="/produtos"
         class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm transition-colors"
       >
         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
@@ -93,7 +93,7 @@
         Explore nosso catálogo de suplementos e adicione seus produtos favoritos ao carrinho.
       </p>
       <a
-        routerLink="/loja"
+        routerLink="/produtos"
         class="mt-2 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-bold shadow-sm transition-all"
       >
         <span class="material-symbols-outlined text-[20px]">storefront</span>
@@ -153,7 +153,7 @@
                   </span>
                 </div>
 
-                <a [routerLink]="['/loja/produto', item.produto.id]" class="hover:text-primary transition-colors">
+                <a [routerLink]="['/produtos', item.produto.id]" class="hover:text-primary transition-colors">
                   <h3 class="font-title-md text-title-md text-on-surface font-bold truncate">
                     {{ item.produto.nome }}
                   </h3>
@@ -266,7 +266,7 @@
           </button>
 
           <a
-            routerLink="/loja"
+            routerLink="/produtos"
             class="w-full h-10 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-title-sm text-title-sm flex items-center justify-center transition-colors"
           >
             Adicionar mais produtos

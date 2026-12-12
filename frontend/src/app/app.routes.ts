@@ -15,6 +15,7 @@ import { MarcaList } from './components/admin/marcas/marca-list/marca-list';
 import { Painel } from './components/admin/painel/painel';
 import { ProdutoForm } from './components/admin/produtos/produto-form/produto-form';
 import { ProdutoList } from './components/admin/produtos/produto-list/produto-list';
+import { PromocaoList } from './components/admin/promocoes/promocao-list/promocao-list';
 import { SaborForm } from './components/admin/sabores/sabor-form/sabor-form';
 import { SaborList } from './components/admin/sabores/sabor-list/sabor-list';
 import { Carrinho } from './components/loja/carrinho/carrinho';
@@ -29,38 +30,55 @@ import { ProdutoDetalhe } from './components/loja/produto-detalhe/produto-detalh
 import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'loja', pathMatch: 'full' },
-
-  // ---------- loja (vitrine pública & áreas autenticadas do cliente) ----------
+  // ---------- loja (rotas limpas e específicas por entidade) ----------
   {
-    path: 'loja',
+    path: '',
     component: LojaLayout,
     children: [
       { path: '', component: LojaHome, title: 'FitWork | Suplementos Nutricionais' },
-      { path: 'catalogo', component: Catalogo, title: 'FitWork | Vitrine de Suplementos' },
-      { path: 'produto/:id', component: ProdutoDetalhe, title: 'FitWork | Detalhes do Produto' },
+      { path: 'produtos', component: Catalogo, title: 'FitWork | Vitrine de Suplementos' },
+      { path: 'produtos/:id', component: ProdutoDetalhe, title: 'FitWork | Detalhes do Produto' },
+      { path: 'marcas', component: Catalogo, title: 'FitWork | Marcas Parceiras' },
+      { path: 'marcas/:id', component: Catalogo, data: { tipoFiltroRota: 'marca' }, title: 'FitWork | Produtos por Marca' },
+      { path: 'categorias/:id', component: Catalogo, data: { tipoFiltroRota: 'categoria' }, title: 'FitWork | Produtos por Categoria' },
       { path: 'carrinho', component: Carrinho, title: 'FitWork | Meu Carrinho' },
-      { path: 'login', component: Login, title: 'FitWork | Entrar ou Cadastrar' },
       {
         path: 'pagamento',
         component: Pagamento,
         canActivate: [authGuard],
         title: 'FitWork | Entrega e Pagamento',
       },
+      { path: 'usuario/login', component: Login, title: 'FitWork | Entrar ou Cadastrar' },
       {
-        path: 'perfil',
+        path: 'usuario/perfil',
         component: Perfil,
         canActivate: [authGuard],
         title: 'FitWork | Meu Perfil',
       },
       {
-        path: 'pedidos',
+        path: 'usuario/pedidos',
         component: HistoricoPedidos,
         canActivate: [authGuard],
         title: 'FitWork | Histórico de Compras',
       },
+      {
+        path: 'usuario/pedidos/:id',
+        component: HistoricoPedidos,
+        canActivate: [authGuard],
+        title: 'FitWork | Detalhe do Pedido',
+      },
     ],
   },
+
+  // Redirecionamentos de compatibilidade das rotas antigas (/loja/...)
+  { path: 'loja', redirectTo: '', pathMatch: 'full' },
+  { path: 'loja/catalogo', redirectTo: 'produtos', pathMatch: 'full' },
+  { path: 'loja/produto/:id', redirectTo: 'produtos/:id', pathMatch: 'full' },
+  { path: 'loja/carrinho', redirectTo: 'carrinho', pathMatch: 'full' },
+  { path: 'loja/login', redirectTo: 'usuario/login', pathMatch: 'full' },
+  { path: 'loja/pagamento', redirectTo: 'pagamento', pathMatch: 'full' },
+  { path: 'loja/perfil', redirectTo: 'usuario/perfil', pathMatch: 'full' },
+  { path: 'loja/pedidos', redirectTo: 'usuario/pedidos', pathMatch: 'full' },
 
   // ---------- área administrativa (restrita ao papel ADMIN) ----------
   {
@@ -92,6 +110,7 @@ export const routes: Routes = [
       { path: 'produtos', component: ProdutoList, title: 'Admin | Gestão de Suplementos' },
       { path: 'produtos/novo', component: ProdutoForm, title: 'Admin | Novo Suplemento' },
       { path: 'produtos/editar/:id', component: ProdutoForm, title: 'Admin | Editar Suplemento' },
+      { path: 'promocoes', component: PromocaoList, title: 'Admin | Gerenciar Promoções' },
       { path: 'banners', component: BannerList, title: 'Admin | Banners da Loja' },
       { path: 'avisos', component: AvisoList, title: 'Admin | Avisos do Topo' },
 

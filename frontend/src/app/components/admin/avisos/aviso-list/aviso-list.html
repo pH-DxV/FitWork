@@ -13,53 +13,70 @@
   </div>
 
   @if (formularioVisivel()) {
-    <form [formGroup]="form" (ngSubmit)="salvar()" class="cartao flex flex-col gap-4">
-      <h2 class="font-title-lg text-lg font-bold text-primary">
-        {{ editandoId() ? 'Editar Aviso' : 'Novo Aviso' }}
-      </h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <mat-form-field appearance="outline" class="md:col-span-2">
-          <mat-label>Texto do Aviso (máx. 90 caracteres)</mat-label>
-          <input
-            matInput
-            formControlName="texto"
-            maxlength="90"
-            placeholder="Ex: 15% OFF no seu primeiro pedido — aproveite ofertas selecionadas"
-          />
-          <mat-hint align="end">{{ form.controls.texto.value.length }}/90</mat-hint>
-          @if (form.controls.texto.hasError('required')) {
-            <mat-error>O texto do aviso é obrigatório.</mat-error>
-          }
-          @if (form.controls.texto.hasError('maxlength')) {
-            <mat-error>O texto deve ter no máximo 90 caracteres.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Link de Destino (Opcional)</mat-label>
-          <input
-            matInput
-            formControlName="linkDestino"
-            placeholder="Ex: #planos-assinatura ou /loja/catalogo?filtro=ofertas"
-          />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Ordem de Exibição</mat-label>
-          <input matInput type="number" formControlName="ordem" min="1" />
-        </mat-form-field>
-      </div>
-
-      <div class="flex items-center justify-between pt-2">
-        <mat-slide-toggle formControlName="ativo">Aviso ativo na rotação</mat-slide-toggle>
-
-        <div class="flex items-center gap-3">
-          <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
-          <button mat-flat-button color="primary" type="submit">Salvar Aviso</button>
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+      <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+        <div class="px-6 py-4 bg-[#0f172a] text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#10b981] flex items-center justify-center text-[#052e16]">
+              <span class="material-symbols-outlined text-xl">campaign</span>
+            </div>
+            <h2 class="font-headline text-base font-bold">
+              {{ editandoId() ? 'Editar Aviso' : 'Novo Aviso' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="cancelar()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
         </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <mat-form-field appearance="outline" class="md:col-span-6">
+              <mat-label>Texto do Aviso (máx. 90 caracteres)</mat-label>
+              <input
+                matInput
+                formControlName="texto"
+                maxlength="90"
+                placeholder="Ex: 15% OFF no seu primeiro pedido — aproveite ofertas selecionadas"
+              />
+              <mat-hint align="end">{{ form.controls.texto.value.length }}/90</mat-hint>
+              @if (form.controls.texto.hasError('required')) {
+                <mat-error>O texto do aviso é obrigatório.</mat-error>
+              }
+              @if (form.controls.texto.hasError('maxlength')) {
+                <mat-error>O texto deve ter no máximo 90 caracteres.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="md:col-span-4">
+              <mat-label>Link de Destino (Opcional)</mat-label>
+              <input
+                matInput
+                formControlName="linkDestino"
+                placeholder="Ex: #planos-assinatura ou /produtos?filtro=ofertas"
+              />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>Ordem</mat-label>
+              <input matInput type="number" formControlName="ordem" min="1" />
+            </mat-form-field>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+            <mat-slide-toggle formControlName="ativo">Aviso ativo na rotação</mat-slide-toggle>
+
+            <div class="flex items-center gap-3">
+              <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+              <button mat-flat-button color="primary" type="submit">Salvar Aviso</button>
+            </div>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   }
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,105 +1,104 @@
 <div class="flex flex-col">
-  <!-- 1. SEPARADOR ROTATIVO E GERENCIÁVEL PELO ADMINISTRADOR (Estilo drinkag1.com) -->
+  <!-- 1. SEPARADOR CONTÍNUO E GERENCIÁVEL PELO ADMINISTRADOR (Desacelera ao passar o mouse, sem setas) -->
   @if (avisos().length > 0) {
-    <section class="w-full h-10 overflow-hidden bg-[#115e38] text-white border-b border-white/15">
-      <div class="max-w-[1440px] h-full mx-auto px-space-md md:px-space-xl flex items-center justify-between gap-3">
-        @if (avisos().length > 1) {
-          <button
-            type="button"
-            (click)="anteriorAviso()"
-            aria-label="Aviso anterior"
-            class="w-6 h-6 rounded-full hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-          >
-            <span class="material-symbols-outlined text-[16px]">chevron_left</span>
-          </button>
-        } @else {
-          <span class="w-6 shrink-0"></span>
-        }
-
-        @if (avisos()[avisoAtual()]; as aviso) {
-          <div class="flex-1 min-w-0 flex items-center justify-center">
-            @if (aviso.linkDestino) {
-              <button
-                type="button"
-                (click)="abrirAviso(aviso)"
-                class="bg-transparent border-0 p-0 max-w-full inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white hover:text-[#6ee7b7] transition-colors truncate cursor-pointer"
-              >
-                <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
-                <span class="truncate">{{ aviso.texto }}</span>
-                <span class="material-symbols-outlined text-[15px] shrink-0 text-[#6ee7b7]">arrow_forward</span>
-              </button>
-            } @else {
-              <div class="max-w-full inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white truncate">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
-                <span class="truncate">{{ aviso.texto }}</span>
-              </div>
+    <section class="w-full h-10 overflow-hidden bg-[#09453a] text-white border-b border-white/15">
+      <div
+        class="fitwork-marquee-wrapper"
+        (mouseenter)="ajustarVelocidadeMarcas(avisosTrack, 0.25)"
+        (mouseleave)="ajustarVelocidadeMarcas(avisosTrack, 1)"
+      >
+        <div #avisosTrack class="fitwork-marquee-track">
+          <div class="flex items-center gap-10 px-5 shrink-0">
+            @for (aviso of avisos(); track aviso.id) {
+              @if (aviso.linkDestino) {
+                <button
+                  type="button"
+                  (click)="abrirAviso(aviso)"
+                  class="bg-transparent border-0 p-0 inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white hover:text-[#6ee7b7] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
+                  <span>{{ aviso.texto }}</span>
+                  <span class="material-symbols-outlined text-[15px] shrink-0 text-[#6ee7b7]">arrow_forward</span>
+                </button>
+              } @else {
+                <div class="inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
+                  <span>{{ aviso.texto }}</span>
+                </div>
+              }
             }
           </div>
-        }
-
-        @if (avisos().length > 1) {
-          <button
-            type="button"
-            (click)="proximoAviso()"
-            aria-label="Próximo aviso"
-            class="w-6 h-6 rounded-full hover:bg-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-          >
-            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-          </button>
-        } @else {
-          <span class="w-6 shrink-0"></span>
-        }
+          <div class="flex items-center gap-10 px-5 shrink-0" aria-hidden="true">
+            @for (aviso of avisos(); track aviso.id) {
+              @if (aviso.linkDestino) {
+                <button
+                  type="button"
+                  (click)="abrirAviso(aviso)"
+                  tabindex="-1"
+                  class="bg-transparent border-0 p-0 inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white hover:text-[#6ee7b7] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
+                  <span>{{ aviso.texto }}</span>
+                  <span class="material-symbols-outlined text-[15px] shrink-0 text-[#6ee7b7]">arrow_forward</span>
+                </button>
+              } @else {
+                <div class="inline-flex items-center gap-2 font-label-md text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] shrink-0"></span>
+                  <span>{{ aviso.texto }}</span>
+                </div>
+              }
+            }
+          </div>
+        </div>
       </div>
     </section>
   }
 
-  <!-- 2. BANNER FULL-WIDTH COM ALTURA FIXA (Gerenciado pelo Administrador e Clicável) -->
-  @if (banners()[bannerAtual()]; as banner) {
-    <section
-      class="w-full h-[280px] sm:h-[320px] md:h-[360px] relative overflow-hidden bg-gradient-to-r from-[#032212] via-[#0b3d24] to-[#115e38] text-white cursor-pointer group"
-      (click)="abrirBanner(banner)"
-      role="button"
-      tabindex="0"
-      (keydown.enter)="abrirBanner(banner)"
-      [attr.aria-label]="banner.titulo"
-    >
-      @if (banner.imagemUrl) {
+  <!-- 2. BANNER FULL-WIDTH COM ALTURA FIXA PADRONIZADA (Sem reflow na troca de slides) -->
+  <section class="w-full h-[380px] sm:h-[440px] md:h-[500px] relative overflow-hidden bg-gradient-to-r from-[#021412] via-[#052c26] to-[#09453a] text-white">
+    @if (banners()[bannerAtual()]; as banner) {
+      <div
+        class="w-full h-full relative overflow-hidden cursor-pointer group"
+        (click)="abrirBanner(banner)"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="abrirBanner(banner)"
+        [attr.aria-label]="banner.titulo"
+      >
         <img
-          [src]="banner.imagemUrl"
+          [src]="urlBanner(banner)"
           [alt]="banner.titulo"
-          class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:scale-105 transition-transform duration-700"
+          class="absolute inset-0 w-full h-full object-cover opacity-100 group-hover:scale-105 transition-transform duration-700"
         />
-      }
+        <div class="absolute inset-0 bg-[#052c26]/[0.04]"></div>
 
-      <div class="relative z-10 max-w-[1440px] h-full mx-auto px-space-md md:px-space-xl py-8 pb-12 flex flex-col md:flex-row items-center justify-between gap-8">
-        <div class="flex flex-col gap-2.5 max-w-2xl">
-          <span class="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-white/10 border border-[#6ee7b7]/35 text-[#6ee7b7] font-label-sm text-xs uppercase tracking-wider font-bold">
-            <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>
-            {{ banner.etiqueta }}
-          </span>
+        <div class="relative z-10 max-w-[1440px] w-full h-full mx-auto px-space-md md:px-space-xl py-8 pb-12 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div class="flex flex-col gap-3 max-w-2xl">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-[#031815]/75 border border-[#5eead4]/40 text-[#5eead4] font-label-sm text-xs uppercase tracking-wider font-bold backdrop-blur-xs">
+                <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>
+                {{ banner.etiqueta }}
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#031815]/55 border border-white/15 text-white/85 font-label-sm text-[11px] uppercase tracking-wider">
+                <span class="material-symbols-outlined text-[13px] text-[#5eead4]">workspace_premium</span>
+                Destaque FitWork
+              </span>
+            </div>
 
-          <h1 class="font-display-md text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white line-clamp-2">
-            {{ banner.titulo }}
-          </h1>
+            <h1 class="font-display-md text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white line-clamp-2 min-h-[2.4em] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+              {{ banner.titulo }}
+            </h1>
 
-          @if (banner.subtitulo) {
-            <p class="font-body-lg text-sm sm:text-base md:text-lg text-[#e2f1e8]/90 leading-relaxed line-clamp-2">
-              {{ banner.subtitulo }}
+            <p class="font-body-lg text-sm sm:text-base md:text-lg text-white/95 leading-relaxed line-clamp-2 min-h-[3em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
+              {{ banner.subtitulo || '' }}
             </p>
-          }
 
-          <div class="pt-1">
-            <span class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#6ee7b7] group-hover:bg-[#34d399] text-[#032212] font-title-sm text-sm font-extrabold shadow-lg transition-all">
-              <span>{{ banner.ctaTexto }}</span>
-              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </span>
-          </div>
-        </div>
-
-        <div class="hidden md:flex items-center justify-center shrink-0">
-          <div class="w-44 h-44 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col items-center justify-center gap-2 shadow-2xl group-hover:scale-105 transition-transform">
-            <span class="material-symbols-outlined text-[56px] text-[#6ee7b7]">workspace_premium</span>
-            <span class="font-title-sm text-xs uppercase tracking-widest text-white/85 font-bold">Destaque FitWork</span>
+            <div class="pt-1">
+              <span class="fitwork-expand inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#5eead4] group-hover:bg-[#2dd4bf] text-[#031c1a] font-title-sm text-sm font-extrabold shadow-lg">
+                <span>{{ banner.ctaTexto }}</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -140,64 +139,64 @@
           </div>
         </div>
       }
-    </section>
-  }
+    }
+  </section>
 
   <!-- 3. SEPARADOR DE VANTAGENS DISCRETO (Ícone + Título Curto) -->
-  <section class="w-full bg-surface-container-low border-b border-outline-variant/30">
+  <section class="fitwork-trust-bar w-full bg-surface-container-low border-b border-outline-variant/30">
     <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-2.5 grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="flex items-center justify-center gap-2 text-on-surface-variant/75">
-        <span class="material-symbols-outlined text-primary/70 text-[18px]">verified</span>
-        <span class="font-title-sm text-xs sm:text-sm font-medium">Produtos Originais</span>
+      <div class="flex items-center justify-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+        <span class="font-title-sm text-xs sm:text-sm font-semibold">Produtos Originais</span>
       </div>
-      <div class="flex items-center justify-center gap-2 text-on-surface-variant/75">
-        <span class="material-symbols-outlined text-primary/70 text-[18px]">local_shipping</span>
-        <span class="font-title-sm text-xs sm:text-sm font-medium">Entrega Rápida</span>
+      <div class="flex items-center justify-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined text-primary text-[18px]">local_shipping</span>
+        <span class="font-title-sm text-xs sm:text-sm font-semibold">Entrega Rápida</span>
       </div>
-      <div class="flex items-center justify-center gap-2 text-on-surface-variant/75">
-        <span class="material-symbols-outlined text-primary/70 text-[18px]">lock</span>
-        <span class="font-title-sm text-xs sm:text-sm font-medium">Compra 100% Segura</span>
+      <div class="flex items-center justify-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined text-primary text-[18px]">lock</span>
+        <span class="font-title-sm text-xs sm:text-sm font-semibold">Compra 100% Segura</span>
       </div>
-      <div class="flex items-center justify-center gap-2 text-on-surface-variant/75">
-        <span class="material-symbols-outlined text-primary/70 text-[18px]">redeem</span>
-        <span class="font-title-sm text-xs sm:text-sm font-medium">Frete Grátis R$ 199+</span>
+      <div class="flex items-center justify-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined text-primary text-[18px]">redeem</span>
+        <span class="font-title-sm text-xs sm:text-sm font-semibold">Frete Grátis R$ 199+</span>
       </div>
     </div>
   </section>
 
   <div class="max-w-[1440px] w-full mx-auto px-space-md md:px-space-xl py-space-xl flex flex-col gap-14">
-    <!-- 4. SEÇÃO INTERATIVA: QUAL O SEU OBJETIVO? -->
-    <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-space-lg md:p-10 shadow-sm">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- 4. SEÇÃO INTERATIVA: QUAL O SEU OBJETIVO? (Altura compactada) -->
+    <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-7 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Esquerda: Bloco de texto fixado no topo à esquerda + 4 botões maiores 2x2 -->
-        <div class="lg:col-span-5 flex flex-col items-start justify-start gap-6">
-          <div class="flex flex-col items-start gap-2">
-            <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs uppercase tracking-wider font-bold">
+        <div class="lg:col-span-5 flex flex-col items-start justify-start gap-4">
+          <div class="flex flex-col items-start gap-1.5">
+            <span class="inline-flex items-center gap-1.5 self-start px-3 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-xs uppercase tracking-wider font-bold">
               Recomendação Inteligente
             </span>
-            <h2 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface leading-tight">
+            <h2 class="font-headline-lg text-xl sm:text-2xl font-extrabold text-on-surface leading-tight">
               Qual o seu objetivo hoje?
             </h2>
-            <p class="font-body-md text-on-surface-variant">
+            <p class="font-body-sm text-sm text-on-surface-variant">
               Selecione sua finalidade principal para visualizar o perfil ideal de suplementação.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
             @for (obj of objetivos; track obj.id) {
               <button
                 type="button"
                 (click)="objetivoSelecionadoId.set(obj.id)"
                 [style.backgroundImage]="obj.fundoEstilo"
-                class="min-h-[88px] bg-cover bg-center rounded-2xl p-4 flex flex-col items-start justify-between gap-2 text-left text-white border transition-all duration-300 hover:scale-[1.03] cursor-pointer shadow-sm"
+                class="fitwork-expand h-[80px] bg-cover bg-center rounded-2xl p-3.5 flex flex-col items-start justify-between gap-1.5 text-left text-white border cursor-pointer shadow-sm"
                 [class]="
                   objetivoSelecionadoId() === obj.id
-                    ? 'border-[#6ee7b7] ring-2 ring-[#34d399]/60 shadow-lg'
-                    : 'border-white/15 opacity-90 hover:opacity-100'
+                    ? 'border-[#5eead4] ring-2 ring-[#5eead4]/70 shadow-lg'
+                    : 'border-[#5eead4]/25 hover:border-[#5eead4]/65'
                 "
               >
-                <span class="material-symbols-outlined text-[24px] text-[#6ee7b7]">{{ obj.icone }}</span>
-                <span class="font-title-sm text-sm sm:text-base font-bold leading-snug text-white">
+                <span class="material-symbols-outlined text-[22px] text-[#5eead4]">{{ obj.icone }}</span>
+                <span class="font-title-sm text-sm font-bold leading-snug text-white">
                   {{ obj.titulo }}
                 </span>
               </button>
@@ -205,43 +204,43 @@
           </div>
         </div>
 
-        <!-- Direita: Quadro dinâmico com barras de nível (menos poluição visual) -->
-        <div class="lg:col-span-7 bg-[#062817] text-white rounded-2xl p-space-lg md:p-8 flex flex-col gap-6 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <!-- Direita: Quadro dinâmico com barras de nível -->
+        <div class="fitwork-invert-block lg:col-span-7 bg-[#04241e] text-white rounded-2xl p-5 md:p-6 flex flex-col gap-4 shadow-xl border border-transparent">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
             <div>
-              <span class="font-label-sm text-xs uppercase tracking-widest text-[#6ee7b7]">
+              <span class="fitwork-invert-accent font-label-sm text-xs uppercase tracking-widest text-[#5eead4]">
                 Perfil Recomendado
               </span>
-              <h3 class="font-headline-sm text-xl font-bold text-white mt-0.5">
+              <h3 class="font-headline-sm text-lg font-bold text-white mt-0.5">
                 {{ objetivoAtivo().titulo }}
               </h3>
             </div>
             <a
-              [routerLink]="['/loja/catalogo']"
+              [routerLink]="['/produtos']"
               [queryParams]="objetivoAtivo().queryParams"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212] font-title-sm text-xs sm:text-sm font-extrabold transition-colors"
+              class="fitwork-expand fitwork-invert-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5eead4] hover:bg-[#2dd4bf] text-[#031c1a] font-title-sm text-xs sm:text-sm font-extrabold"
             >
               <span>Ver suplementos indicados</span>
               <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
           </div>
 
-          <p class="font-body-sm text-sm text-[#e2f1e8]/85 -mt-2">
+          <p class="font-body-sm text-sm text-[#e2f1ee]/85 -mt-1">
             {{ objetivoAtivo().resumo }}
           </p>
 
-          <div class="flex flex-col gap-6">
+          <div class="flex flex-col gap-4">
             @for (barra of objetivoAtivo().barras; track barra.nome) {
-              <div class="flex flex-col gap-2">
+              <div class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-2.5 flex-wrap">
                   <span class="font-title-sm text-xs sm:text-sm font-semibold text-white">{{ barra.nome }}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-[#6ee7b7]/15 text-[#6ee7b7] font-label-sm text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded-full bg-[#5eead4]/15 text-[#5eead4] font-label-sm text-[11px] font-bold">
                     {{ barra.rotuloNivel }}
                   </span>
                 </div>
-                <div class="relative h-3 rounded-full bg-white/15 overflow-hidden">
+                <div class="fitwork-invert-track relative h-2.5 rounded-full bg-white/15 overflow-hidden">
                   <div
-                    class="h-full rounded-full bg-gradient-to-r from-[#34d399] to-[#6ee7b7] transition-all duration-500 ease-out"
+                    class="fitwork-invert-bar h-full rounded-full bg-gradient-to-r from-[#2dd4bf] to-[#5eead4] transition-all duration-500 ease-out"
                     [style.width.%]="barra.nivelPercentual"
                   ></div>
                 </div>
@@ -256,9 +255,11 @@
         </div>
       </div>
     </section>
+  </div>
 
-    <!-- 5. MINI-VITRINE COM CARROSSEL PAGINADO DE ATÉ 3 PÁGINAS -->
-    <section class="flex flex-col gap-space-lg">
+  <!-- 5. MINI-VITRINE COM FAIXA VERDE BEM CLARA DE LARGURA TOTAL -->
+  <section class="fitwork-destaques-band w-full bg-[#e6f1ee] border-y border-[#052c26]/10 py-10">
+    <div class="max-w-[1440px] w-full mx-auto px-space-md md:px-space-xl flex flex-col gap-space-lg">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span class="font-label-sm text-xs uppercase tracking-widest text-primary font-bold">
@@ -269,100 +270,116 @@
           </h2>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
-          @if (!carregandoProdutos() && totalPaginasVitrine() > 1) {
-            <div class="inline-flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/40 rounded-xl px-2.5 py-1.5 shadow-xs">
-              <button
-                type="button"
-                (click)="anteriorPaginaVitrine()"
-                aria-label="Página anterior de destaques"
-                class="w-7 h-7 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
-              >
-                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
-              </button>
-              <span class="font-label-md text-xs font-bold text-on-surface px-1.5">
-                {{ paginaVitrine() + 1 }} / {{ totalPaginasVitrine() }}
-              </span>
-              <button
-                type="button"
-                (click)="proximaPaginaVitrine()"
-                aria-label="Próxima página de destaques"
-                class="w-7 h-7 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
-              >
-                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
-              </button>
-            </div>
-          }
-
-          <a
-            routerLink="/loja/catalogo"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-sm font-bold shadow-sm transition-all"
-          >
-            <span>Explorar Vitrine Completa</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </a>
-        </div>
+        <a
+          routerLink="/produtos"
+          class="fitwork-expand inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-sm font-bold shadow-sm"
+        >
+          <span>Explorar Vitrine Completa</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
       </div>
 
       @if (carregandoProdutos()) {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
-          @for (item of [1, 2, 3]; track item) {
-            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg h-80 animate-pulse"></div>
+          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-4 h-[292px] animate-pulse"></div>
           }
         </div>
       } @else {
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
-          @for (produto of produtosVitrinePaginados(); track produto.id) {
-            <article class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-5 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-4">
-              <a [routerLink]="['/loja/produto', produto.id]" class="flex items-center gap-4 group">
-                <div class="w-20 h-20 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0 overflow-hidden border border-outline-variant/30">
-                  @if (urlImagem(produto); as imgUrl) {
-                    <img [src]="imgUrl" [alt]="produto.nome" class="w-full h-full object-contain p-1.5" />
-                  } @else {
-                    <span class="font-headline-sm text-xl font-extrabold text-primary">{{ iniciais(produto.nome) }}</span>
-                  }
-                </div>
-                <div class="min-w-0 flex flex-col gap-1">
-                  <span class="font-label-sm text-[11px] uppercase tracking-wider text-primary font-bold truncate">
-                    {{ produto.marca.nome }} · {{ produto.categoria.nome }}
-                  </span>
-                  <h3 class="font-title-md text-base font-bold text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
-                    {{ produto.nome }}
-                  </h3>
-                </div>
-              </a>
+        <div class="relative">
+          @if (totalPaginasVitrine() > 1) {
+            <button
+              type="button"
+              (click)="anteriorPaginaVitrine()"
+              aria-label="Página anterior de destaques"
+              class="absolute -left-3 md:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-surface-container-lowest hover:bg-primary hover:text-on-primary text-on-surface border border-outline-variant/40 shadow-md flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <span class="material-symbols-outlined text-[22px]">chevron_left</span>
+            </button>
+          }
 
-              <div class="flex items-center justify-between gap-3 pt-3 border-t border-outline-variant/25">
-                <div class="flex flex-col">
-                  @if (produto.precoPromocional) {
-                    <span class="font-label-sm text-xs text-on-surface-variant line-through">
-                      {{ produto.preco | currency: 'BRL' }}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+            @for (produto of produtosVitrinePaginados(); track produto.id) {
+              <article class="fitwork-expand bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-4 h-[292px] shadow-xs hover:shadow-lg flex flex-col justify-between gap-3">
+                <a [routerLink]="['/produtos', produto.id]" class="flex flex-col gap-2.5 group min-h-0">
+                  <div class="w-full h-36 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden border border-outline-variant/25">
+                    @if (urlImagem(produto); as imgUrl) {
+                      <img [src]="imgUrl" [alt]="produto.nome" class="w-32 h-32 object-contain" />
+                    } @else {
+                      <span class="font-headline-sm text-2xl font-extrabold text-primary">{{ iniciais(produto.nome) }}</span>
+                    }
+                  </div>
+                  <div class="min-w-0 flex flex-col gap-0.5">
+                    <span class="font-label-sm text-[11px] uppercase tracking-wider text-primary font-bold truncate">
+                      {{ produto.marca.nome }} · {{ produto.categoria.nome }}
                     </span>
-                    <span class="font-headline-sm text-xl font-extrabold text-primary">
-                      {{ produto.precoPromocional | currency: 'BRL' }}
-                    </span>
-                  } @else {
-                    <span class="font-headline-sm text-xl font-extrabold text-on-surface">
-                      {{ produto.preco | currency: 'BRL' }}
-                    </span>
-                  }
-                </div>
+                    <h3 class="font-title-md text-sm sm:text-base font-bold text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+                      {{ produto.nome }}
+                    </h3>
+                  </div>
+                </a>
 
-                <button
-                  type="button"
-                  (click)="adicionarAoCarrinho(produto)"
-                  [disabled]="produto.estoque <= 0"
-                  class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container disabled:opacity-50 text-on-primary font-title-sm text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <span class="material-symbols-outlined text-[17px]">add_shopping_cart</span>
-                  <span>{{ produto.estoque > 0 ? 'Adicionar' : 'Esgotado' }}</span>
-                </button>
-              </div>
-            </article>
+                <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-outline-variant/25">
+                  <div class="flex flex-col">
+                    @if (produto.precoPromocional) {
+                      <span class="font-label-sm text-[11px] text-on-surface-variant line-through">
+                        {{ produto.preco | currency: 'BRL' }}
+                      </span>
+                      <span class="font-headline-sm text-lg font-extrabold text-primary leading-tight">
+                        {{ produto.precoPromocional | currency: 'BRL' }}
+                      </span>
+                    } @else {
+                      <span class="font-headline-sm text-lg font-extrabold text-on-surface leading-tight">
+                        {{ produto.preco | currency: 'BRL' }}
+                      </span>
+                    }
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="adicionarAoCarrinho(produto)"
+                    [disabled]="produto.estoque <= 0"
+                    class="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container disabled:opacity-50 text-on-primary font-title-sm text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <span class="material-symbols-outlined text-[17px]">add_shopping_cart</span>
+                    <span>{{ produto.estoque > 0 ? 'Adicionar' : 'Esgotado' }}</span>
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+
+          @if (totalPaginasVitrine() > 1) {
+            <button
+              type="button"
+              (click)="proximaPaginaVitrine()"
+              aria-label="Próxima página de destaques"
+              class="absolute -right-3 md:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-surface-container-lowest hover:bg-primary hover:text-on-primary text-on-surface border border-outline-variant/40 shadow-md flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <span class="material-symbols-outlined text-[22px]">chevron_right</span>
+            </button>
           }
         </div>
+
+        <!-- Bolinhas estilo Instagram indicando a página atual -->
+        @if (totalPaginasVitrine() > 1) {
+          <div class="flex items-center justify-center gap-2 pt-1" aria-label="Páginas de destaques">
+            @for (idx of paginasVitrineIndices(); track idx) {
+              <button
+                type="button"
+                (click)="paginaVitrine.set(idx)"
+                [attr.aria-label]="'Ir para página ' + (idx + 1)"
+                class="rounded-full transition-all duration-300 cursor-pointer"
+                [class]="idx === paginaVitrine() ? 'w-2.5 h-2.5 bg-primary scale-110' : 'w-2 h-2 bg-primary/30 hover:bg-primary/55'"
+              ></button>
+            }
+          </div>
+        }
       }
-    </section>
+    </div>
+  </section>
+
+  <div class="max-w-[1440px] w-full mx-auto px-space-md md:px-space-xl py-space-xl flex flex-col gap-14">
 
     <!-- 6. PLANOS DE ASSINATURA — CLUBE FITWORK (4 pacotes crescentes com vantagens acumulativas) -->
     <section id="planos-assinatura" class="flex flex-col gap-space-lg scroll-mt-24">
@@ -381,10 +398,10 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
         @for (plano of planos; track plano.id) {
           <article
-            class="rounded-2xl p-6 flex flex-col justify-between gap-6 border transition-all"
+            class="fitwork-expand rounded-2xl p-6 flex flex-col justify-between gap-6 border min-h-[540px] h-full"
             [class]="
               plano.id === 'plus'
-                ? 'bg-[#062817] text-white border-[#34d399] shadow-xl'
+                ? 'fitwork-invert-block bg-[#04241e] text-white border-[#5eead4] shadow-xl'
                 : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 shadow-sm hover:shadow-md'
             "
           >
@@ -441,7 +458,7 @@
               class="w-full h-11 rounded-xl font-title-sm text-sm font-extrabold transition-all cursor-pointer"
               [class]="
                 plano.id === 'plus'
-                  ? 'bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212]'
+                  ? 'fitwork-invert-btn bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212]'
                   : 'bg-primary hover:bg-primary-container text-on-primary'
               "
             >
@@ -452,7 +469,7 @@
       </div>
     </section>
 
-    <!-- 7. CARROSSEL "MARCAS PROFISSIONAIS" (Estilo br.iherb.com) -->
+    <!-- 7. CARROSSEL CONTÍNUO "MARCAS PROFISSIONAIS" (Desacelera ao passar o mouse) -->
     @if (marcas().length > 0) {
       <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-space-lg md:p-8 shadow-sm flex flex-col gap-5">
         <div class="flex items-start justify-between gap-4">
@@ -467,43 +484,42 @@
               Trabalhamos diretamente com laboratórios e marcas líderes em nutrição esportiva, garantindo procedência, laudos de pureza e fórmulas desenvolvidas por especialistas.
             </p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              (click)="rolarMarcas(-1)"
-              aria-label="Marcas anteriores"
-              class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-            </button>
-            <button
-              type="button"
-              (click)="rolarMarcas(1)"
-              aria-label="Próximas marcas"
-              class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-            </button>
-          </div>
         </div>
 
         <div
-          #carrosselMarcas
-          class="flex items-stretch gap-4 overflow-x-auto scroll-smooth pb-2 no-scrollbar"
+          class="fitwork-brands-wrapper"
+          (mouseenter)="ajustarVelocidadeMarcas(marcasTrack, 0.25)"
+          (mouseleave)="ajustarVelocidadeMarcas(marcasTrack, 1)"
         >
-          @for (marca of marcas(); track marca.id) {
-            <button
-              type="button"
-              (click)="filtrarPorMarca(marca)"
-              class="min-w-[180px] sm:min-w-[200px] shrink-0 rounded-2xl bg-surface-container-low hover:bg-[#0b3d24] hover:text-white border border-outline-variant/40 p-5 flex flex-col items-center justify-center gap-2 text-center transition-all group cursor-pointer"
-            >
-              <div class="w-12 h-12 rounded-xl bg-surface-container-lowest text-primary group-hover:bg-[#6ee7b7] group-hover:text-[#032212] font-headline-sm text-lg font-extrabold flex items-center justify-center shadow-xs transition-colors">
-                {{ iniciais(marca.nome) }}
-              </div>
-              <span class="font-title-sm text-sm font-bold">{{ marca.nome }}</span>
-              <span class="font-label-sm text-[11px] opacity-75">Ver produtos →</span>
-            </button>
-          }
+          <div #marcasTrack class="fitwork-brands-track">
+            <div class="flex items-stretch gap-4 pr-4 shrink-0">
+              @for (marca of marcas(); track marca.id) {
+                <button
+                  type="button"
+                  (click)="filtrarPorMarca(marca)"
+                  class="fitwork-expand w-[196px] h-[136px] shrink-0 rounded-2xl bg-surface-container-low hover:bg-[#052c26] hover:text-white border border-outline-variant/40 p-5 flex flex-col items-center justify-center gap-2 text-center group cursor-pointer"
+                >
+                  <img [src]="urlMarca(marca)" [alt]="marca.nome" class="w-12 h-12 rounded-xl shadow-xs object-contain" />
+                  <span class="font-title-sm text-sm font-bold">{{ marca.nome }}</span>
+                  <span class="font-label-sm text-[11px] opacity-75">Ver produtos →</span>
+                </button>
+              }
+            </div>
+            <div class="flex items-stretch gap-4 pr-4 shrink-0" aria-hidden="true">
+              @for (marca of marcas(); track marca.id) {
+                <button
+                  type="button"
+                  (click)="filtrarPorMarca(marca)"
+                  tabindex="-1"
+                  class="fitwork-expand w-[196px] h-[136px] shrink-0 rounded-2xl bg-surface-container-low hover:bg-[#052c26] hover:text-white border border-outline-variant/40 p-5 flex flex-col items-center justify-center gap-2 text-center group cursor-pointer"
+                >
+                  <img [src]="urlMarca(marca)" [alt]="marca.nome" class="w-12 h-12 rounded-xl shadow-xs object-contain" />
+                  <span class="font-title-sm text-sm font-bold">{{ marca.nome }}</span>
+                  <span class="font-label-sm text-[11px] opacity-75">Ver produtos →</span>
+                </button>
+              }
+            </div>
+          </div>
         </div>
       </section>
     }

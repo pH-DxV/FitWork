@@ -1,29 +1,29 @@
-<div class="min-h-screen bg-surface font-body-md text-on-surface flex">
+<div class="min-h-screen bg-[#e4eaf1] font-body-md text-slate-900 flex">
   <!-- Backdrop Mobile -->
   @if (telaPequena() && menuMobileAberto()) {
     <div
-      class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-xs z-40"
+      class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40"
       (click)="fecharMenuMobile()"
     ></div>
   }
 
-  <!-- SIDEBAR FIXA 260px (Fiel ao Google Stitch) -->
+  <!-- SIDEBAR FIXA 260px (Paleta Escura Administrativa) -->
   <aside
-    class="fixed left-0 top-0 h-full w-[260px] bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between border-r border-outline-variant/30 transition-transform duration-300"
+    class="fixed left-0 top-0 h-full w-[260px] bg-[#0f172a] text-slate-200 shadow-xl z-50 flex flex-col justify-between border-r border-slate-800 transition-transform duration-300"
     [class.-translate-x-full]="telaPequena() && !menuMobileAberto()"
     [class.translate-x-0]="!telaPequena() || menuMobileAberto()"
   >
-    <div class="flex flex-col">
+    <div class="flex flex-col min-h-0 overflow-y-auto">
       <!-- Identidade Visual da Sidebar -->
-      <div class="h-16 px-space-lg flex items-center justify-between border-b border-outline-variant/20 bg-surface-container-lowest">
+      <div class="h-16 px-space-lg flex items-center justify-between border-b border-slate-800 bg-[#0b1120] shrink-0">
         <a routerLink="/admin/painel" (click)="fecharMenuMobile()" class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-xs">
-            <span class="material-symbols-outlined text-[20px]">bolt</span>
+          <div class="w-9 h-9 rounded-xl bg-[#10b981] text-[#052e16] flex items-center justify-center shadow-xs">
+            <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
           </div>
           <div class="flex flex-col">
-            <span class="font-title-md text-title-md text-on-surface font-extrabold leading-none">FitWork</span>
-            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">
-              Painel da Loja
+            <span class="font-title-md text-title-md text-white font-extrabold leading-none">FitWork</span>
+            <span class="font-label-sm text-[10px] text-[#6ee7b7] uppercase tracking-wider mt-0.5 font-bold">
+              Modo Administrador
             </span>
           </div>
         </a>
@@ -32,37 +32,87 @@
           <button
             type="button"
             (click)="fecharMenuMobile()"
-            class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <span class="material-symbols-outlined text-[20px]">close</span>
           </button>
         }
       </div>
 
-      <!-- Navegação Principal -->
+      <!-- Navegação Principal (Ordem Alfabética + Submenu Personalização) -->
       <nav class="flex flex-col gap-1 px-space-sm py-space-md" aria-label="Menu administrativo">
         <a
           routerLink="/admin/painel"
-          routerLinkActive="bg-[#cfe3d7] text-[#062817] border-l-4 border-primary-container font-bold shadow-xs"
+          routerLinkActive="bg-slate-800 text-[#6ee7b7] border-l-4 border-[#34d399] font-bold shadow-xs"
           (click)="fecharMenuMobile()"
-          class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-title-sm text-title-sm"
+          class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all font-title-sm text-title-sm"
         >
           <span class="material-symbols-outlined text-[20px]">dashboard</span>
           <span>Painel</span>
         </a>
 
         <div class="px-space-md pt-3 pb-1">
-          <span class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-widest">
-            Catálogo &amp; Operações
+          <span class="font-label-sm text-[10px] text-slate-400 uppercase tracking-widest">
+            Menu Administrativo
           </span>
         </div>
 
-        @for (item of menuCadastros; track item.rota) {
+        @for (item of menuCadastrosAntes; track item.rota) {
           <a
             [routerLink]="item.rota"
-            routerLinkActive="bg-[#cfe3d7] text-[#062817] border-l-4 border-primary-container font-bold shadow-xs"
+            routerLinkActive="bg-slate-800 text-[#6ee7b7] border-l-4 border-[#34d399] font-bold shadow-xs"
             (click)="fecharMenuMobile()"
-            class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-title-sm text-title-sm"
+            class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all font-title-sm text-title-sm"
+          >
+            <span class="material-symbols-outlined text-[20px]">{{ item.icone }}</span>
+            <span>{{ item.rotulo }}</span>
+          </a>
+        }
+
+        <!-- Submenu Colapsável: Personalização da loja -->
+        <div class="flex flex-col">
+          <button
+            type="button"
+            (click)="alternarPersonalizacao()"
+            class="w-full flex items-center justify-between gap-2 px-space-md py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all font-title-sm text-title-sm cursor-pointer text-left"
+            [class.bg-slate-800/50]="personalizacaoAberta()"
+            [class.text-white]="personalizacaoAberta()"
+          >
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0">palette</span>
+              <span class="truncate">Personalização da loja</span>
+            </span>
+            <span
+              class="material-symbols-outlined text-[18px] text-slate-400 transition-transform duration-200 shrink-0"
+              [class.rotate-180]="personalizacaoAberta()"
+            >
+              expand_more
+            </span>
+          </button>
+
+          @if (personalizacaoAberta()) {
+            <div class="flex flex-col gap-1 pl-7 pr-2 py-1">
+              @for (sub of menuPersonalizacao; track sub.rota) {
+                <a
+                  [routerLink]="sub.rota"
+                  routerLinkActive="bg-slate-800 text-[#6ee7b7] font-bold"
+                  (click)="fecharMenuMobile()"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all font-body-sm text-sm"
+                >
+                  <span class="material-symbols-outlined text-[18px]">{{ sub.icone }}</span>
+                  <span>{{ sub.rotulo }}</span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        @for (item of menuCadastrosDepois; track item.rota) {
+          <a
+            [routerLink]="item.rota"
+            routerLinkActive="bg-slate-800 text-[#6ee7b7] border-l-4 border-[#34d399] font-bold shadow-xs"
+            (click)="fecharMenuMobile()"
+            class="flex items-center gap-3 px-space-md py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/70 hover:text-white transition-all font-title-sm text-title-sm"
           >
             <span class="material-symbols-outlined text-[20px]">{{ item.icone }}</span>
             <span>{{ item.rotulo }}</span>
@@ -72,12 +122,12 @@
     </div>
 
     <!-- Rodapé da Sidebar: Link para Vitrine da Loja -->
-    <div class="p-space-md bg-surface-container-lowest border-t border-outline-variant/20">
+    <div class="p-space-md bg-[#0b1120] border-t border-slate-800 shrink-0">
       <a
-        routerLink="/loja"
-        class="w-full flex items-center justify-center gap-2 px-space-md py-2.5 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-title-sm text-title-sm transition-all shadow-xs"
+        routerLink="/"
+        class="w-full flex items-center justify-center gap-2 px-space-md py-2.5 rounded-xl bg-slate-800 text-slate-100 hover:bg-slate-700 font-title-sm text-title-sm transition-all shadow-xs"
       >
-        <span class="material-symbols-outlined text-[18px] text-primary">storefront</span>
+        <span class="material-symbols-outlined text-[18px] text-[#6ee7b7]">storefront</span>
         <span>Ver vitrine da loja</span>
       </a>
     </div>
@@ -85,46 +135,49 @@
 
   <!-- ÁREA PRINCIPAL (Offset de 260px no Desktop) -->
   <div class="flex-1 flex flex-col min-w-0 lg:pl-[260px]">
-    <!-- HEADER FIXO SUPERIOR (Fiel ao Google Stitch) -->
-    <header class="sticky top-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/20 z-30 flex items-center justify-between px-space-md md:px-space-xl">
+    <!-- HEADER FIXO SUPERIOR -->
+    <header class="sticky top-0 h-16 bg-[#1e293b]/95 backdrop-blur-xl shadow-sm border-b border-slate-700/60 z-30 flex items-center justify-between px-space-md md:px-space-xl text-white">
       <div class="flex items-center gap-3">
         @if (telaPequena()) {
           <button
             type="button"
             (click)="menuMobileAberto.set(true)"
             aria-label="Abrir menu administrativo"
-            class="p-2 rounded-lg text-on-surface hover:bg-surface-container"
+            class="p-2 rounded-lg text-slate-200 hover:bg-slate-700"
           >
             <span class="material-symbols-outlined text-[22px]">menu</span>
           </button>
         }
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
-          <span class="font-label-md text-label-md text-on-surface-variant">
-            Sincronizado · Distribuição Online
+          <span class="w-2.5 h-2.5 rounded-full bg-[#34d399] animate-pulse"></span>
+          <span class="font-label-md text-label-md text-slate-200">
+            Painel Administrativo FitWork
           </span>
         </div>
       </div>
 
       <div class="flex items-center gap-space-lg">
-        <a
-          routerLink="/admin/estoque"
-          class="relative p-1.5 text-on-surface-variant hover:text-on-surface transition-colors"
-          title="Alertas de estoque e lotes"
+        <button
+          type="button"
+          (click)="alternarTema($event)"
+          [attr.aria-label]="temaEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro'"
+          [title]="temaEscuro() ? 'Alternar para tema claro' : 'Alternar para tema escuro'"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[#5eead4] flex items-center justify-center transition-colors cursor-pointer"
         >
-          <span class="material-symbols-outlined text-[22px]">notifications</span>
-          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-error"></span>
-        </a>
+          <span class="material-symbols-outlined text-[20px]">
+            {{ temaEscuro() ? 'light_mode' : 'dark_mode' }}
+          </span>
+        </button>
 
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-title-sm text-title-sm font-bold flex items-center justify-center">
+          <div class="w-8 h-8 rounded-full bg-[#10b981] text-[#052e16] font-title-sm text-title-sm font-bold flex items-center justify-center">
             {{ iniciais(sessao.conta()?.nome) }}
           </div>
           <div class="hidden sm:flex flex-col text-left">
-            <span class="font-title-sm text-title-sm text-on-surface leading-tight">
+            <span class="font-title-sm text-title-sm text-white leading-tight">
               {{ sessao.conta()?.nome || 'Administrador' }}
             </span>
-            <span class="font-label-sm text-label-sm text-primary font-bold leading-none">
+            <span class="font-label-sm text-label-sm text-[#6ee7b7] font-bold leading-none">
               Administrador
             </span>
           </div>
@@ -132,7 +185,7 @@
             type="button"
             (click)="sair()"
             title="Encerrar sessão administrativa"
-            class="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-error hover:bg-error-container/30 transition-colors cursor-pointer"
+            class="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-colors cursor-pointer"
           >
             <span class="material-symbols-outlined text-[18px]">logout</span>
             <span class="hidden md:inline">Sair</span>
@@ -142,7 +195,7 @@
     </header>
 
     <!-- CONTEÚDO DAS TELAS ADMINISTRATIVAS -->
-    <main class="flex-1 w-full px-space-md md:px-space-xl py-space-xl">
+    <main class="fitwork-admin-main flex-1 w-full px-space-md md:px-space-xl py-space-xl">
       <router-outlet />
     </main>
   </div>

@@ -19,7 +19,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
         return true;
       }
       notificacao.erro('Faça login para acessar esta página.');
-      return router.createUrlTree(['/loja/login'], { queryParams: { retorno: state.url } });
+      return router.createUrlTree(['/usuario/login'], { queryParams: { retorno: state.url } });
     }),
   );
 };
@@ -36,11 +36,11 @@ export const adminGuard: CanActivateFn = (_route, state) => {
     map((autenticado) => {
       if (!autenticado) {
         notificacao.erro('Faça login com uma credencial administrativa para acessar o painel.');
-        return router.createUrlTree(['/loja/login'], { queryParams: { retorno: state.url } });
+        return router.createUrlTree(['/usuario/login'], { queryParams: { retorno: state.url } });
       }
       if (!sessao.ehAdmin()) {
         notificacao.erro('Acesso negado (403): área restrita a administradores.');
-        return router.createUrlTree(['/loja']);
+        return router.createUrlTree(['/']);
       }
       return true;
     }),

@@ -346,6 +346,6 @@ export class Login implements OnInit {
       this.router.navigateByUrl(retornoSeguro);
       return;
     }
-    this.router.navigateByUrl(ehAdmin ? '/admin' : '/loja/perfil');
+    this.router.navigateByUrl(ehAdmin ? '/admin' : '/');
   }
 }

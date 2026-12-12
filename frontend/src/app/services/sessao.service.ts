@@ -31,12 +31,26 @@ export interface PedidoResumo {
   situacao: string;
 }
 
+export interface EnderecoSalvo {
+  id: string;
+  apelido: string;
+  cep: string;
+  logradouro: string;
+  numero: string;
+  complemento: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+  codigoIbge?: string | null;
+  principal: boolean;
+}
+
 /**
  * Indicador não sensível (apenas "1") para saber se vale tentar restaurar a sessão
  * via cookie HttpOnly quando o usuário recarrega a aba (F5). Nenhum token ou dado
  * pessoal é gravado em localStorage/sessionStorage.
  */
-const CHAVE_MARCADOR_SESSAO = 'fitwork.sessao.ativa';
+const CHAVE_DESLOGADO = 'fitwork.sessao.deslogado';
 
 const ENDERECO_INSTITUCIONAL_PADRAO: Endereco = {
   cep: '77001002',
@@ -122,12 +136,9 @@ export class SessaoService {
   readonly cliente = this.usuario;
 
   pedidos = signal<PedidoResumo[]>([]);
+  enderecosUsuario = signal<EnderecoSalvo[]>([]);
 
-  constructor() {
-    if (this.possuiMarcadorSessao()) {
-      this.garantirSessaoRestaurada().subscribe();
-    }
-  }
+  constructor() {}
 
   obterAccessToken(): string | null {
     return this.tokenAcesso();
@@ -196,12 +207,15 @@ export class SessaoService {
     if (this.estaAutenticado()) {
       return of(true);
     }
-    if (!this.possuiMarcadorSessao()) {
+    if (this.estaExplicitamenteDeslogado()) {
       return of(false);
     }
     return this.renovarToken().pipe(
       map(() => true),
-      catchError(() => of(false)),
+      catchError(() => {
+        this.marcarDeslogado(true);
+        return of(false);
+      }),
     );
   }
 
@@ -224,7 +238,8 @@ export class SessaoService {
     this.tokenAcesso.set(null);
     this.contaAutenticada.set(null);
     this.pedidos.set([]);
-    this.definirMarcadorSessao(false);
+    this.enderecosUsuario.set([]);
+    this.marcarDeslogado(true);
   }
 
   atualizarClienteVinculado(cliente: Cliente): void {
@@ -235,6 +250,40 @@ export class SessaoService {
       nome: cliente.nome,
       email: cliente.email,
       cliente,
+    });
+    this.sincronizarEnderecos(cliente.email, cliente.endereco);
+  }
+
+  adicionarEndereco(novo: Omit<EnderecoSalvo, 'id'>): EnderecoSalvo {
+    const criado: EnderecoSalvo = {
+      ...novo,
+      id: `end-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    this.enderecosUsuario.update((lista) => {
+      const base = novo.principal ? lista.map((e) => ({ ...e, principal: false })) : lista;
+      const atualizada = [...base, criado];
+      this.salvarEnderecosStorage(atualizada);
+      return atualizada;
+    });
+    return criado;
+  }
+
+  definirEnderecoPrincipal(id: string): void {
+    this.enderecosUsuario.update((lista) => {
+      const atualizada = lista.map((e) => ({ ...e, principal: e.id === id }));
+      this.salvarEnderecosStorage(atualizada);
+      return atualizada;
+    });
+  }
+
+  removerEndereco(id: string): void {
+    this.enderecosUsuario.update((lista) => {
+      const filtrada = lista.filter((e) => e.id !== id);
+      if (filtrada.length > 0 && !filtrada.some((e) => e.principal)) {
+        filtrada[0] = { ...filtrada[0], principal: true };
+      }
+      this.salvarEnderecosStorage(filtrada);
+      return filtrada;
     });
   }
 
@@ -255,7 +304,54 @@ export class SessaoService {
     this.definirUltimoUsuario(novoUsuario);
     this.tokenAcesso.set(resposta.accessToken);
     this.contaAutenticada.set(resposta.usuario);
-    this.definirMarcadorSessao(true);
+    this.marcarDeslogado(false);
+    this.sincronizarEnderecos(resposta.usuario.email, resposta.usuario.cliente?.endereco);
+  }
+
+  private chaveEnderecos(email?: string): string {
+    return `fitwork.enderecos.${(email ?? this.contaAutenticada()?.email ?? 'anon').toLowerCase()}`;
+  }
+
+  private sincronizarEnderecos(email: string, principalBackend?: Endereco | null): void {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(this.chaveEnderecos(email)) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) as EnderecoSalvo[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          this.enderecosUsuario.set(parsed);
+          return;
+        }
+      }
+    } catch {
+      // ignora erro de parse
+    }
+    if (principalBackend) {
+      const inicial: EnderecoSalvo = {
+        id: 'principal-1',
+        apelido: 'Endereço Principal',
+        cep: principalBackend.cep,
+        logradouro: principalBackend.logradouro,
+        numero: principalBackend.numero,
+        complemento: principalBackend.complemento ?? '',
+        bairro: principalBackend.bairro,
+        cidade: principalBackend.municipio?.nome ?? '',
+        uf: principalBackend.municipio?.estado?.sigla ?? '',
+        codigoIbge: principalBackend.municipio?.codigoIbge ?? null,
+        principal: true,
+      };
+      this.enderecosUsuario.set([inicial]);
+      this.salvarEnderecosStorage([inicial], email);
+    }
+  }
+
+  private salvarEnderecosStorage(lista: EnderecoSalvo[], email?: string): void {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(this.chaveEnderecos(email), JSON.stringify(lista));
+      }
+    } catch {
+      // ignora erro de storage
+    }
   }
 
   private obterUltimoUsuario(): string | null {
@@ -279,24 +375,24 @@ export class SessaoService {
     }
   }
 
-  private possuiMarcadorSessao(): boolean {
+  private estaExplicitamenteDeslogado(): boolean {
     try {
-      return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(CHAVE_MARCADOR_SESSAO) === '1';
+      return typeof localStorage !== 'undefined' && localStorage.getItem(CHAVE_DESLOGADO) === '1';
     } catch {
       return false;
     }
   }
 
-  private definirMarcadorSessao(ativo: boolean): void {
+  private marcarDeslogado(deslogado: boolean): void {
     try {
-      if (typeof sessionStorage === 'undefined') return;
-      if (ativo) {
-        sessionStorage.setItem(CHAVE_MARCADOR_SESSAO, '1');
+      if (typeof localStorage === 'undefined') return;
+      if (deslogado) {
+        localStorage.setItem(CHAVE_DESLOGADO, '1');
       } else {
-        sessionStorage.removeItem(CHAVE_MARCADOR_SESSAO);
+        localStorage.removeItem(CHAVE_DESLOGADO);
       }
     } catch {
-      // ignora ambientes sem sessionStorage
+      // ignora ambientes sem localStorage
     }
   }
 }

@@ -3,7 +3,7 @@
   <header class="sticky top-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-b border-outline-variant/40 shadow-[0_2px_12px_rgba(6,40,23,0.06)]">
     <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl h-16 flex items-center justify-between gap-3 md:gap-5">
       <!-- Marca FitWork (Esquerda) -->
-      <a routerLink="/loja" class="flex items-center gap-2.5 shrink-0 group">
+      <a routerLink="/" class="flex items-center gap-2.5 shrink-0 group">
         <div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm group-hover:bg-primary-container transition-colors">
           <span class="material-symbols-outlined text-[20px]">bolt</span>
         </div>
@@ -51,8 +51,19 @@
         </button>
       </form>
 
-      <!-- Gerência de Perfil + Carrinho (Direita) -->
+      <!-- Gerência de Perfil + Acessibilidade + Carrinho (Direita) -->
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          (click)="alternarTema($event)"
+          [attr.aria-label]="temaEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro de acessibilidade'"
+          [title]="temaEscuro() ? 'Alternar para tema claro' : 'Acessibilidade: Tema escuro'"
+          class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-primary flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[20px]">
+            {{ temaEscuro() ? 'light_mode' : 'dark_mode' }}
+          </span>
+        </button>
         @if (sessao.cliente(); as cliente) {
           <button
             type="button"
@@ -68,11 +79,11 @@
             <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
           </button>
           <mat-menu #menuConta="matMenu">
-            <a mat-menu-item routerLink="/loja/perfil">
+            <a mat-menu-item routerLink="/usuario/perfil">
               <mat-icon>person</mat-icon>
               <span>Meu Perfil</span>
             </a>
-            <a mat-menu-item routerLink="/loja/pedidos">
+            <a mat-menu-item routerLink="/usuario/pedidos">
               <mat-icon>receipt_long</mat-icon>
               <span>Histórico de Compras</span>
             </a>
@@ -89,7 +100,7 @@
           </mat-menu>
         } @else {
           <a
-            routerLink="/loja/login"
+            routerLink="/usuario/login"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm transition-all"
           >
             <span class="material-symbols-outlined text-[19px] text-primary">person</span>
@@ -99,7 +110,7 @@
         }
 
         <a
-          routerLink="/loja/carrinho"
+          routerLink="/carrinho"
           aria-label="Carrinho de compras"
           class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary shadow-sm transition-all"
         >
@@ -140,7 +151,7 @@
 
     <!-- Barra de Categorias (Temas e Subtemas em Português — apenas consumíveis) -->
     <nav
-      class="bg-[#062817] text-white border-t border-white/10 relative"
+      class="bg-[#052c26] text-white border-t border-white/10 relative"
       aria-label="Categorias principais"
       (mouseleave)="menuAberto.set(null)"
     >
@@ -164,7 +175,7 @@
         }
 
         <a
-          routerLink="/loja/catalogo"
+          routerLink="/produtos"
           class="ml-auto shrink-0 px-3.5 py-2.5 font-label-md text-xs font-bold text-[#6ee7b7] hover:underline whitespace-nowrap"
         >
           Ver Vitrine Completa →
@@ -175,7 +186,7 @@
       @if (menuAberto(); as abertoId) {
         @for (tema of temasMenu; track tema.id) {
           @if (tema.id === abertoId) {
-            <div class="hidden md:block absolute left-0 right-0 top-full bg-[#091f14] border-t border-b border-[#34d399]/25 shadow-2xl z-50">
+            <div class="hidden md:block absolute left-0 right-0 top-full bg-[#031d19] border-t border-b border-[#5eead4]/25 shadow-2xl z-50">
               <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-5 flex items-start justify-between gap-8">
                 <div class="flex flex-col gap-2.5">
                   <span class="font-label-sm text-[11px] uppercase tracking-widest text-[#6ee7b7]">
@@ -198,7 +209,7 @@
                 <button
                   type="button"
                   (click)="navegarCategoria(tema.queryParams)"
-                  class="px-4 py-2 rounded-xl bg-[#115e38] hover:bg-[#0b3d24] text-white font-title-sm text-sm font-semibold cursor-pointer shrink-0 self-center"
+                  class="px-4 py-2 rounded-xl bg-[#09453a] hover:bg-[#052c26] text-white font-title-sm text-sm font-semibold cursor-pointer shrink-0 self-center"
                 >
                   Explorar {{ tema.titulo }}
                 </button>
@@ -216,11 +227,11 @@
   </main>
 
   <!-- Rodapé -->
-  <footer class="bg-[#062817] text-[#e2f1e8] border-t border-white/10 mt-space-xl">
+  <footer class="bg-[#052c26] text-[#e2f1ee] border-t border-white/10 mt-space-xl">
     <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
       <div class="flex flex-col gap-3 md:col-span-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg bg-[#115e38] text-white flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-[#09453a] text-white flex items-center justify-center">
             <span class="material-symbols-outlined text-[20px]">bolt</span>
           </div>
           <span class="font-headline-sm text-headline-sm text-white font-extrabold">FITWORK</span>
@@ -239,24 +250,24 @@
         <h5 class="font-label-md text-label-md text-[#6ee7b7] uppercase tracking-wider font-bold mb-1">
           Navegação
         </h5>
-        <a routerLink="/loja" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+        <a routerLink="/" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
           Página Inicial
         </a>
-        <a routerLink="/loja/catalogo" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+        <a routerLink="/produtos" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
           Vitrine Completa
         </a>
-        <a routerLink="/loja/carrinho" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+        <a routerLink="/carrinho" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
           Meu Carrinho
         </a>
         @if (sessao.estaAutenticado()) {
-          <a routerLink="/loja/pedidos" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+          <a routerLink="/usuario/pedidos" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
             Histórico de Compras
           </a>
-          <a routerLink="/loja/perfil" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+          <a routerLink="/usuario/perfil" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
             Meu Perfil
           </a>
         } @else {
-          <a routerLink="/loja/login" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+          <a routerLink="/usuario/login" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
             Entrar ou Criar Conta
           </a>
         }
@@ -278,7 +289,7 @@
       </div>
     </div>
 
-    <div class="border-t border-white/10 bg-[#032212] py-4 px-space-md md:px-space-xl">
+    <div class="border-t border-white/10 bg-[#031815] py-4 px-space-md md:px-space-xl">
       <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-body-sm text-body-sm text-[#e2f1e8]/70">
         <span>© {{ ano }} FitWork Suplementos · Todos os direitos reservados.</span>
         <span>Qualidade, procedência e transparência nutricional.</span>

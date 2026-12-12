@@ -1,33 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Cliente, Telefone } from '../../../models/cliente.model';
 import { CepService } from '../../../services/cep.service';
 import { ClienteService } from '../../../services/cliente.service';
-import { SessaoService } from '../../../services/sessao.service';
+import { EnderecoSalvo, SessaoService } from '../../../services/sessao.service';
 import { aplicarErrosDaApi, mensagemErro } from '../../../shared/erros-formulario';
 import { formatarCep, formatarCpf, formatarNumeroTelefone, somenteNumeros } from '../../../shared/formatos';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 import { Validadores } from '../../../shared/validadores';
 
-/** Tela dedicada para o usuário visualizar e editar seu próprio perfil. */
+/** Tela dedicada para o usuário visualizar o resumo e editar seu próprio perfil. */
 @Component({
   selector: 'app-perfil',
-  imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatIconModule,
-    MatSlideToggleModule,
-  ],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
@@ -39,10 +26,25 @@ export class Perfil implements OnInit {
   sessao = inject(SessaoService);
 
   salvando = signal(false);
+  carregandoPerfil = signal(false);
   buscandoCep = signal(false);
   avisoCep = signal('');
   erroGeral = signal('');
   codigoIbge = signal<string | null>(null);
+  modoEdicao = signal(false);
+  mostrarFormNovoEndereco = signal(false);
+
+  formNovoEndereco = this.fb.nonNullable.group({
+    apelido: ['', [Validators.required, Validators.maxLength(40)]],
+    cep: ['', [Validators.required, Validadores.cep]],
+    logradouro: ['', [Validators.required, Validators.maxLength(120)]],
+    numero: ['', [Validators.required, Validators.maxLength(10)]],
+    complemento: ['', Validators.maxLength(60)],
+    bairro: ['', [Validators.required, Validators.maxLength(80)]],
+    cidade: ['', [Validators.required, Validators.maxLength(80)]],
+    uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
+    codigoIbge: [''],
+  });
 
   form = this.fb.group({
     nome: this.fb.nonNullable.control('', [
@@ -52,7 +54,7 @@ export class Perfil implements OnInit {
       Validadores.naoSomenteEspacos,
     ]),
     email: this.fb.nonNullable.control('', [Validators.required, Validators.email, Validators.maxLength(120)]),
-    telefones: this.fb.array<FormGroup>([]),
+    telefones: this.fb.array<FormGroup>([this.criarTelefone()]),
     endereco: this.fb.nonNullable.group({
       cep: ['', [Validators.required, Validadores.cep]],
       logradouro: ['', [Validators.required, Validators.maxLength(120)]],
@@ -75,10 +77,34 @@ export class Perfil implements OnInit {
 
   mensagemErro = (caminho: string) => mensagemErro(this.form.get(caminho));
 
+  constructor() {
+    effect(() => {
+      const cliente = this.sessao.cadastroCliente();
+      if (cliente && !this.modoEdicao()) {
+        this.preencherFormulario(cliente);
+      }
+    });
+  }
+
   ngOnInit(): void {
     const cliente = this.sessao.cadastroCliente();
     if (cliente) {
       this.preencherFormulario(cliente);
+      return;
+    }
+    if (this.sessao.estaAutenticado() && !this.sessao.ehAdmin()) {
+      this.carregandoPerfil.set(true);
+      this.sessao.carregarPerfil().subscribe({
+        next: (usuario) => {
+          this.carregandoPerfil.set(false);
+          if (usuario.cliente) {
+            this.preencherFormulario(usuario.cliente);
+          }
+        },
+        error: () => {
+          this.carregandoPerfil.set(false);
+        },
+      });
     }
   }
 
@@ -138,6 +164,103 @@ export class Perfil implements OnInit {
 
   cpfFormatado(cpf: string): string {
     return formatarCpf(cpf);
+  }
+
+  mascararEmail(email: string): string {
+    const [usuario, dominio] = email.split('@');
+    if (!usuario || !dominio) return '***';
+    return `${usuario.slice(0, 2)}***@${dominio}`;
+  }
+
+  enderecoPrincipalResumo(cliente: Cliente): string {
+    const principal = this.sessao.enderecosUsuario().find((e) => e.principal);
+    if (principal) {
+      return `${principal.cidade} / ${principal.uf}`;
+    }
+    return `${cliente.endereco.municipio?.nome ?? ''} / ${cliente.endereco.municipio?.estado?.sigla ?? ''}`;
+  }
+
+  entrarModoEdicao(): void {
+    const cliente = this.sessao.cadastroCliente();
+    if (cliente) {
+      this.preencherFormulario(cliente);
+    }
+    this.modoEdicao.set(true);
+  }
+
+  cancelarEdicao(): void {
+    this.modoEdicao.set(false);
+    this.mostrarFormNovoEndereco.set(false);
+  }
+
+  selecionarEnderecoPrincipal(end: EnderecoSalvo): void {
+    this.sessao.definirEnderecoPrincipal(end.id);
+    this.codigoIbge.set(end.codigoIbge ?? null);
+    this.endereco.patchValue({
+      cep: formatarCep(end.cep),
+      logradouro: end.logradouro,
+      numero: end.numero,
+      complemento: end.complemento ?? '',
+      bairro: end.bairro,
+      cidade: end.cidade,
+      uf: end.uf,
+    });
+    this.notificacao.sucesso(`"${end.apelido}" definido como endereço principal.`);
+  }
+
+  buscarCepNovoEndereco(): void {
+    const ctrl = this.formNovoEndereco.controls.cep;
+    if (ctrl.invalid) {
+      ctrl.markAsTouched();
+      return;
+    }
+    this.cepService.consultar(somenteNumeros(ctrl.value)).subscribe({
+      next: (res) => {
+        ctrl.setValue(formatarCep(ctrl.value));
+        if (!res) return;
+        this.formNovoEndereco.patchValue({
+          logradouro: res.logradouro || this.formNovoEndereco.controls.logradouro.value,
+          bairro: res.bairro || this.formNovoEndereco.controls.bairro.value,
+          cidade: res.localidade,
+          uf: res.uf,
+          codigoIbge: res.ibge || '',
+          complemento: this.formNovoEndereco.controls.complemento.value || res.complemento,
+        });
+      },
+    });
+  }
+
+  salvarNovoEndereco(): void {
+    if (this.formNovoEndereco.invalid) {
+      this.formNovoEndereco.markAllAsTouched();
+      return;
+    }
+    const v = this.formNovoEndereco.getRawValue();
+    this.sessao.adicionarEndereco({
+      apelido: v.apelido.trim(),
+      cep: somenteNumeros(v.cep),
+      logradouro: v.logradouro.trim(),
+      numero: v.numero.trim(),
+      complemento: v.complemento.trim(),
+      bairro: v.bairro.trim(),
+      cidade: v.cidade.trim(),
+      uf: v.uf.trim().toUpperCase(),
+      codigoIbge: v.codigoIbge || null,
+      principal: false,
+    });
+    this.formNovoEndereco.reset({
+      apelido: '',
+      cep: '',
+      logradouro: '',
+      numero: '',
+      complemento: '',
+      bairro: '',
+      cidade: '',
+      uf: '',
+      codigoIbge: '',
+    });
+    this.mostrarFormNovoEndereco.set(false);
+    this.notificacao.sucesso('Novo endereço adicionado ao seu perfil.');
   }
 
   buscarCep(): void {
@@ -215,6 +338,7 @@ export class Perfil implements OnInit {
         next: (atualizado) => {
           this.salvando.set(false);
           this.sessao.atualizarClienteVinculado(atualizado);
+          this.modoEdicao.set(false);
           this.notificacao.sucesso('Seus dados foram atualizados com sucesso!');
         },
         error: (erro: HttpErrorResponse) => {

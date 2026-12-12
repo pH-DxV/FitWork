@@ -11,66 +11,83 @@
   </div>
 
   @if (formularioVisivel()) {
-    <form [formGroup]="form" (ngSubmit)="salvar()" class="cartao flex flex-col gap-4">
-      <h2 class="font-title-lg text-lg font-bold text-primary">
-        {{ editandoId() ? 'Editar Banner' : 'Novo Banner' }}
-      </h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <mat-form-field appearance="outline">
-          <mat-label>Etiqueta (Badge)</mat-label>
-          <input matInput formControlName="etiqueta" placeholder="Ex: Ofertas & Kits" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Título Principal</mat-label>
-          <input matInput formControlName="titulo" placeholder="Ex: Kits Promocionais com até 20% OFF" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="md:col-span-2">
-          <mat-label>Subtítulo</mat-label>
-          <input matInput formControlName="subtitulo" placeholder="Descrição curta do destaque" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Texto do Botão (CTA)</mat-label>
-          <input matInput formControlName="ctaTexto" placeholder="Ex: Conferir Ofertas" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Ordem de Exibição</mat-label>
-          <input matInput type="number" formControlName="ordem" min="1" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Tipo de Destino</mat-label>
-          <mat-select formControlName="tipoDestino">
-            @for (tipo of tiposDestino; track tipo.valor) {
-              <mat-option [value]="tipo.valor">{{ tipo.rotulo }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Parâmetro do Destino (Opcional)</mat-label>
-          <input matInput formControlName="parametroDestino" placeholder="Ex: Creatina ou emagrecimento" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="md:col-span-2">
-          <mat-label>URL da Imagem de Fundo (Opcional)</mat-label>
-          <input matInput formControlName="imagemUrl" placeholder="https://..." />
-        </mat-form-field>
-      </div>
-
-      <div class="flex items-center justify-between pt-2">
-        <mat-slide-toggle formControlName="ativo">Banner ativo na loja</mat-slide-toggle>
-
-        <div class="flex items-center gap-3">
-          <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
-          <button mat-flat-button color="primary" type="submit">Salvar Banner</button>
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+      <div class="w-full max-w-6xl bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+        <div class="px-6 py-4 bg-[#0f172a] text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#10b981] flex items-center justify-center text-[#052e16]">
+              <span class="material-symbols-outlined text-xl">view_carousel</span>
+            </div>
+            <h2 class="font-headline text-base font-bold">
+              {{ editandoId() ? 'Editar Banner' : 'Novo Banner' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="cancelar()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
         </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Etiqueta (Badge)</mat-label>
+              <input matInput formControlName="etiqueta" placeholder="Ex: Ofertas & Kits" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Título Principal</mat-label>
+              <input matInput formControlName="titulo" placeholder="Ex: Kits Promocionais com até 20% OFF" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Subtítulo</mat-label>
+              <input matInput formControlName="subtitulo" placeholder="Descrição curta do destaque" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Texto do Botão (CTA)</mat-label>
+              <input matInput formControlName="ctaTexto" placeholder="Ex: Conferir Ofertas" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Tipo de Destino</mat-label>
+              <mat-select formControlName="tipoDestino">
+                @for (tipo of tiposDestino; track tipo.valor) {
+                  <mat-option [value]="tipo.valor">{{ tipo.rotulo }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Parâmetro do Destino (Opcional)</mat-label>
+              <input matInput formControlName="parametroDestino" placeholder="Ex: Creatina ou emagrecimento" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Ordem de Exibição</mat-label>
+              <input matInput type="number" formControlName="ordem" min="1" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>URL da Imagem de Fundo (Opcional)</mat-label>
+              <input matInput formControlName="imagemUrl" placeholder="https://..." />
+            </mat-form-field>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+            <mat-slide-toggle formControlName="ativo">Banner ativo na loja</mat-slide-toggle>
+
+            <div class="flex items-center gap-3">
+              <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+              <button mat-flat-button color="primary" type="submit">Salvar Banner</button>
+            </div>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   }
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

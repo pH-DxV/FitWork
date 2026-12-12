@@ -16,7 +16,7 @@ import {
 } from '../../../services/carrinho.service';
 import { CepService } from '../../../services/cep.service';
 import { PedidoService } from '../../../services/pedido.service';
-import { SessaoService } from '../../../services/sessao.service';
+import { EnderecoSalvo, SessaoService } from '../../../services/sessao.service';
 import { mensagemDaApi, mensagemErro } from '../../../shared/erros-formulario';
 import { formatarCep, somenteNumeros } from '../../../shared/formatos';
 import { NotificacaoService } from '../../../shared/notificacao.service';
@@ -64,6 +64,20 @@ export class Pagamento implements OnInit {
   itensFaturados = signal<ItemCarrinho[]>([]);
   modalidadeLogistica = signal<ModalidadeLogistica>('rodonaves');
   dataEmissao = signal(new Date().toLocaleDateString('pt-BR'));
+  enderecoSelecionadoId = signal<string | null>(null);
+  modalEnderecoAberto = signal(false);
+
+  formNovoEndereco = this.fb.nonNullable.group({
+    apelido: ['', [Validators.required, Validators.maxLength(40)]],
+    cep: ['', [Validators.required, Validadores.cep]],
+    logradouro: ['', [Validators.required, Validators.maxLength(120)]],
+    numero: ['', [Validators.required, Validators.maxLength(10)]],
+    complemento: ['', Validators.maxLength(60)],
+    bairro: ['', [Validators.required, Validators.maxLength(80)]],
+    cidade: ['', [Validators.required, Validators.maxLength(80)]],
+    uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
+    codigoIbge: [''],
+  });
 
   readonly codigoBarrasBoleto = '34191.79001 01043.510047 91020.150008 8 98950000482500';
 
@@ -87,22 +101,151 @@ export class Pagamento implements OnInit {
 
   ngOnInit(): void {
     if (!this.sessao.usuario()) {
-      this.router.navigate(['/loja/login'], { queryParams: { retorno: '/loja/pagamento' } });
+      this.router.navigate(['/usuario/login'], { queryParams: { retorno: '/pagamento' } });
       return;
     }
-    const cliente = this.sessao.cliente();
-    if (cliente?.endereco) {
-      this.form.patchValue({
-        cep: formatarCep(cliente.endereco.cep),
-        logradouro: cliente.endereco.logradouro,
-        numero: cliente.endereco.numero,
-        complemento: cliente.endereco.complemento ?? '',
-        bairro: cliente.endereco.bairro,
-        cidade: cliente.endereco.municipio?.nome ?? '',
-        uf: cliente.endereco.municipio?.estado?.sigla ?? '',
-      });
+    const salvos = this.sessao.enderecosUsuario();
+    const principal = salvos.find((e) => e.principal) ?? salvos[0];
+    if (principal) {
+      this.selecionarEnderecoSalvo(principal);
+    } else {
+      const cliente = this.sessao.cliente();
+      if (cliente?.endereco) {
+        this.form.patchValue({
+          cep: formatarCep(cliente.endereco.cep),
+          logradouro: cliente.endereco.logradouro,
+          numero: cliente.endereco.numero,
+          complemento: cliente.endereco.complemento ?? '',
+          bairro: cliente.endereco.bairro,
+          cidade: cliente.endereco.municipio?.nome ?? '',
+          uf: cliente.endereco.municipio?.estado?.sigla ?? '',
+        });
+      }
     }
+    this.restaurarRascunhoCheckout();
+    this.form.valueChanges.subscribe(() => this.salvarRascunhoCheckout());
     this.form.controls.forma.valueChanges.subscribe((forma) => this.ajustarValidacaoCartao(forma));
+  }
+
+  private salvarRascunhoCheckout(): void {
+    try {
+      if (typeof sessionStorage === 'undefined' || this.pedidoConcluido()) return;
+      sessionStorage.setItem(
+        'fitwork.checkout.rascunho',
+        JSON.stringify({
+          form: this.form.getRawValue(),
+          modalidadeLogistica: this.modalidadeLogistica(),
+          enderecoSelecionadoId: this.enderecoSelecionadoId(),
+        }),
+      );
+    } catch {
+      // ignora erro de storage
+    }
+  }
+
+  private restaurarRascunhoCheckout(): void {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      const raw = sessionStorage.getItem('fitwork.checkout.rascunho');
+      if (!raw) return;
+      const dados = JSON.parse(raw);
+      if (dados?.form) {
+        this.form.patchValue(dados.form, { emitEvent: false });
+        this.ajustarValidacaoCartao(this.form.controls.forma.value);
+      }
+      if (dados?.modalidadeLogistica === 'rodonaves' || dados?.modalidadeLogistica === 'gollog') {
+        this.modalidadeLogistica.set(dados.modalidadeLogistica);
+      }
+      if (dados?.enderecoSelecionadoId) {
+        this.enderecoSelecionadoId.set(dados.enderecoSelecionadoId);
+      }
+    } catch {
+      // ignora erro de parse
+    }
+  }
+
+  private limparRascunhoCheckout(): void {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem('fitwork.checkout.rascunho');
+      }
+    } catch {
+      // ignora erro de storage
+    }
+  }
+
+  selecionarEnderecoSalvo(end: EnderecoSalvo): void {
+    this.enderecoSelecionadoId.set(end.id);
+    this.codigoIbge.set(end.codigoIbge ?? null);
+    this.form.patchValue({
+      cep: formatarCep(end.cep),
+      logradouro: end.logradouro,
+      numero: end.numero,
+      complemento: end.complemento ?? '',
+      bairro: end.bairro,
+      cidade: end.cidade,
+      uf: end.uf,
+    });
+  }
+
+  abrirModalEndereco(): void {
+    this.formNovoEndereco.reset({
+      apelido: '',
+      cep: '',
+      logradouro: '',
+      numero: '',
+      complemento: '',
+      bairro: '',
+      cidade: '',
+      uf: '',
+      codigoIbge: '',
+    });
+    this.modalEnderecoAberto.set(true);
+  }
+
+  buscarCepModal(): void {
+    const ctrl = this.formNovoEndereco.controls.cep;
+    if (ctrl.invalid) {
+      ctrl.markAsTouched();
+      return;
+    }
+    this.cepService.consultar(somenteNumeros(ctrl.value)).subscribe({
+      next: (res) => {
+        ctrl.setValue(formatarCep(ctrl.value));
+        if (!res) return;
+        this.formNovoEndereco.patchValue({
+          logradouro: res.logradouro || this.formNovoEndereco.controls.logradouro.value,
+          bairro: res.bairro || this.formNovoEndereco.controls.bairro.value,
+          cidade: res.localidade,
+          uf: res.uf,
+          codigoIbge: res.ibge || '',
+          complemento: this.formNovoEndereco.controls.complemento.value || res.complemento,
+        });
+      },
+    });
+  }
+
+  salvarEnderecoModal(): void {
+    if (this.formNovoEndereco.invalid) {
+      this.formNovoEndereco.markAllAsTouched();
+      return;
+    }
+    const v = this.formNovoEndereco.getRawValue();
+    const criado = this.sessao.adicionarEndereco({
+      apelido: v.apelido.trim(),
+      cep: somenteNumeros(v.cep),
+      logradouro: v.logradouro.trim(),
+      numero: v.numero.trim(),
+      complemento: v.complemento.trim(),
+      bairro: v.bairro.trim(),
+      cidade: v.cidade.trim(),
+      uf: v.uf.trim().toUpperCase(),
+      codigoIbge: v.codigoIbge || null,
+      principal: false,
+    });
+    this.selecionarEnderecoSalvo(criado);
+    this.modalEnderecoAberto.set(false);
+    this.notificacao.sucesso(`Endereço "${criado.apelido}" adicionado e selecionado para entrega.`);
   }
 
   parcelas(): number[] {
@@ -115,12 +258,20 @@ export class Pagamento implements OnInit {
 
   selecionarLogistica(modalidade: ModalidadeLogistica): void {
     this.modalidadeLogistica.set(modalidade);
+    this.salvarRascunhoCheckout();
   }
 
   custoLogistica(): number {
     if (this.modalidadeLogistica() === 'gollog') {
       return 64.9;
     }
+    if (this.carrinho.frete() === 0) {
+      return 0;
+    }
+    const uf = (this.form.controls.uf.value || '').trim().toUpperCase();
+    if (['TO', 'GO', 'DF'].includes(uf)) return 19.9;
+    if (['SP', 'MG', 'RJ', 'PR', 'SC', 'RS'].includes(uf)) return 24.9;
+    if (uf) return 32.9;
     return this.carrinho.frete();
   }
 
@@ -246,6 +397,7 @@ export class Pagamento implements OnInit {
             situacao: pedido.status.nome,
           });
           this.carrinho.limpar();
+          this.limparRascunhoCheckout();
           this.pedidoConcluido.set(pedido.numero);
           this.notificacao.sucesso(`Pedido #${pedido.numero} confirmado com sucesso!`);
         },

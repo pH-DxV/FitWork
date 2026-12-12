@@ -64,7 +64,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           problema?.detail ?? 'Acesso negado (403): você não possui permissão para realizar esta operação.';
         notificacao.erro(mensagem);
         if (router.url.startsWith('/admin') && !sessao.ehAdmin()) {
-          router.navigateByUrl('/loja');
+          router.navigateByUrl('/');
         }
       }
 
@@ -75,8 +75,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
 function redirecionarParaLogin(router: Router): void {
   const urlAtual = router.url;
-  if (urlAtual.startsWith('/loja/login')) {
+  if (urlAtual.startsWith('/usuario/login') || urlAtual.startsWith('/loja/login')) {
     return;
   }
-  router.navigate(['/loja/login'], { queryParams: { retorno: urlAtual } });
+  router.navigate(['/usuario/login'], { queryParams: { retorno: urlAtual } });
 }

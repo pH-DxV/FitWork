@@ -45,7 +45,7 @@ const OBJETIVOS: ObjetivoConfig[] = [
     resumo: 'Priorize síntese proteica elevada e aporte calórico estratégico para hipertrofia.',
     queryParams: { objetivo: 'ganho-massa' },
     fundoEstilo:
-      "linear-gradient(135deg, rgba(6,40,23,0.92), rgba(11,61,36,0.72)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M20 52h12v16H20zm68 0h12v16H88zm-56 5h56v6H32zM12 46h8v28h-8zm88 0h8v28h-8z' fill='%236ee7b7' fill-opacity='0.22'/%3E%3C/svg%3E\")",
+      "linear-gradient(135deg, rgba(3,28,26,0.98), rgba(5,44,38,0.95)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M20 52h12v16H20zm68 0h12v16H88zm-56 5h56v6H32zM12 46h8v28h-8zm88 0h8v28h-8z' fill='%235eead4' fill-opacity='0.22'/%3E%3C/svg%3E\")",
     barras: [
       { nome: 'Quantidade de Proteína', nivelPercentual: 95, rotuloNivel: 'Muito' },
       { nome: 'Hipercalórico', nivelPercentual: 65, rotuloNivel: 'Médio' },
@@ -60,7 +60,7 @@ const OBJETIVOS: ObjetivoConfig[] = [
     resumo: 'Mantenha a saciedade com proteínas limpas e acelere o metabolismo com termogênicos.',
     queryParams: { objetivo: 'emagrecimento' },
     fundoEstilo:
-      "linear-gradient(135deg, rgba(6,40,23,0.92), rgba(11,61,36,0.72)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M64 16c4 18-12 28-12 42 0 10 8 18 16 18 10 0 18-8 18-20 12 10 16 24 12 38-4 14-18 22-36 22-22 0-38-16-38-36 0-24 20-42 40-64z' fill='%2334d399' fill-opacity='0.22'/%3E%3C/svg%3E\")",
+      "linear-gradient(135deg, rgba(3,28,26,0.98), rgba(5,44,38,0.95)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M64 16c4 18-12 28-12 42 0 10 8 18 16 18 10 0 18-8 18-20 12 10 16 24 12 38-4 14-18 22-36 22-22 0-38-16-38-36 0-24 20-42 40-64z' fill='%235eead4' fill-opacity='0.22'/%3E%3C/svg%3E\")",
     barras: [
       { nome: 'Quantidade de Proteína', nivelPercentual: 80, rotuloNivel: 'Muito' },
       { nome: 'Hipercalórico', nivelPercentual: 10, rotuloNivel: 'Pouco' },
@@ -75,7 +75,7 @@ const OBJETIVOS: ObjetivoConfig[] = [
     resumo: 'Carboidratos de absorção inteligente e pré-treinos para manter o ritmo intenso.',
     queryParams: { objetivo: 'energia' },
     fundoEstilo:
-      "linear-gradient(135deg, rgba(6,40,23,0.92), rgba(11,61,36,0.72)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M68 12L28 66h28l-6 42 42-56H64z' fill='%236ee7b7' fill-opacity='0.22'/%3E%3C/svg%3E\")",
+      "linear-gradient(135deg, rgba(3,28,26,0.98), rgba(5,44,38,0.95)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M68 12L28 66h28l-6 42 42-56H64z' fill='%235eead4' fill-opacity='0.22'/%3E%3C/svg%3E\")",
     barras: [
       { nome: 'Quantidade de Proteína', nivelPercentual: 55, rotuloNivel: 'Médio' },
       { nome: 'Hipercalórico', nivelPercentual: 45, rotuloNivel: 'Médio' },
@@ -90,7 +90,7 @@ const OBJETIVOS: ObjetivoConfig[] = [
     resumo: 'Suporte articular, saúde intestinal e micronutrientes para longevidade ativa.',
     queryParams: { objetivo: 'recuperacao' },
     fundoEstilo:
-      "linear-gradient(135deg, rgba(6,40,23,0.92), rgba(11,61,36,0.72)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 14L24 30v28c0 24 15 44 36 50 21-6 36-26 36-50V30L60 14zm-6 26h12v14h14v12H66v14H54V66H40V54h14V40z' fill='%2334d399' fill-opacity='0.22'/%3E%3C/svg%3E\")",
+      "linear-gradient(135deg, rgba(3,28,26,0.98), rgba(5,44,38,0.95)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 14L24 30v28c0 24 15 44 36 50 21-6 36-26 36-50V30L60 14zm-6 26h12v14h14v12H66v14H54V66H40V54h14V40z' fill='%235eead4' fill-opacity='0.22'/%3E%3C/svg%3E\")",
     barras: [
       { nome: 'Quantidade de Proteína', nivelPercentual: 60, rotuloNivel: 'Médio' },
       { nome: 'Hipercalórico', nivelPercentual: 15, rotuloNivel: 'Pouco' },
@@ -119,9 +119,10 @@ const PLANOS_ASSINATURA: PlanoAssinatura[] = [
     preco: 99.9,
     destaque: 'Mais Popular',
     brindes: [
-      'Todas as vantagens do plano Start',
-      '+ 2 Barras de Proteína premium',
-      '+ 1 Pote de Gummies Funcionais',
+      '4 Barras de Proteína (2 sortidas + 2 premium)',
+      '1 Doce Proteico funcional',
+      '1 Pote de Gummies Funcionais',
+      '10% OFF extra em suplementos avulsos',
       'Frete grátis nas entregas do clube',
     ],
   },
@@ -131,9 +132,13 @@ const PLANOS_ASSINATURA: PlanoAssinatura[] = [
     subtitulo: 'Variedade completa para o mês inteiro',
     preco: 119.9,
     brindes: [
-      'Todas as vantagens do plano Plus',
-      '+ 1 Mix de Panqueca Proteica',
-      '+ 1 Pasta Proteica Gourmet',
+      '4 Barras de Proteína (2 sortidas + 2 premium)',
+      '1 Doce Proteico funcional',
+      '1 Pote de Gummies Funcionais',
+      '1 Mix de Panqueca Proteica',
+      '1 Pasta Proteica Gourmet',
+      '10% OFF extra em suplementos avulsos',
+      'Frete grátis nas entregas do clube',
       'Acesso antecipado a novos sabores',
     ],
   },
@@ -144,9 +149,15 @@ const PLANOS_ASSINATURA: PlanoAssinatura[] = [
     preco: 169.9,
     destaque: 'Máximo em Brindes',
     brindes: [
-      'Todas as vantagens dos planos anteriores',
-      '+ 2 Bebidas Proteicas (RTD) + 2 Doces Proteicos',
+      '4 Barras de Proteína (2 sortidas + 2 premium)',
+      '3 Doces Proteicos funcionais',
+      '1 Pote de Gummies Funcionais',
+      '1 Mix de Panqueca Proteica',
+      '1 Pasta Proteica Gourmet',
+      '2 Bebidas Proteicas (RTD)',
+      '10% OFF extra em suplementos avulsos',
       'Frete expresso grátis em todo o Brasil',
+      'Acesso antecipado a novos sabores',
       'Brinde Exclusivo: Coqueteleira Inox Edição Limitada FitWork',
     ],
   },
@@ -156,7 +167,7 @@ const AVISOS_FALLBACK: AvisoSeparador[] = [
   {
     id: 1,
     texto: '15% OFF no seu primeiro pedido — aproveite ofertas selecionadas na vitrine',
-    linkDestino: '/loja/catalogo?filtro=ofertas',
+    linkDestino: '/produtos?filtro=ofertas',
     ordem: 1,
     ativo: true,
   },
@@ -170,7 +181,7 @@ const AVISOS_FALLBACK: AvisoSeparador[] = [
   {
     id: 3,
     texto: 'Frete grátis para todo o Brasil em compras acima de R$ 199,00',
-    linkDestino: '/loja/catalogo',
+    linkDestino: '/produtos',
     ordem: 3,
     ativo: true,
   },
@@ -223,13 +234,14 @@ export class LojaHome implements OnInit, OnDestroy {
   produtosDestaque = signal<Produto[]>([]);
   carregandoProdutos = signal(true);
 
-  readonly itensPorPaginaVitrine = 3;
+  readonly itensPorPaginaVitrine = 6;
   paginaVitrine = signal(0);
   totalPaginasVitrine = computed(() => {
     const total = this.produtosDestaque().length;
     if (total === 0) return 1;
-    return Math.min(3, Math.ceil(total / this.itensPorPaginaVitrine));
+    return Math.min(4, Math.ceil(total / this.itensPorPaginaVitrine));
   });
+  paginasVitrineIndices = computed(() => Array.from({ length: this.totalPaginasVitrine() }, (_, i) => i));
   produtosVitrinePaginados = computed(() => {
     const inicio = this.paginaVitrine() * this.itensPorPaginaVitrine;
     return this.produtosDestaque().slice(inicio, inicio + this.itensPorPaginaVitrine);
@@ -357,14 +369,14 @@ export class LojaHome implements OnInit, OnDestroy {
         queryParams['ordenacao'] = 'destaques';
         break;
     }
-    this.router.navigate(['/loja/catalogo'], { queryParams });
+    this.router.navigate(['/produtos'], { queryParams });
   }
 
   carregarDestaques(): void {
     this.carregandoProdutos.set(true);
-    this.produtoService.listar({ ativo: true }, 0, 9).subscribe({
+    this.produtoService.listar({ ativo: true }, 0, 32).subscribe({
       next: (pagina) => {
-        this.produtosDestaque.set(pagina.items.slice(0, 9));
+        this.produtosDestaque.set(pagina.items.slice(0, 32));
         this.paginaVitrine.set(0);
         this.carregandoProdutos.set(false);
       },
@@ -395,8 +407,14 @@ export class LojaHome implements OnInit, OnDestroy {
     el.scrollBy({ left: direcao * 280, behavior: 'smooth' });
   }
 
+  ajustarVelocidadeMarcas(el: HTMLElement, taxa: number): void {
+    for (const anim of el.getAnimations()) {
+      anim.playbackRate = taxa;
+    }
+  }
+
   filtrarPorMarca(marca: Marca): void {
-    this.router.navigate(['/loja/catalogo'], { queryParams: { marca: String(marca.id) } });
+    this.router.navigate(['/marcas', marca.id]);
   }
 
   adicionarAoCarrinho(produto: Produto): void {
@@ -417,6 +435,29 @@ export class LojaHome implements OnInit, OnDestroy {
 
   urlImagem(produto: Produto): string | null {
     return this.produtoService.urlImagem(produto);
+  }
+
+  urlBanner(banner: BannerDestaque): string {
+    if (banner.imagemUrl) return banner.imagemUrl;
+    switch (banner.tipoDestino) {
+      case 'PROMOCAO':
+      case 'KIT':
+        return '/assets/banners/banner-promocoes.jpg';
+      case 'OBJETIVO':
+        return '/assets/banners/banner-vegano.jpg';
+      default:
+        return '/assets/banners/banner-mais-vendidos.jpg';
+    }
+  }
+
+  urlMarca(marca: Marca): string {
+    const slug = marca.nome
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    return `/assets/marcas/${slug}.svg`;
   }
 
   iniciais(texto: string): string {

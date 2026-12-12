@@ -114,6 +114,7 @@ export class LojaLayout {
 
   termoBusca = signal('');
   menuAberto = signal<string | null>(null);
+  temaEscuro = signal(false);
   temasMenu = TEMAS_MENU;
   ano = new Date().getFullYear();
 
@@ -121,11 +122,51 @@ export class LojaLayout {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.termoBusca.set(params.get('busca') ?? '');
     });
+
+    const salvo = localStorage.getItem('fitwork-tema-escuro') === 'true';
+    this.temaEscuro.set(salvo);
+    document.documentElement.classList.toggle('fitwork-dark', salvo);
+  }
+
+  alternarTema(event: MouseEvent): void {
+    const proximo = !this.temaEscuro();
+    const aplicar = () => {
+      this.temaEscuro.set(proximo);
+      document.documentElement.classList.toggle('fitwork-dark', proximo);
+      localStorage.setItem('fitwork-tema-escuro', String(proximo));
+    };
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      aplicar();
+      return;
+    }
+
+    const x = event.clientX || window.innerWidth / 2;
+    const y = event.clientY || 32;
+    const raioMax = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const transicao = doc.startViewTransition(() => aplicar());
+    transicao.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raioMax}px at ${x}px ${y}px)`],
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    });
   }
 
   pesquisar(termo: string): void {
     this.menuAberto.set(null);
-    this.router.navigate(['/loja/catalogo'], { queryParams: { busca: termo.trim() || null } });
+    this.router.navigate(['/produtos'], { queryParams: { busca: termo.trim() || null } });
   }
 
   limparBusca(input: HTMLInputElement): void {
@@ -136,12 +177,12 @@ export class LojaLayout {
 
   navegarCategoria(queryParams: Record<string, string>): void {
     this.menuAberto.set(null);
-    this.router.navigate(['/loja/catalogo'], { queryParams });
+    this.router.navigate(['/produtos'], { queryParams });
   }
 
   sair(): void {
     this.sessao.sair().subscribe(() => {
-      this.router.navigateByUrl('/loja');
+      this.router.navigateByUrl('/');
     });
   }
 }

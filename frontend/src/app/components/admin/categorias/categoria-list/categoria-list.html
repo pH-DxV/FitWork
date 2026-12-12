@@ -6,29 +6,13 @@
         <h1 class="font-headline-lg text-headline-lg text-on-surface font-extrabold tracking-tight">
           Categorias
         </h1>
-        <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider">
-          <span class="material-symbols-outlined text-[14px]">category</span>
-          Taxonomia &amp; Catálogo
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#0b3d24]"></span>
-          {{ totalItems() }} categorias ativas
-        </span>
       </div>
       <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-        Agrupamento nutricional dos produtos da loja. Categorias vinculadas a produtos possuem proteção de integridade referencial contra exclusão acidental.
+        Organize as categorias dos produtos da loja. Categorias em uso por produtos não podem ser excluídas.
       </p>
     </div>
 
     <div class="flex items-center gap-2.5 shrink-0">
-      <button
-        type="button"
-        (click)="limparFormulario()"
-        class="inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-title-sm transition-colors cursor-pointer"
-      >
-        <span class="material-symbols-outlined text-[18px]">refresh</span>
-        <span>Novo no Painel Lateral</span>
-      </button>
       <a
         routerLink="/admin/categorias/nova"
         class="inline-flex items-center gap-2 px-5 h-10 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-bold shadow-sm transition-all"
@@ -82,14 +66,14 @@
 
     <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-xs flex flex-col justify-between">
       <div class="flex items-center justify-between">
-        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Integridade B2B</span>
+        <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Proteção de Uso</span>
         <div class="w-10 h-10 rounded-xl bg-surface-container text-primary flex items-center justify-center">
           <span class="material-symbols-outlined text-[22px]">verified_user</span>
         </div>
       </div>
       <div class="mt-3">
-        <span class="font-headline-sm text-headline-sm text-on-surface font-extrabold">RFC 7807 Ativo</span>
-        <p class="font-body-sm text-body-sm text-primary mt-0.5">Proteção contra deleção órfã</p>
+        <span class="font-headline-sm text-headline-sm text-on-surface font-extrabold">Exclusão Segura</span>
+        <p class="font-body-sm text-body-sm text-primary mt-0.5">Categorias em uso ficam protegidas</p>
       </div>
     </div>
   </section>

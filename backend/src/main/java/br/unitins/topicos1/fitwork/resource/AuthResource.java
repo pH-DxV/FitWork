@@ -109,11 +109,11 @@ public class AuthResource {
     private NewCookie criarCookieRefresh(String valor, long maxAgeSegundos) {
         return new NewCookie.Builder(COOKIE_REFRESH)
                 .value(valor != null ? valor : "")
-                .path(cookiePath)
+                .path("/")
                 .maxAge((int) Math.max(0, maxAgeSegundos))
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite(NewCookie.SameSite.STRICT)
+                .sameSite(NewCookie.SameSite.LAX)
                 .build();
     }
 }

@@ -49,9 +49,9 @@ export class Carrinho {
 
   finalizar(): void {
     if (!this.sessao.usuario()) {
-      this.router.navigate(['/loja/login'], { queryParams: { retorno: '/loja/pagamento' } });
+      this.router.navigate(['/usuario/login'], { queryParams: { retorno: '/pagamento' } });
       return;
     }
-    this.router.navigateByUrl('/loja/pagamento');
+    this.router.navigateByUrl('/pagamento');
   }
 }
