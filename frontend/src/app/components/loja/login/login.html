@@ -25,40 +25,6 @@
         </p>
       </div>
 
-      <!-- Contas de teste -->
-      <div
-        class="flex flex-col gap-2.5 p-4 rounded-xl bg-white/10 border border-white/15 font-body-sm text-body-sm text-white/90"
-      >
-        <span class="font-label-sm text-label-sm text-[#6ee7b7] uppercase tracking-wider font-bold">
-          Contas de teste rápidas
-        </span>
-        <button
-          type="button"
-          (click)="preencherCredencialDemo('admin@fitwork.com', 'Admin@123')"
-          class="text-left p-2 rounded-lg bg-black/25 hover:bg-black/40 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center justify-between">
-            <strong class="text-[#6ee7b7] text-xs">Administrador</strong>
-            <span class="text-[11px] text-white/70 underline">Preencher</span>
-          </div>
-          <div class="font-mono text-xs text-white/90 truncate">admin@fitwork.com · Admin@123</div>
-        </button>
-
-        <button
-          type="button"
-          (click)="preencherCredencialDemo('ana.martins@fitwork.com', 'Cliente@123')"
-          class="text-left p-2 rounded-lg bg-black/25 hover:bg-black/40 transition-colors cursor-pointer"
-        >
-          <div class="flex items-center justify-between">
-            <strong class="text-[#6ee7b7] text-xs">Cliente</strong>
-            <span class="text-[11px] text-white/70 underline">Preencher</span>
-          </div>
-          <div class="font-mono text-xs text-white/90 truncate">
-            ana.martins@fitwork.com · Cliente@123
-          </div>
-        </button>
-      </div>
-
       <div
         class="flex flex-col gap-2.5 pt-4 border-t border-white/15 font-body-sm text-body-sm text-white/85"
       >
@@ -86,7 +52,7 @@
           {{
             modoCadastro()
               ? 'Preencha seus dados abaixo para criar sua conta e começar a comprar.'
-              : 'Informe seu e-mail e senha para entrar ou use uma das contas de teste ao lado.'
+              : 'Informe seu e-mail e senha para entrar na sua conta.'
           }}
         </p>
       </div>

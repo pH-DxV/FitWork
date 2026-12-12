@@ -149,12 +149,6 @@ export class Login implements OnInit {
     this.erroGeral.set('');
   }
 
-  preencherCredencialDemo(email: string, senha: string): void {
-    this.modoCadastro.set(false);
-    this.erroGeral.set('');
-    this.formLogin.setValue({ email, senha });
-  }
-
   entrar(): void {
     if (this.formLogin.invalid) {
       this.formLogin.markAllAsTouched();
