@@ -1,6 +1,6 @@
-<div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-space-lg flex flex-col gap-space-lg">
+<div class="w-full max-w-[1680px] mx-auto px-4 sm:px-6 xl:px-10 py-space-lg flex flex-col gap-space-lg">
   <!-- VITRINE COMPLETA: BARRA LATERAL DE FILTROS + GRADE DE PRODUTOS -->
-  <section id="vitrine" class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+  <section id="vitrine" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Botão de Filtros no Mobile -->
     <div class="lg:hidden flex items-center justify-between bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-4 shadow-xs">
       <div class="flex items-center gap-2">
@@ -20,7 +20,7 @@
 
     <!-- BARRA LATERAL ESQUERDA DE FILTROS (Desktop sempre visível / Mobile recolhível) -->
     <aside
-      class="lg:col-span-4 xl:col-span-3 lg:flex min-w-0 w-full bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-space-lg shadow-sm flex-col gap-space-lg lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto"
+      class="lg:col-span-3 2xl:col-span-2 lg:flex min-w-0 w-full bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-5 shadow-sm flex-col gap-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto"
       [class.hidden]="!filtrosMobileAbertos()"
       [class.flex]="filtrosMobileAbertos()"
       aria-label="Filtros do catálogo"
@@ -182,6 +182,41 @@
         </div>
       </div>
 
+      <!-- Tipos de Proteína -->
+      <div class="flex flex-col gap-2">
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
+          Tipo de Proteína
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            (click)="selecionarTipo(null)"
+            class="px-3 py-1.5 rounded-full font-label-md text-label-md transition-all cursor-pointer"
+            [class]="
+              tipoSelecionado() === null
+                ? 'bg-primary text-on-primary font-bold'
+                : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
+            "
+          >
+            Todos
+          </button>
+          @for (tipo of tipos(); track tipo.id) {
+            <button
+              type="button"
+              (click)="selecionarTipo(tipo.id)"
+              class="px-3 py-1.5 rounded-full font-label-md text-label-md transition-all cursor-pointer"
+              [class]="
+                tipoSelecionado() === tipo.id
+                  ? 'bg-primary text-on-primary font-bold'
+                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
+              "
+            >
+              {{ tipo.nome }}
+            </button>
+          }
+        </div>
+      </div>
+
       <!-- Categorias (mínimo 5 + Ver mais +) -->
       <div class="flex flex-col gap-2">
         <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
@@ -272,44 +307,10 @@
         </div>
       }
 
-      <!-- Tipos de Proteína -->
-      <div class="flex flex-col gap-2">
-        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
-          Tipo de Proteína
-        </span>
-        <div class="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            (click)="selecionarTipo(null)"
-            class="px-3 py-1.5 rounded-full font-label-md text-label-md transition-all cursor-pointer"
-            [class]="
-              tipoSelecionado() === null
-                ? 'bg-primary text-on-primary font-bold'
-                : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-            "
-          >
-            Todos
-          </button>
-          @for (tipo of tipos(); track tipo.id) {
-            <button
-              type="button"
-              (click)="selecionarTipo(tipo.id)"
-              class="px-3 py-1.5 rounded-full font-label-md text-label-md transition-all cursor-pointer"
-              [class]="
-                tipoSelecionado() === tipo.id
-                  ? 'bg-primary text-on-primary font-bold'
-                  : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
-              "
-            >
-              {{ tipo.nome }}
-            </button>
-          }
-        </div>
-      </div>
     </aside>
 
     <!-- COLUNA PRINCIPAL DA VITRINE -->
-    <div class="lg:col-span-8 xl:col-span-9 min-w-0 w-full flex flex-col gap-space-lg">
+    <div class="lg:col-span-9 2xl:col-span-10 min-w-0 w-full flex flex-col gap-space-lg">
       <!-- Cabeçalho da Grade -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest rounded-2xl border border-outline-variant/40 px-space-lg py-4 shadow-xs">
         <div class="flex flex-wrap items-center gap-3">
@@ -348,16 +349,16 @@
       }
 
       @if (carregando()) {
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-lg">
-          @for (item of [1, 2, 3]; track item) {
-            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg h-[410px] animate-pulse flex flex-col justify-between">
-              <div class="h-44 rounded-xl bg-surface-container"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+          @for (item of [1, 2, 3, 4, 5]; track item) {
+            <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-4 h-[390px] animate-pulse flex flex-col justify-between">
+              <div class="h-40 rounded-xl bg-surface-container"></div>
               <div class="space-y-3">
                 <div class="h-4 w-1/2 bg-surface-container rounded"></div>
                 <div class="h-6 w-3/4 bg-surface-container rounded"></div>
                 <div class="h-4 w-full bg-surface-container rounded"></div>
               </div>
-              <div class="h-11 rounded-xl bg-surface-container"></div>
+              <div class="h-10 rounded-xl bg-surface-container"></div>
             </div>
           }
         </div>
@@ -381,15 +382,15 @@
           </button>
         </div>
       } @else {
-        <!-- GRID DE PRODUTOS (3 Colunas no Desktop) -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-lg">
+        <!-- GRID DE PRODUTOS (4 a 5 Colunas no Desktop) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
           @for (produto of produtosOrdenados(); track produto.id) {
             <article
               class="min-w-0 bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-[0_2px_12px_rgba(18,30,22,0.04)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden group"
               [class.opacity-80]="!disponivel(produto)"
             >
               <!-- Área Visual do Card (clicável para detalhes) -->
-              <div class="relative min-h-52 bg-gradient-to-br from-[#dce7e0] via-[#e2f2e5] to-[#d7e6da] p-4 flex flex-col justify-between gap-2 overflow-hidden">
+              <div class="relative min-h-44 bg-gradient-to-br from-[#dce7e0] via-[#e2f2e5] to-[#d7e6da] p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
                 <!-- Badges Superiores -->
                 <div class="flex items-start justify-between gap-2 z-10 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -466,7 +467,7 @@
               </div>
 
               <!-- Corpo do Card -->
-              <div class="p-space-lg flex-1 flex flex-col justify-between gap-space-md">
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                 <div class="flex flex-col gap-1.5">
                   <div class="flex items-center justify-between gap-2 font-label-sm text-label-sm uppercase tracking-wider">
                     <span class="text-primary font-bold truncate">{{ produto.marca.nome }}</span>
@@ -558,7 +559,7 @@
             [length]="totalItems()"
             [pageIndex]="pageIndex()"
             [pageSize]="pageSize()"
-            [pageSizeOptions]="[6, 9, 12, 24]"
+            [pageSizeOptions]="[10, 15, 20, 30]"
             (page)="mudarPagina($event)"
             aria-label="Paginação de produtos"
           />

@@ -176,27 +176,29 @@
         @for (tema of temasMenu; track tema.id) {
           @if (tema.id === abertoId) {
             <div class="hidden md:block absolute left-0 right-0 top-full bg-[#091f14] border-t border-b border-[#34d399]/25 shadow-2xl z-50">
-              <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-4 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex flex-col gap-2">
+              <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-5 flex items-start justify-between gap-8">
+                <div class="flex flex-col gap-2.5">
                   <span class="font-label-sm text-[11px] uppercase tracking-widest text-[#6ee7b7]">
                     {{ tema.titulo }} · Consumíveis FitWork
                   </span>
-                  <div class="flex flex-wrap gap-2">
+                  <ul class="flex flex-col gap-1.5 list-none m-0 p-0">
                     @for (sub of tema.subtemas; track sub.rotulo) {
-                      <button
-                        type="button"
-                        (click)="navegarCategoria(sub.queryParams)"
-                        class="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#115e38] text-white font-body-sm text-sm transition-colors cursor-pointer"
-                      >
-                        {{ sub.rotulo }}
-                      </button>
+                      <li>
+                        <button
+                          type="button"
+                          (click)="navegarCategoria(sub.queryParams)"
+                          class="bg-transparent border-0 p-0 text-left font-body-sm text-sm text-[#e2f1e8]/90 hover:text-[#6ee7b7] hover:underline underline-offset-4 transition-colors cursor-pointer"
+                        >
+                          {{ sub.rotulo }}
+                        </button>
+                      </li>
                     }
-                  </div>
+                  </ul>
                 </div>
                 <button
                   type="button"
                   (click)="navegarCategoria(tema.queryParams)"
-                  class="px-4 py-2 rounded-xl bg-[#115e38] hover:bg-[#0b3d24] text-white font-title-sm text-sm font-semibold cursor-pointer"
+                  class="px-4 py-2 rounded-xl bg-[#115e38] hover:bg-[#0b3d24] text-white font-title-sm text-sm font-semibold cursor-pointer shrink-0 self-center"
                 >
                   Explorar {{ tema.titulo }}
                 </button>

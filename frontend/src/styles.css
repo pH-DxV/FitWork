@@ -23,7 +23,7 @@ body {
   padding: 0;
   background-color: #e9f0ec;
   color: #0b1911;
-  font-family: 'Inter', 'Manrope', sans-serif;
+  font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
 }
 
 a {
@@ -59,20 +59,20 @@ a {
 .text-on-error-container { color: #93000a; }
 .text-outline { color: #526a5c; }
 
-.font-display-lg { font-family: 'Manrope', sans-serif; font-weight: 800; }
-.font-display-md { font-family: 'Manrope', sans-serif; font-weight: 700; }
-.font-headline-lg { font-family: 'Manrope', sans-serif; font-weight: 700; }
-.font-headline-md { font-family: 'Manrope', sans-serif; font-weight: 600; }
-.font-headline-sm { font-family: 'Manrope', sans-serif; font-weight: 600; }
-.font-title-lg { font-family: 'Manrope', sans-serif; font-weight: 600; }
-.font-title-md { font-family: 'Inter', sans-serif; font-weight: 600; }
-.font-title-sm { font-family: 'Inter', sans-serif; font-weight: 600; }
-.font-body-lg { font-family: 'Inter', sans-serif; font-weight: 400; }
-.font-body-md { font-family: 'Inter', sans-serif; font-weight: 400; }
-.font-body-sm { font-family: 'Inter', sans-serif; font-weight: 400; }
-.font-label-lg { font-family: 'Inter', sans-serif; font-weight: 600; }
-.font-label-md { font-family: 'Inter', sans-serif; font-weight: 600; }
-.font-label-sm { font-family: 'Inter', sans-serif; font-weight: 700; }
+.font-display-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.font-display-md { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.font-headline-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+.font-headline-md { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+.font-headline-sm { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
+.font-title-lg { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; letter-spacing: -0.015em; }
+.font-title-md { font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.font-title-sm { font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.font-body-lg { font-family: 'DM Sans', sans-serif; font-weight: 400; }
+.font-body-md { font-family: 'DM Sans', sans-serif; font-weight: 400; }
+.font-body-sm { font-family: 'DM Sans', sans-serif; font-weight: 400; }
+.font-label-lg { font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.font-label-md { font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.font-label-sm { font-family: 'DM Sans', sans-serif; font-weight: 600; }
 
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined', 'Material Icons';
@@ -215,7 +215,7 @@ a {
 
 .formulario h2 {
   grid-column: 1 / -1;
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;

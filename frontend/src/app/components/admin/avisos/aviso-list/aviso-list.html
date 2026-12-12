@@ -1,0 +1,110 @@
+<div class="pagina flex flex-col gap-6">
+  <div class="topo-pagina">
+    <div>
+      <h1>Avisos do Topo (Separador Rotativo)</h1>
+      <p class="subtitulo">
+        Gerencie as frases exibidas na faixa rotativa superior da loja (máximo de 90 caracteres por aviso).
+      </p>
+    </div>
+    <button mat-flat-button color="primary" type="button" (click)="novo()">
+      <mat-icon>add</mat-icon>
+      Novo Aviso
+    </button>
+  </div>
+
+  @if (formularioVisivel()) {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="cartao flex flex-col gap-4">
+      <h2 class="font-title-lg text-lg font-bold text-primary">
+        {{ editandoId() ? 'Editar Aviso' : 'Novo Aviso' }}
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <mat-form-field appearance="outline" class="md:col-span-2">
+          <mat-label>Texto do Aviso (máx. 90 caracteres)</mat-label>
+          <input
+            matInput
+            formControlName="texto"
+            maxlength="90"
+            placeholder="Ex: 15% OFF no seu primeiro pedido — aproveite ofertas selecionadas"
+          />
+          <mat-hint align="end">{{ form.controls.texto.value.length }}/90</mat-hint>
+          @if (form.controls.texto.hasError('required')) {
+            <mat-error>O texto do aviso é obrigatório.</mat-error>
+          }
+          @if (form.controls.texto.hasError('maxlength')) {
+            <mat-error>O texto deve ter no máximo 90 caracteres.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Link de Destino (Opcional)</mat-label>
+          <input
+            matInput
+            formControlName="linkDestino"
+            placeholder="Ex: #planos-assinatura ou /loja/catalogo?filtro=ofertas"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ordem de Exibição</mat-label>
+          <input matInput type="number" formControlName="ordem" min="1" />
+        </mat-form-field>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <mat-slide-toggle formControlName="ativo">Aviso ativo na rotação</mat-slide-toggle>
+
+        <div class="flex items-center gap-3">
+          <button mat-stroked-button type="button" (click)="cancelar()">Cancelar</button>
+          <button mat-flat-button color="primary" type="submit">Salvar Aviso</button>
+        </div>
+      </div>
+    </form>
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (aviso of avisos(); track aviso.id) {
+      <article class="cartao flex flex-col justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="selo">Ordem {{ aviso.ordem }}</span>
+            <span class="selo" [class.neutro]="!aviso.ativo">
+              {{ aviso.ativo ? 'Ativo na rotação' : 'Inativo' }}
+            </span>
+          </div>
+
+          <p class="font-title-md text-base font-bold text-on-surface mt-1">
+            {{ aviso.texto }}
+          </p>
+
+          @if (aviso.linkDestino) {
+            <span class="font-label-sm text-xs text-primary truncate">
+              Destino: {{ aviso.linkDestino }}
+            </span>
+          } @else {
+            <span class="font-body-sm text-xs text-on-surface-variant">Sem link de destino</span>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/30">
+          <button mat-stroked-button type="button" (click)="alternarAtivo(aviso)">
+            <mat-icon>{{ aviso.ativo ? 'visibility_off' : 'visibility' }}</mat-icon>
+            {{ aviso.ativo ? 'Desativar' : 'Ativar' }}
+          </button>
+          <button mat-stroked-button type="button" (click)="editar(aviso)">
+            <mat-icon>edit</mat-icon>
+            Editar
+          </button>
+          <button mat-stroked-button color="warn" type="button" (click)="excluir(aviso)">
+            <mat-icon>delete</mat-icon>
+            Excluir
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="cartao md:col-span-2 vazio">
+        Nenhum aviso cadastrado ainda. Clique em "Novo Aviso" para começar.
+      </div>
+    }
+  </div>
+</div>

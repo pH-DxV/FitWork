@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayout } from './components/admin/admin-layout/admin-layout';
+import { AvisoList } from './components/admin/avisos/aviso-list/aviso-list';
 import { BannerList } from './components/admin/banners/banner-list/banner-list';
 import { CategoriaForm } from './components/admin/categorias/categoria-form/categoria-form';
 import { CategoriaList } from './components/admin/categorias/categoria-list/categoria-list';
@@ -92,6 +93,7 @@ export const routes: Routes = [
       { path: 'produtos/novo', component: ProdutoForm, title: 'Admin | Novo Suplemento' },
       { path: 'produtos/editar/:id', component: ProdutoForm, title: 'Admin | Editar Suplemento' },
       { path: 'banners', component: BannerList, title: 'Admin | Banners da Loja' },
+      { path: 'avisos', component: AvisoList, title: 'Admin | Avisos do Topo' },
 
       { path: 'estoque', component: EstoqueLotes, title: 'Admin | Gestão de Estoque e Lotes' },
 

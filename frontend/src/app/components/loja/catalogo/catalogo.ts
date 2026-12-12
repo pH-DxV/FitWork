@@ -61,7 +61,7 @@ export class Catalogo implements OnInit {
   marcas = signal<Marca[]>([]);
   totalItems = signal(0);
   pageIndex = signal(0);
-  pageSize = signal(9);
+  pageSize = signal(15);
   carregando = signal(false);
   erro = signal('');
 

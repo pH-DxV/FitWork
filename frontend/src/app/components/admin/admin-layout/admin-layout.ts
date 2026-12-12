@@ -45,6 +45,7 @@ export class AdminLayout {
   menuCadastros: ItemMenu[] = [
     { rota: '/admin/produtos', rotulo: 'Produtos', icone: 'inventory_2' },
     { rota: '/admin/banners', rotulo: 'Banners da Loja', icone: 'view_carousel' },
+    { rota: '/admin/avisos', rotulo: 'Avisos do Topo', icone: 'campaign' },
     { rota: '/admin/estoque', rotulo: 'Estoque & Lotes', icone: 'inventory' },
     { rota: '/admin/categorias', rotulo: 'Categorias', icone: 'category' },
     { rota: '/admin/marcas', rotulo: 'Marcas', icone: 'verified' },
