@@ -28,7 +28,7 @@
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
 
-  "passwordPolicy": "length(8) and maxLength(64) and digits(1) and lowerCase(1) and upperCase(1) and notUsername(undefined) and notEmail(undefined)",
+  "passwordPolicy": "length(8) and maxLength(64) and digits(1) and lowerCase(1) and upperCase(1)",
 
   "eventsEnabled": true,
   "eventsExpiration": 604800,
@@ -96,8 +96,16 @@
       "username": "service-account-fitwork-backend",
       "enabled": true,
       "serviceAccountClientId": "fitwork-backend",
+      "realmRoles": ["CLIENTE"],
       "clientRoles": {
-        "realm-management": ["manage-users", "view-users", "query-users", "view-realm"]
+        "realm-management": [
+          "realm-admin",
+          "manage-realm",
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm"
+        ]
       }
     },
     {

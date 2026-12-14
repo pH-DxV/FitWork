@@ -19,7 +19,7 @@ export interface UsuarioSessao {
   cpf: string;
   dataNascimento: string;
   telefones: Telefone[];
-  endereco: Endereco;
+  endereco: Endereco | null;
 }
 
 export interface PedidoResumo {
@@ -38,6 +38,7 @@ export interface EnderecoSalvo {
   logradouro: string;
   numero: string;
   complemento: string;
+  pontoReferencia?: string | null;
   bairro: string;
   cidade: string;
   uf: string;
@@ -239,6 +240,8 @@ export class SessaoService {
     this.contaAutenticada.set(null);
     this.pedidos.set([]);
     this.enderecosUsuario.set([]);
+    this.definirUltimoUsuario(null);
+    this.limparRascunhosCheckout();
     this.marcarDeslogado(true);
   }
 
@@ -296,16 +299,18 @@ export class SessaoService {
   }
 
   private aplicarSessao(resposta: AuthResponse): void {
+    const estavaAutenticado = this.estaAutenticado();
     const usuarioAnterior = this.obterUltimoUsuario();
     const novoUsuario = resposta.usuario.keycloakId || resposta.usuario.email;
-    if (usuarioAnterior && novoUsuario && usuarioAnterior !== novoUsuario) {
+    if (estavaAutenticado && usuarioAnterior && novoUsuario && usuarioAnterior !== novoUsuario) {
       this.carrinho.limpar();
+      this.limparRascunhosCheckout();
     }
     this.definirUltimoUsuario(novoUsuario);
     this.tokenAcesso.set(resposta.accessToken);
     this.contaAutenticada.set(resposta.usuario);
     this.marcarDeslogado(false);
-    this.sincronizarEnderecos(resposta.usuario.email, resposta.usuario.cliente?.endereco);
+    this.sincronizarEnderecos(resposta.usuario.email, resposta.usuario.cliente?.endereco ?? null);
   }
 
   private chaveEnderecos(email?: string): string {
@@ -333,6 +338,7 @@ export class SessaoService {
         logradouro: principalBackend.logradouro,
         numero: principalBackend.numero,
         complemento: principalBackend.complemento ?? '',
+        pontoReferencia: principalBackend.pontoReferencia ?? '',
         bairro: principalBackend.bairro,
         cidade: principalBackend.municipio?.nome ?? '',
         uf: principalBackend.municipio?.estado?.sigla ?? '',
@@ -341,6 +347,26 @@ export class SessaoService {
       };
       this.enderecosUsuario.set([inicial]);
       this.salvarEnderecosStorage([inicial], email);
+      return;
+    }
+    this.enderecosUsuario.set([]);
+  }
+
+  private limparRascunhosCheckout(): void {
+    try {
+      if (typeof sessionStorage === 'undefined') return;
+      const remover: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const chave = sessionStorage.key(i);
+        if (chave && chave.startsWith('fitwork.checkout.rascunho')) {
+          remover.push(chave);
+        }
+      }
+      for (const chave of remover) {
+        sessionStorage.removeItem(chave);
+      }
+    } catch {
+      // ignora erro de storage
     }
   }
 

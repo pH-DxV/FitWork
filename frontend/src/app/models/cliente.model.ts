@@ -11,6 +11,7 @@ export interface Endereco {
   logradouro: string;
   numero: string;
   complemento: string | null;
+  pontoReferencia?: string | null;
   bairro: string;
   municipio: Municipio;
 }
@@ -23,7 +24,7 @@ export interface Cliente {
   dataNascimento: string;
   genero: string | null;
   telefones: Telefone[];
-  endereco: Endereco;
+  endereco: Endereco | null;
   aceitaNovidades: boolean;
   ativo: boolean;
   dataCadastro: string;
@@ -34,6 +35,7 @@ export interface EnderecoRequest {
   logradouro: string;
   numero: string;
   complemento: string;
+  pontoReferencia?: string | null;
   bairro: string;
   cidade: string;
   uf: string;
@@ -47,7 +49,7 @@ export interface ClienteRequest {
   dataNascimento: string;
   genero: string;
   telefones: Telefone[];
-  endereco: EnderecoRequest;
+  endereco?: EnderecoRequest | null;
   aceitaNovidades: boolean;
   ativo: boolean;
 }

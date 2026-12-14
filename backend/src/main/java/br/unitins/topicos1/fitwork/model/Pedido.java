@@ -60,6 +60,9 @@ public class Pedido extends DefaultEntity {
     @Column(length = 60)
     private String entregaComplemento;
 
+    @Column(length = 120)
+    private String entregaPontoReferencia;
+
     @Column(length = 80, nullable = false)
     private String entregaBairro;
 
@@ -68,6 +71,15 @@ public class Pedido extends DefaultEntity {
 
     @Column(length = 2, nullable = false)
     private String entregaUf;
+
+    @Column(length = 20)
+    private String codigoCupom;
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal percentualCupom;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal descontoCupom;
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 25)
@@ -207,6 +219,38 @@ public class Pedido extends DefaultEntity {
 
     public void setEntregaUf(String entregaUf) {
         this.entregaUf = entregaUf;
+    }
+
+    public String getEntregaPontoReferencia() {
+        return entregaPontoReferencia;
+    }
+
+    public void setEntregaPontoReferencia(String entregaPontoReferencia) {
+        this.entregaPontoReferencia = entregaPontoReferencia;
+    }
+
+    public String getCodigoCupom() {
+        return codigoCupom;
+    }
+
+    public void setCodigoCupom(String codigoCupom) {
+        this.codigoCupom = codigoCupom;
+    }
+
+    public BigDecimal getPercentualCupom() {
+        return percentualCupom;
+    }
+
+    public void setPercentualCupom(BigDecimal percentualCupom) {
+        this.percentualCupom = percentualCupom;
+    }
+
+    public BigDecimal getDescontoCupom() {
+        return descontoCupom;
+    }
+
+    public void setDescontoCupom(BigDecimal descontoCupom) {
+        this.descontoCupom = descontoCupom;
     }
 
     public List<ItemPedido> getItens() {

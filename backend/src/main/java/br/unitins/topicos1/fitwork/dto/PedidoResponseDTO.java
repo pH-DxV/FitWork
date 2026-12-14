@@ -26,9 +26,13 @@ public record PedidoResponseDTO(
     String entregaLogradouro,
     String entregaNumero,
     String entregaComplemento,
+    String entregaPontoReferencia,
     String entregaBairro,
     String entregaCidade,
     String entregaUf,
+    String codigoCupom,
+    BigDecimal percentualCupom,
+    BigDecimal descontoCupom,
     List<ItemPedidoResponseDTO> itens
 ) {
 }

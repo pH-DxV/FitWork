@@ -187,15 +187,19 @@
                 </div>
               </td>
               <td class="py-3.5 px-4">
-                <p class="font-bold text-[#191C1B]">
-                  {{ cliente.endereco.municipio.nome }} / {{ cliente.endereco.municipio.estado.sigla }}
-                </p>
-                <p class="text-[11px] text-[#40493E]">
-                  Região {{ cliente.endereco.municipio.estado.regiao.nome }}
-                  @if (cliente.endereco.municipio.codigoIbge) {
-                    · IBGE {{ cliente.endereco.municipio.codigoIbge }}
-                  }
-                </p>
+                @if (cliente.endereco?.municipio; as mun) {
+                  <p class="font-bold text-[#191C1B]">
+                    {{ mun.nome }} / {{ mun.estado.sigla }}
+                  </p>
+                  <p class="text-[11px] text-[#40493E]">
+                    Região {{ mun.estado.regiao.nome }}
+                    @if (mun.codigoIbge) {
+                      · IBGE {{ mun.codigoIbge }}
+                    }
+                  </p>
+                } @else {
+                  <p class="font-medium text-slate-400 italic">Endereço pendente</p>
+                }
               </td>
               <td class="py-3.5 px-4 text-center">
                 @if (cliente.ativo) {
@@ -596,6 +600,15 @@
                   <option [value]="est.sigla">{{ est.sigla }} - {{ est.nome }} ({{ est.regiao.nome }})</option>
                 }
               </select>
+            </div>
+
+            <div class="sm:col-span-12">
+              <label class="block text-xs font-bold text-[#191C1B] mb-1">Ponto de referência (opcional)</label>
+              <input
+                type="text"
+                formControlName="pontoReferencia"
+                maxlength="120"
+                class="w-full px-3 py-2 text-xs font-medium text-[#191C1B] bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#006D2F]" />
             </div>
           </div>
         </div>

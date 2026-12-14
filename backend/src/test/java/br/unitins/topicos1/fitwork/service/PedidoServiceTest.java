@@ -114,6 +114,45 @@ class PedidoServiceTest {
         assertEquals(10, wheyIsolado.getEstoque());
     }
 
+    @Test
+    void deveVincularEnderecoPrincipalAoClienteQuandoAindaNaoPossuirEndereco() {
+        var municipioPalmas = Entidades.comId(new br.unitins.topicos1.fitwork.model.Municipio(), 1L);
+        municipioPalmas.setNome("Palmas");
+        service.municipioService = new MunicipioService() {
+            @Override
+            public br.unitins.topicos1.fitwork.dto.PageResponse<br.unitins.topicos1.fitwork.dto.MunicipioResponseDTO> findAll(int page, int pageSize) {
+                return null;
+            }
+
+            @Override
+            public br.unitins.topicos1.fitwork.dto.PageResponse<br.unitins.topicos1.fitwork.dto.MunicipioResponseDTO> findByNome(String nome, int page, int pageSize) {
+                return null;
+            }
+
+            @Override
+            public br.unitins.topicos1.fitwork.dto.MunicipioResponseDTO findById(long id) {
+                return null;
+            }
+
+            @Override
+            public br.unitins.topicos1.fitwork.model.Municipio buscarOuCriar(String nome, String uf, String codigoIbge) {
+                return municipioPalmas;
+            }
+        };
+
+        var req = new PedidoRequestDTO(
+                List.of(new ItemPedidoRequestDTO(100L, "Chocolate", 1)),
+                enderecoPadrao(),
+                1L,
+                1L,
+                1);
+
+        service.criar(10L, req);
+        assertNotNull(clienteAtivo.getPessoa().getEndereco());
+        assertEquals("77001002", clienteAtivo.getPessoa().getEndereco().getCep());
+        assertEquals("Palmas", clienteAtivo.getPessoa().getEndereco().getMunicipio().getNome());
+    }
+
     private EnderecoRequestDTO enderecoPadrao() {
         return new EnderecoRequestDTO("77001002", "Av. JK", "100", null, "Centro", "Palmas", "TO", "1721000");
     }

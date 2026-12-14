@@ -15,7 +15,7 @@ export interface CadastroContaRequest {
   dataNascimento: string;
   genero: string;
   telefones: Telefone[];
-  endereco: EnderecoRequest;
+  endereco?: EnderecoRequest | null;
   aceitaNovidades: boolean;
 }
 

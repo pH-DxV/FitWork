@@ -15,8 +15,10 @@ import { Produto } from '../../../models/produto.model';
 import { TipoProteina } from '../../../models/tipo-proteina.model';
 import { CarrinhoService } from '../../../services/carrinho.service';
 import { CategoriaService } from '../../../services/categoria.service';
+import { FavoritoService } from '../../../services/favorito.service';
 import { MarcaService } from '../../../services/marca.service';
 import { ProdutoService } from '../../../services/produto.service';
+import { SessaoService } from '../../../services/sessao.service';
 import { mensagemDaApi } from '../../../shared/erros-formulario';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 
@@ -60,6 +62,10 @@ export class Catalogo implements OnInit {
   private notificacao = inject(NotificacaoService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  favoritoService = inject(FavoritoService);
+  sessao = inject(SessaoService);
+
+  modoPaginaFavoritos = signal(false);
 
   produtos = signal<Produto[]>([]);
   tipos = signal<TipoProteina[]>([]);
@@ -77,11 +83,11 @@ export class Catalogo implements OnInit {
   marcaSelecionada = signal<number | null>(null);
   apenasOfertas = signal(false);
   apenasNatal = signal(false);
+  apenasFavoritos = signal(false);
   dietaSelecionada = signal<DietaFiltro>(null);
   objetivoSelecionado = signal<ObjetivoFiltro>(null);
   ordenacao = signal<OrdemCatalogo>('destaques');
 
-  favoritos = signal<Record<number, boolean>>({});
   filtrosMobileAbertos = signal(false);
   mostrarTodasCategorias = signal(false);
   mostrarTodasMarcas = signal(false);
@@ -108,13 +114,41 @@ export class Catalogo implements OnInit {
       this.marcaSelecionada() !== null ||
       this.apenasOfertas() ||
       this.apenasNatal() ||
+      (!this.modoPaginaFavoritos() && this.apenasFavoritos()) ||
       this.dietaSelecionada() !== null ||
       this.objetivoSelecionado() !== null ||
       !!this.busca(),
   );
 
   produtosOrdenados = computed(() => {
-    let lista = [...this.produtos()];
+    const emFavoritos = this.modoPaginaFavoritos() || this.apenasFavoritos();
+    let lista = this.modoPaginaFavoritos()
+      ? [...this.favoritoService.favoritos()]
+      : [...this.produtos()];
+
+    if (this.apenasFavoritos() && !this.modoPaginaFavoritos()) {
+      const idsFav = this.favoritoService.idsFavoritos();
+      lista = lista.filter((p) => idsFav.has(p.id));
+    }
+
+    const termoBusca = this.busca().trim().toLowerCase();
+    if (this.modoPaginaFavoritos()) {
+      if (termoBusca) {
+        lista = lista.filter((p) => p.nome.toLowerCase().includes(termoBusca));
+      }
+      if (this.tipoSelecionado() !== null) {
+        lista = lista.filter((p) => p.tipoProteina.id === this.tipoSelecionado());
+      }
+      if (this.categoriaSelecionada() !== null) {
+        lista = lista.filter((p) => p.categoria.id === this.categoriaSelecionada());
+      }
+      if (this.marcaSelecionada() !== null) {
+        lista = lista.filter((p) => p.marca.id === this.marcaSelecionada());
+      }
+    } else if (!emFavoritos && !termoBusca) {
+      // Regra da vitrine principal: itens sem estoque ficam ocultos exceto na busca por nome ou favoritos
+      lista = lista.filter((p) => p.estoque > 0);
+    }
 
     if (this.apenasOfertas()) {
       lista = lista.filter((p) => !!p.precoPromocional || (p.percentualDesconto ?? 0) > 0);
@@ -173,6 +207,7 @@ export class Catalogo implements OnInit {
   });
 
   constructor() {
+    this.modoPaginaFavoritos.set(this.route.snapshot.data['modoFavoritos'] === true);
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((pathParams) => {
       const id = pathParams.get('id');
       const tipo = this.route.snapshot.data['tipoFiltroRota'];
@@ -267,11 +302,18 @@ export class Catalogo implements OnInit {
   }
 
   carregar(): void {
+    if (this.modoPaginaFavoritos()) {
+      this.favoritoService.recarregar();
+      this.carregando.set(false);
+      return;
+    }
+
     this.carregando.set(true);
     this.erro.set('');
     const usaFiltroLocal =
       this.apenasOfertas() ||
       this.apenasNatal() ||
+      this.apenasFavoritos() ||
       this.dietaSelecionada() !== null ||
       this.objetivoSelecionado() !== null;
 
@@ -281,6 +323,7 @@ export class Catalogo implements OnInit {
       idCategoria: this.categoriaSelecionada(),
       idMarca: this.marcaSelecionada(),
       ativo: true,
+      vitrine: !this.apenasFavoritos(),
     };
 
     const tamanho = usaFiltroLocal ? 100 : this.pageSize();
@@ -329,6 +372,17 @@ export class Catalogo implements OnInit {
     this.carregar();
   }
 
+  alternarFiltroFavoritos(): void {
+    if (!this.sessao.estaAutenticado()) {
+      this.notificacao.erro('Entre na sua conta para filtrar seus produtos favoritos.');
+      this.router.navigate(['/usuario/login'], { queryParams: { retorno: this.router.url } });
+      return;
+    }
+    this.apenasFavoritos.update((v) => !v);
+    this.pageIndex.set(0);
+    this.carregar();
+  }
+
   selecionarDieta(dieta: DietaFiltro): void {
     this.dietaSelecionada.set(this.dietaSelecionada() === dieta ? null : dieta);
     this.pageIndex.set(0);
@@ -351,11 +405,14 @@ export class Catalogo implements OnInit {
     this.marcaSelecionada.set(null);
     this.apenasOfertas.set(false);
     this.apenasNatal.set(false);
+    this.apenasFavoritos.set(false);
     this.dietaSelecionada.set(null);
     this.objetivoSelecionado.set(null);
     this.ordenacao.set('destaques');
     this.pageIndex.set(0);
-    this.router.navigate(['/produtos'], { queryParams: {} });
+    this.router.navigate([this.modoPaginaFavoritos() ? '/loja/favoritos' : '/produtos'], {
+      queryParams: {},
+    });
   }
 
   mudarPagina(evento: PageEvent): void {
@@ -372,15 +429,26 @@ export class Catalogo implements OnInit {
     this.saborEscolhido[produto.id] = sabor;
   }
 
-  alternarFavorito(idProduto: number): void {
-    this.favoritos.update((atual) => ({ ...atual, [idProduto]: !atual[idProduto] }));
+  alternarFavorito(produto: Produto): void {
+    if (!this.sessao.estaAutenticado() || !this.sessao.cadastroCliente()) {
+      this.notificacao.erro('Entre na sua conta de cliente para salvar produtos nos favoritos.');
+      this.router.navigate(['/usuario/login'], { queryParams: { retorno: this.router.url } });
+      return;
+    }
+    this.favoritoService.alternar(produto).subscribe({
+      error: () => this.notificacao.erro('Não foi possível atualizar seus favoritos agora.'),
+    });
   }
 
   ehFavorito(idProduto: number): boolean {
-    return !!this.favoritos()[idProduto];
+    return this.favoritoService.ehFavorito(idProduto);
   }
 
   adicionar(produto: Produto): void {
+    if (!this.disponivel(produto)) {
+      this.notificacao.erro('Produto esgotado no momento.');
+      return;
+    }
     const sabor = this.saborEscolhido[produto.id] ?? produto.sabores[0]?.nome ?? null;
     this.carrinho.adicionar(produto, sabor);
     this.notificacao.sucesso(`${produto.nome} adicionado ao carrinho.`);

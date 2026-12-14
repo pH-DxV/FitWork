@@ -52,18 +52,133 @@
       </form>
 
       <!-- Gerência de Perfil + Acessibilidade + Carrinho (Direita) -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          (click)="alternarTema($event)"
-          [attr.aria-label]="temaEscuro() ? 'Ativar tema claro' : 'Ativar tema escuro de acessibilidade'"
-          [title]="temaEscuro() ? 'Alternar para tema claro' : 'Acessibilidade: Tema escuro'"
-          class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-primary flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <span class="material-symbols-outlined text-[20px]">
-            {{ temaEscuro() ? 'light_mode' : 'dark_mode' }}
-          </span>
-        </button>
+      <div class="flex items-center gap-2 shrink-0 min-w-0">
+        <!-- Botão & Popover do Painel de Acessibilidade -->
+        <div class="relative">
+          <button
+            type="button"
+            (click)="alternarPainelAcessibilidade()"
+            [attr.aria-expanded]="painelAcessibilidadeAberto()"
+            aria-label="Abrir painel de acessibilidade"
+            title="Acessibilidade: fonte e contraste"
+            class="h-9 px-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer relative"
+          >
+            <span class="material-symbols-outlined text-[20px]">accessibility_new</span>
+            <span class="hidden xl:inline font-label-sm text-xs font-bold">Acessibilidade</span>
+            @if (acessibilidade.possuiPersonalizacao()) {
+              <span class="w-2 h-2 rounded-full bg-[#10b981] absolute -top-0.5 -right-0.5"></span>
+            }
+          </button>
+
+          @if (painelAcessibilidadeAberto()) {
+            <div
+              class="fixed inset-0 z-40"
+              (click)="painelAcessibilidadeAberto.set(false)"
+              aria-hidden="true"
+            ></div>
+            <div
+              role="dialog"
+              aria-label="Painel de Acessibilidade"
+              class="absolute right-0 mt-2 w-80 max-w-[92vw] rounded-2xl bg-surface-container-lowest border border-outline-variant/50 shadow-2xl p-4 z-50 flex flex-col gap-3.5"
+            >
+              <div class="flex items-center justify-between pb-2 border-b border-outline-variant/30">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-[20px]">accessibility_new</span>
+                  <span class="font-title-sm text-sm font-extrabold text-on-surface">Acessibilidade</span>
+                </div>
+                <button
+                  type="button"
+                  (click)="painelAcessibilidadeAberto.set(false)"
+                  aria-label="Fechar painel de acessibilidade"
+                  class="w-7 h-7 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+
+              <!-- 1. Tamanho da Fonte -->
+              <div class="flex flex-col gap-1.5">
+                <span class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">
+                  Tamanho da Fonte
+                </span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  @for (op of opcoesFonte; track op.id) {
+                    <button
+                      type="button"
+                      (click)="selecionarFonte(op.id)"
+                      class="px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-1 min-w-0"
+                      [class]="
+                        acessibilidade.nivelFonte() === op.id
+                          ? 'bg-primary text-on-primary border-primary font-bold'
+                          : 'bg-surface-container-low/60 hover:bg-surface-container border-outline-variant/40 text-on-surface'
+                      "
+                    >
+                      <span class="text-xs truncate">{{ op.rotulo }}</span>
+                      <span class="text-[10px] opacity-80 shrink-0">{{ op.escala }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- 2. Contraste e Tema -->
+              <div class="flex flex-col gap-1.5">
+                <span class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">
+                  Contraste &amp; Leitura
+                </span>
+                <div class="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    (click)="selecionarContraste('escuro-suave', $event)"
+                    class="px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2"
+                    [class]="
+                      acessibilidade.modoContraste() === 'escuro-suave'
+                        ? 'bg-primary text-on-primary border-primary font-bold'
+                        : 'bg-surface-container-low/60 hover:bg-surface-container border-outline-variant/40 text-on-surface'
+                    "
+                  >
+                    <span class="inline-flex items-center gap-2 text-xs">
+                      <span class="material-symbols-outlined text-[18px]">dark_mode</span>
+                      <span>Modo Escuro Suave</span>
+                    </span>
+                    <span class="text-[10px] uppercase font-bold">
+                      {{ acessibilidade.modoContraste() === 'escuro-suave' ? 'Ativo' : 'Ativar' }}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="selecionarContraste('alto-contraste', $event)"
+                    class="px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2"
+                    [class]="
+                      acessibilidade.modoContraste() === 'alto-contraste'
+                        ? 'bg-primary text-on-primary border-primary font-bold'
+                        : 'bg-surface-container-low/60 hover:bg-surface-container border-outline-variant/40 text-on-surface'
+                    "
+                  >
+                    <span class="inline-flex items-center gap-2 text-xs">
+                      <span class="material-symbols-outlined text-[18px]">contrast</span>
+                      <span>Alto Contraste</span>
+                    </span>
+                    <span class="text-[10px] uppercase font-bold">
+                      {{ acessibilidade.modoContraste() === 'alto-contraste' ? 'Ativo' : 'Ativar' }}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. Restaurar Padrão -->
+              <button
+                type="button"
+                (click)="restaurarAcessibilidade($event)"
+                [disabled]="!acessibilidade.possuiPersonalizacao()"
+                class="w-full py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                <span>Restaurar Padrão</span>
+              </button>
+            </div>
+          }
+        </div>
         @if (sessao.cliente(); as cliente) {
           <button
             type="button"
@@ -82,6 +197,10 @@
             <a mat-menu-item routerLink="/usuario/perfil">
               <mat-icon>person</mat-icon>
               <span>Meu Perfil</span>
+            </a>
+            <a mat-menu-item routerLink="/loja/favoritos">
+              <mat-icon>favorite</mat-icon>
+              <span>Meus Favoritos{{ favoritos.total() > 0 ? ' (' + favoritos.total() + ')' : '' }}</span>
             </a>
             <a mat-menu-item routerLink="/usuario/pedidos">
               <mat-icon>receipt_long</mat-icon>
@@ -259,7 +378,13 @@
         <a routerLink="/carrinho" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
           Meu Carrinho
         </a>
+        <a routerLink="/loja/clube" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+          Clube FitWork
+        </a>
         @if (sessao.estaAutenticado()) {
+          <a routerLink="/loja/favoritos" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
+            Meus Favoritos
+          </a>
           <a routerLink="/usuario/pedidos" class="font-body-sm text-body-sm text-[#e2f1e8]/80 hover:text-[#6ee7b7] transition-colors">
             Histórico de Compras
           </a>
@@ -271,6 +396,9 @@
             Entrar ou Criar Conta
           </a>
         }
+        <a routerLink="/loja/torne-se-parceiro" class="font-body-sm text-xs text-[#6ee7b7]/80 hover:text-[#6ee7b7] transition-colors pt-1">
+          Torne-se um parceiro →
+        </a>
       </div>
 
       <div class="flex flex-col gap-2">

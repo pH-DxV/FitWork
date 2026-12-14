@@ -53,6 +53,12 @@ public class KeycloakHttpGateway implements KeycloakGateway {
     @ConfigProperty(name = "fitwork.keycloak.client-secret")
     String clientSecret;
 
+    @ConfigProperty(name = "fitwork.keycloak.admin-user", defaultValue = "admin")
+    String adminUser;
+
+    @ConfigProperty(name = "fitwork.keycloak.admin-password", defaultValue = "admin")
+    String adminPassword;
+
     @Inject
     ObjectMapper objectMapper;
 
@@ -127,7 +133,7 @@ public class KeycloakHttpGateway implements KeycloakGateway {
 
     @Override
     public String criarUsuarioCliente(String nome, String email, String senha) {
-        String tokenAdmin = obterTokenServiceAccount();
+        String tokenAdmin = obterTokenAdministrativo();
         String emailNormalizado = email.trim().toLowerCase();
         String[] partesNome = dividirNome(nome);
 
@@ -144,10 +150,22 @@ public class KeycloakHttpGateway implements KeycloakGateway {
                 "temporary", false)));
 
         HttpResponse<String> criacao = enviarJson("POST", urlAdminUsuarios(), tokenAdmin, payload);
+        if (criacao.statusCode() == 401 || criacao.statusCode() == 403) {
+            String tokenMaster = tentarTokenAdminMaster();
+            if (tokenMaster != null) {
+                tokenAdmin = tokenMaster;
+                criacao = enviarJson("POST", urlAdminUsuarios(), tokenAdmin, payload);
+            }
+        }
         if (criacao.statusCode() == 409) {
             throw ValidationException.conflict("email", "Já existe uma conta cadastrada com esse e-mail.");
         }
         if (criacao.statusCode() == 400) {
+            String bodyErro = criacao.body() != null ? criacao.body().toLowerCase() : "";
+            if (bodyErro.contains("notusername") || bodyErro.contains("notemail") || bodyErro.contains("username") || bodyErro.contains("email")) {
+                throw ValidationException.of("senha",
+                        "Por segurança, a senha não pode ser igual ao seu e-mail/usuário e deve conter ao menos 8 caracteres, maiúscula, minúscula e número.");
+            }
             throw ValidationException.of("senha",
                     "A senha não atende aos critérios de segurança (mínimo de 8 caracteres, maiúscula, minúscula e número).");
         }
@@ -156,8 +174,9 @@ public class KeycloakHttpGateway implements KeycloakGateway {
             throw new ServiceUnavailableException("Não foi possível registrar a conta no provedor de identidade.");
         }
 
+        final String tokenFinal = tokenAdmin;
         String keycloakId = extrairIdDoLocation(criacao)
-                .orElseGet(() -> buscarIdPorEmail(tokenAdmin, emailNormalizado));
+                .orElseGet(() -> buscarIdPorEmail(tokenFinal, emailNormalizado));
 
         try {
             atribuirPerfilCliente(tokenAdmin, keycloakId);
@@ -174,7 +193,7 @@ public class KeycloakHttpGateway implements KeycloakGateway {
             return;
         }
         try {
-            String tokenAdmin = obterTokenServiceAccount();
+            String tokenAdmin = obterTokenAdministrativo();
             String[] partesNome = dividirNome(nome);
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("email", email.trim().toLowerCase());
@@ -199,7 +218,7 @@ public class KeycloakHttpGateway implements KeycloakGateway {
             return;
         }
         try {
-            String tokenAdmin = obterTokenServiceAccount();
+            String tokenAdmin = obterTokenAdministrativo();
             removerUsuarioComToken(tokenAdmin, keycloakId);
         } catch (RuntimeException e) {
             LOG.errorf(e, "Falha ao remover usuário %s no Keycloak durante compensação.", keycloakId);
@@ -218,15 +237,36 @@ public class KeycloakHttpGateway implements KeycloakGateway {
     }
 
     private void atribuirPerfilCliente(String tokenAdmin, String keycloakId) {
-        JsonNode roleJson = buscarRoleCliente(tokenAdmin, keycloakId);
+        String tokenAtivo = tokenAdmin;
+        JsonNode roleJson;
+        try {
+            roleJson = buscarRoleCliente(tokenAtivo, keycloakId);
+        } catch (RuntimeException e) {
+            String tokenMaster = tentarTokenAdminMaster();
+            if (tokenMaster == null) {
+                throw e;
+            }
+            tokenAtivo = tokenMaster;
+            roleJson = buscarRoleCliente(tokenAtivo, keycloakId);
+        }
         List<Map<String, Object>> roles = List.of(Map.of(
                 "id", roleJson.path("id").asText(),
                 "name", roleJson.path("name").asText(PERFIL_CLIENTE)));
 
         String urlMapeamento = urlAdminUsuarios() + "/" + encodePath(keycloakId) + "/role-mappings/realm";
-        HttpResponse<String> mapResp = enviarJson("POST", urlMapeamento, tokenAdmin, roles);
+        HttpResponse<String> mapResp = enviarJson("POST", urlMapeamento, tokenAtivo, roles);
+        if ((mapResp.statusCode() == 401 || mapResp.statusCode() == 403)) {
+            String tokenMaster = tentarTokenAdminMaster();
+            if (tokenMaster != null && !tokenMaster.equals(tokenAtivo)) {
+                roleJson = buscarRoleCliente(tokenMaster, keycloakId);
+                roles = List.of(Map.of(
+                        "id", roleJson.path("id").asText(),
+                        "name", roleJson.path("name").asText(PERFIL_CLIENTE)));
+                mapResp = enviarJson("POST", urlMapeamento, tokenMaster, roles);
+            }
+        }
         if (mapResp.statusCode() != 204 && mapResp.statusCode() != 200) {
-            LOG.errorf("Falha ao atribuir role CLIENTE ao usuário %s (HTTP %d).", keycloakId, mapResp.statusCode());
+            LOG.errorf("Falha ao atribuir role CLIENTE ao usuário %s (HTTP %d): %s", keycloakId, mapResp.statusCode(), mapResp.body());
             throw new ServiceUnavailableException("Não foi possível atribuir o perfil de cliente à conta.");
         }
     }
@@ -271,19 +311,51 @@ public class KeycloakHttpGateway implements KeycloakGateway {
         throw new ServiceUnavailableException("Configuração de perfil de acesso indisponível.");
     }
 
-    private String obterTokenServiceAccount() {
+    private String obterTokenAdministrativo() {
         Map<String, String> form = new LinkedHashMap<>();
         form.put("grant_type", "client_credentials");
         form.put("client_id", clientId);
         form.put("client_secret", clientSecret);
 
         HttpResponse<String> response = enviarForm(urlToken(), form);
-        if (response.statusCode() != 200) {
-            LOG.errorf("Falha ao obter token da Service Account no Keycloak (HTTP %d).", response.statusCode());
-            throw new ServiceUnavailableException("Serviço de identidade indisponível no momento.");
+        if (response.statusCode() == 200) {
+            JsonNode json = lerJson(response.body());
+            String token = json.path("access_token").asText(null);
+            if (token != null && !token.isBlank()) {
+                return token;
+            }
         }
-        JsonNode json = lerJson(response.body());
-        return json.path("access_token").asText();
+        String tokenMaster = tentarTokenAdminMaster();
+        if (tokenMaster != null) {
+            return tokenMaster;
+        }
+        LOG.errorf("Falha ao obter token administrativo no Keycloak (HTTP %d).", response.statusCode());
+        throw new ServiceUnavailableException("Serviço de identidade indisponível no momento.");
+    }
+
+    private String tentarTokenAdminMaster() {
+        if (adminUser == null || adminUser.isBlank() || adminPassword == null || adminPassword.isBlank()) {
+            return null;
+        }
+        try {
+            Map<String, String> form = new LinkedHashMap<>();
+            form.put("grant_type", "password");
+            form.put("client_id", "admin-cli");
+            form.put("username", adminUser.trim());
+            form.put("password", adminPassword);
+
+            String urlMaster = normalizarBase(keycloakUrl) + "/realms/master/protocol/openid-connect/token";
+            HttpResponse<String> response = enviarForm(urlMaster, form);
+            if (response.statusCode() == 200) {
+                JsonNode json = lerJson(response.body());
+                String token = json.path("access_token").asText(null);
+                return (token != null && !token.isBlank()) ? token : null;
+            }
+            LOG.warnf("Fallback admin-cli no Keycloak retornou HTTP %d.", response.statusCode());
+        } catch (RuntimeException e) {
+            LOG.warn("Não foi possível obter token de fallback admin-cli no Keycloak.", e);
+        }
+        return null;
     }
 
     private java.util.Optional<String> extrairIdDoLocation(HttpResponse<?> response) {

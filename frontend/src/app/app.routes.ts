@@ -6,6 +6,7 @@ import { CategoriaForm } from './components/admin/categorias/categoria-form/cate
 import { CategoriaList } from './components/admin/categorias/categoria-list/categoria-list';
 import { ClienteForm } from './components/admin/clientes/cliente-form/cliente-form';
 import { ClienteList } from './components/admin/clientes/cliente-list/cliente-list';
+import { CupomList } from './components/admin/cupons/cupom-list/cupom-list';
 import { EstoqueLotes } from './components/admin/estoque/estoque-lotes/estoque-lotes';
 import { FornecedorDetalhe } from './components/admin/fornecedores/fornecedor-detalhe/fornecedor-detalhe';
 import { FornecedorForm } from './components/admin/fornecedores/fornecedor-form/fornecedor-form';
@@ -13,6 +14,7 @@ import { FornecedorList } from './components/admin/fornecedores/fornecedor-list/
 import { MarcaForm } from './components/admin/marcas/marca-form/marca-form';
 import { MarcaList } from './components/admin/marcas/marca-list/marca-list';
 import { Painel } from './components/admin/painel/painel';
+import { ParceiroList } from './components/admin/parceiros/parceiro-list/parceiro-list';
 import { ProdutoForm } from './components/admin/produtos/produto-form/produto-form';
 import { ProdutoList } from './components/admin/produtos/produto-list/produto-list';
 import { PromocaoList } from './components/admin/promocoes/promocao-list/promocao-list';
@@ -20,6 +22,7 @@ import { SaborForm } from './components/admin/sabores/sabor-form/sabor-form';
 import { SaborList } from './components/admin/sabores/sabor-list/sabor-list';
 import { Carrinho } from './components/loja/carrinho/carrinho';
 import { Catalogo } from './components/loja/catalogo/catalogo';
+import { Clube } from './components/loja/clube/clube';
 import { HistoricoPedidos } from './components/loja/historico-pedidos/historico-pedidos';
 import { LojaHome } from './components/loja/loja-home/loja-home';
 import { LojaLayout } from './components/loja/loja-layout/loja-layout';
@@ -27,6 +30,7 @@ import { Login } from './components/loja/login/login';
 import { Pagamento } from './components/loja/pagamento/pagamento';
 import { Perfil } from './components/loja/perfil/perfil';
 import { ProdutoDetalhe } from './components/loja/produto-detalhe/produto-detalhe';
+import { TorneSeParceiro } from './components/loja/torne-se-parceiro/torne-se-parceiro';
 import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -47,6 +51,16 @@ export const routes: Routes = [
         component: Pagamento,
         canActivate: [authGuard],
         title: 'FitWork | Entrega e Pagamento',
+      },
+      { path: 'loja/torne-se-parceiro', component: TorneSeParceiro, title: 'FitWork | Torne-se um Parceiro' },
+      { path: 'loja/clube', component: Clube, title: 'FitWork | Clube de Assinatura' },
+      { path: 'loja/assinatura', redirectTo: 'loja/clube', pathMatch: 'full' },
+      {
+        path: 'loja/favoritos',
+        component: Catalogo,
+        canActivate: [authGuard],
+        data: { modoFavoritos: true },
+        title: 'FitWork | Meus Favoritos',
       },
       { path: 'usuario/login', component: Login, title: 'FitWork | Entrar ou Cadastrar' },
       {
@@ -119,6 +133,8 @@ export const routes: Routes = [
       { path: 'clientes', component: ClienteList, title: 'Admin | Base de Clientes' },
       { path: 'clientes/novo', component: ClienteForm, title: 'Admin | Novo Cliente' },
       { path: 'clientes/editar/:id', component: ClienteForm, title: 'Admin | Editar Cliente' },
+      { path: 'parceiros', component: ParceiroList, title: 'Admin | Parceiros & Solicitações' },
+      { path: 'cupons', component: CupomList, title: 'Admin | Cupons de Desconto' },
     ],
   },
 

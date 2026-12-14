@@ -33,6 +33,15 @@ public class BannerDestaque extends DefaultEntity {
     @Column(length = 500)
     private String imagemUrl;
 
+    @Column(length = 255)
+    private String imagemKey;
+
+    @Column(length = 160)
+    private String imagemNome;
+
+    @Column(length = 80)
+    private String imagemContentType;
+
     @Column(nullable = false)
     private Integer ordem = 1;
 
@@ -109,5 +118,29 @@ public class BannerDestaque extends DefaultEntity {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public String getImagemKey() {
+        return imagemKey;
+    }
+
+    public void setImagemKey(String imagemKey) {
+        this.imagemKey = imagemKey;
+    }
+
+    public String getImagemNome() {
+        return imagemNome;
+    }
+
+    public void setImagemNome(String imagemNome) {
+        this.imagemNome = imagemNome;
+    }
+
+    public String getImagemContentType() {
+        return imagemContentType;
+    }
+
+    public void setImagemContentType(String imagemContentType) {
+        this.imagemContentType = imagemContentType;
     }
 }

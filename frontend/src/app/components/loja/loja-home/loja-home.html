@@ -469,6 +469,129 @@
       </div>
     </section>
 
+    <!-- 6.5. SEÇÃO "NOSSOS PARCEIROS" (Estilo DUX + Instagram — Atletas & Influenciadores) -->
+    <section id="nossos-parceiros" class="flex flex-col gap-6 scroll-mt-24">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <span class="font-label-sm text-xs uppercase tracking-widest text-primary font-bold">
+            Comunidade FitWork no Instagram
+          </span>
+          <h2 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface">
+            Nossos Parceiros
+          </h2>
+          <p class="font-body-md text-on-surface-variant max-w-2xl">
+            Conheça os atletas e influenciadores oficiais que vivem a rotina FitWork e acompanhe seus treinos diretamente no Instagram.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            (click)="selecionarAbaParceiros('TODOS')"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer"
+            [class]="
+              abaParceiros() === 'TODOS'
+                ? 'bg-primary text-on-primary border-primary shadow-sm'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:bg-surface-container-low'
+            "
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            (click)="selecionarAbaParceiros('ATLETA')"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer"
+            [class]="
+              abaParceiros() === 'ATLETA'
+                ? 'bg-primary text-on-primary border-primary shadow-sm'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:bg-surface-container-low'
+            "
+          >
+            Atletas
+          </button>
+          <button
+            type="button"
+            (click)="selecionarAbaParceiros('INFLUENCIADOR')"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer"
+            [class]="
+              abaParceiros() === 'INFLUENCIADOR'
+                ? 'bg-primary text-on-primary border-primary shadow-sm'
+                : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:bg-surface-container-low'
+            "
+          >
+            Influenciadores
+          </button>
+        </div>
+      </div>
+
+      @if (parceirosVisiveis().length > 0) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          @for (p of parceirosVisiveis(); track p.id) {
+            <article class="fitwork-expand bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs hover:shadow-lg flex flex-col items-center text-center gap-3.5 min-w-0">
+              <div class="relative">
+                @if (p.fotoUrl) {
+                  <img
+                    [src]="p.fotoUrl"
+                    [alt]="p.nome"
+                    class="w-24 h-24 rounded-full object-cover border-2 border-primary shadow-md"
+                  />
+                } @else {
+                  <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[#052c26] via-[#09453a] to-[#115e38] text-[#6ee7b7] font-headline-md text-2xl font-extrabold flex items-center justify-center border-2 border-[#6ee7b7]/40 shadow-md">
+                    {{ iniciais(p.nome) }}
+                  </div>
+                }
+                <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold uppercase tracking-wider absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap shadow-xs">
+                  {{ p.categoria === 'ATLETA' ? 'Atleta' : 'Influenciador' }}
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-1 pt-1 min-w-0 w-full">
+                <h3 class="font-title-md text-base font-extrabold text-on-surface truncate">
+                  {{ p.nome }}
+                </h3>
+                <a
+                  [href]="p.urlInstagram"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-1 text-xs font-bold text-primary hover:underline truncate"
+                >
+                  <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                  <span class="truncate">{{ p.instagram }}</span>
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-6 text-center text-sm text-on-surface-variant">
+          Em breve novos atletas e influenciadores oficiais estarão disponíveis nesta categoria.
+        </div>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <a
+          routerLink="/loja/torne-se-parceiro"
+          class="inline-flex items-center gap-1.5 font-title-sm text-xs font-bold text-primary hover:underline"
+        >
+          <span class="material-symbols-outlined text-[16px]">handshake</span>
+          <span>Como me tornar parceiro?</span>
+        </a>
+
+        @if (parceirosFiltrados().length > 4) {
+          <button
+            type="button"
+            (click)="mostrarTodosParceiros.set(!mostrarTodosParceiros())"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-xs font-bold transition-colors cursor-pointer"
+          >
+            <span>{{ mostrarTodosParceiros() ? 'Ver menos' : 'Ver mais (' + parceirosFiltrados().length + ')' }}</span>
+            <span class="material-symbols-outlined text-[16px]">
+              {{ mostrarTodosParceiros() ? 'expand_less' : 'expand_more' }}
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+
     <!-- 7. CARROSSEL CONTÍNUO "MARCAS PROFISSIONAIS" (Desacelera ao passar o mouse) -->
     @if (marcas().length > 0) {
       <section class="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-space-lg md:p-8 shadow-sm flex flex-col gap-5">

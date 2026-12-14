@@ -185,9 +185,11 @@ public class ClienteServiceImpl implements ClienteService {
         pessoa.setGenero(Textos.limparOuNulo(dto.genero()));
         pessoa.setTelefones(new ArrayList<>(dto.telefones().stream().map(TelefoneMapper::toModel).toList()));
 
-        Endereco endereco = pessoa.getEndereco() != null ? pessoa.getEndereco() : new Endereco();
-        aplicarEndereco(endereco, dto.endereco());
-        pessoa.setEndereco(endereco);
+        if (dto.endereco() != null) {
+            Endereco endereco = pessoa.getEndereco() != null ? pessoa.getEndereco() : new Endereco();
+            aplicarEndereco(endereco, dto.endereco());
+            pessoa.setEndereco(endereco);
+        }
 
         cliente.setAceitaNovidades(dto.aceitaNovidades());
         cliente.setAtivo(dto.ativo());
@@ -198,6 +200,7 @@ public class ClienteServiceImpl implements ClienteService {
         endereco.setLogradouro(dto.logradouro().trim());
         endereco.setNumero(dto.numero().trim());
         endereco.setComplemento(Textos.limparOuNulo(dto.complemento()));
+        endereco.setPontoReferencia(Textos.limparOuNulo(dto.pontoReferencia()));
         endereco.setBairro(dto.bairro().trim());
         endereco.setMunicipio(municipioService.buscarOuCriar(dto.cidade(), dto.uf(), dto.codigoIbge()));
     }

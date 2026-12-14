@@ -39,7 +39,6 @@ public record ClienteRequestDTO(
     @NotEmpty(message = "Ao menos um telefone deve ser informado.")
     List<@Valid TelefoneRequestDTO> telefones,
 
-    @NotNull(message = "O endereço deve ser informado.")
     @Valid
     EnderecoRequestDTO endereco,
 

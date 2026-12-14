@@ -1,9 +1,16 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PedidoResponse } from '../../../models/pedido.model';
 import { PedidoService } from '../../../services/pedido.service';
 import { SessaoService } from '../../../services/sessao.service';
+import { formatarCep } from '../../../shared/formatos';
+
+export interface EtapaStatusVisual {
+  ordem: number;
+  titulo: string;
+  icone: string;
+}
 
 @Component({
   selector: 'app-historico-pedidos',
@@ -12,12 +19,21 @@ import { SessaoService } from '../../../services/sessao.service';
 })
 export class HistoricoPedidos implements OnInit {
   private pedidoService = inject(PedidoService);
+  private route = inject(ActivatedRoute);
   sessao = inject(SessaoService);
+
+  readonly etapasTimeline: EtapaStatusVisual[] = [
+    { ordem: 1, titulo: 'Aguardando Pagamento', icone: 'schedule' },
+    { ordem: 2, titulo: 'Separando os Produtos', icone: 'inventory_2' },
+    { ordem: 3, titulo: 'Produto a Caminho', icone: 'local_shipping' },
+    { ordem: 4, titulo: 'Entregue', icone: 'check_circle' },
+  ];
 
   pedidos = signal<PedidoResponse[]>([]);
   carregando = signal(true);
   buscaPedido = signal('');
   filtroStatus = signal('todos');
+  pedidoExpandidoId = signal<number | null>(null);
 
   pedidosFiltrados = computed(() => {
     const termo = this.buscaPedido().trim().toLowerCase();
@@ -34,15 +50,42 @@ export class HistoricoPedidos implements OnInit {
   });
 
   ngOnInit(): void {
+    const idRota = Number(this.route.snapshot.paramMap.get('id'));
     this.carregando.set(true);
     this.pedidoService.meusPedidos(0, 50).subscribe({
       next: (pagina) => {
         this.pedidos.set(pagina.items);
+        if (!Number.isNaN(idRota) && idRota > 0) {
+          this.pedidoExpandidoId.set(idRota);
+        } else if (pagina.items.length > 0) {
+          this.pedidoExpandidoId.set(pagina.items[0].id);
+        }
         this.carregando.set(false);
       },
       error: () => {
         this.carregando.set(false);
       },
     });
+  }
+
+  alternarRecibo(id: number): void {
+    this.pedidoExpandidoId.update((atual) => (atual === id ? null : id));
+  }
+
+  estaExpandido(id: number): boolean {
+    return this.pedidoExpandidoId() === id;
+  }
+
+  nivelEtapaStatus(pedido: PedidoResponse): number {
+    const nome = (pedido.status?.nome ?? '').toLowerCase();
+    if (nome.includes('cancel')) return 0;
+    if (nome.includes('entreg')) return 4;
+    if (nome.includes('enviad') || nome.includes('caminho') || nome.includes('transporte')) return 3;
+    if (nome.includes('separa') || nome.includes('pago')) return 2;
+    return 1;
+  }
+
+  cepFormatado(cep: string): string {
+    return formatarCep(cep);
   }
 }

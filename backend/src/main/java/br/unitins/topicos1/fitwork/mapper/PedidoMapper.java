@@ -38,9 +38,13 @@ public final class PedidoMapper {
                 pedido.getEntregaLogradouro(),
                 pedido.getEntregaNumero(),
                 pedido.getEntregaComplemento(),
+                pedido.getEntregaPontoReferencia(),
                 pedido.getEntregaBairro(),
                 pedido.getEntregaCidade(),
                 pedido.getEntregaUf(),
+                pedido.getCodigoCupom(),
+                pedido.getPercentualCupom(),
+                pedido.getDescontoCupom(),
                 itens);
     }
 

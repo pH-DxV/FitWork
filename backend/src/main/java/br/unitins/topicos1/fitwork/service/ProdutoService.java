@@ -25,6 +25,11 @@ public interface ProdutoService {
     PageResponse<ProdutoResponseDTO> buscar(String nome, Long idTipoProteina, Long idCategoria, Long idMarca,
             Boolean ativo, int page, int pageSize);
 
+    default PageResponse<ProdutoResponseDTO> buscar(String nome, Long idTipoProteina, Long idCategoria, Long idMarca,
+            Boolean ativo, boolean vitrine, int page, int pageSize) {
+        return buscar(nome, idTipoProteina, idCategoria, idMarca, ativo, page, pageSize);
+    }
+
     ProdutoResponseDTO findById(long id);
 
     ProdutoResponseDTO create(@NotNull(message = "Os dados devem ser informados.") @Valid ProdutoRequestDTO dto);

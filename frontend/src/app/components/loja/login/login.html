@@ -1,73 +1,69 @@
-<div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-10 flex items-center justify-center">
-  <div
-    class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden shadow-xl border border-outline-variant/30 bg-surface-container-lowest"
-  >
-    <!-- Painel Lateral Institucional Bio-Performance (4 cols) -->
+<div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-8 md:py-10 flex items-center justify-center">
+  @if (!modoCadastro()) {
+    <!-- ==================== VISÃO DE LOGIN ==================== -->
     <div
-      class="lg:col-span-4 bg-gradient-to-br from-[#032212] via-[#0b1911] to-[#064e2b] text-white p-space-xl flex flex-col justify-between gap-8"
+      class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-xl border border-outline-variant/30 bg-surface-container-lowest"
     >
-      <div class="flex flex-col gap-4">
-        <div
-          class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-white/10 text-[#6ee7b7] font-label-sm text-label-sm uppercase tracking-wider"
-        >
-          <span class="material-symbols-outlined text-[15px]">shield_lock</span>
-          <span>Acesso Seguro</span>
-        </div>
-
-        <h1
-          class="font-headline-lg text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight"
-        >
-          Entre na sua conta <span class="text-[#34d399]">FitWork.</span>
-        </h1>
-
-        <p class="font-body-md text-body-md text-white/80 leading-relaxed">
-          Faça login para acompanhar seus pedidos, salvar seu endereço de entrega e finalizar suas compras com facilidade.
-        </p>
-      </div>
-
+      <!-- Painel Lateral Institucional (4 cols) -->
       <div
-        class="flex flex-col gap-2.5 pt-4 border-t border-white/15 font-body-sm text-body-sm text-white/85"
+        class="lg:col-span-5 bg-gradient-to-br from-[#032212] via-[#0b1911] to-[#064e2b] text-white p-space-xl flex flex-col justify-between gap-8"
       >
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[18px] text-[#34d399]">check_circle</span>
-          <span>Seus dados protegidos com segurança</span>
-        </div>
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-[18px] text-[#34d399]">check_circle</span>
-          <span>Acompanhe seus pedidos e entregas</span>
-        </div>
-      </div>
-    </div>
+        <div class="flex flex-col gap-4">
+          <div
+            class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-white/10 text-[#6ee7b7] font-label-sm text-label-sm uppercase tracking-wider"
+          >
+            <span class="material-symbols-outlined text-[15px]">shield_lock</span>
+            <span>Acesso Seguro</span>
+          </div>
 
-    <!-- Área do Formulário (8 cols) -->
-    <div class="lg:col-span-8 p-space-xl flex flex-col justify-center gap-5">
-      <div class="flex flex-col gap-1">
-        <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">
-          {{ modoCadastro() ? 'Criar Nova Conta' : 'Entrar na Loja' }}
-        </span>
-        <h2 class="font-headline-md text-headline-md text-on-surface font-extrabold">
-          {{ modoCadastro() ? 'Criar conta de cliente' : 'Entrar na sua conta' }}
-        </h2>
-        <p class="font-body-sm text-body-sm text-on-surface-variant">
-          {{
-            modoCadastro()
-              ? 'Preencha seus dados abaixo para criar sua conta e começar a comprar.'
-              : 'Informe seu e-mail e senha para entrar na sua conta.'
-          }}
-        </p>
-      </div>
+          <h1
+            class="font-headline-lg text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight"
+          >
+            Entre na sua conta <span class="text-[#34d399]">FitWork.</span>
+          </h1>
 
-      @if (erroGeral()) {
+          <p class="font-body-md text-body-md text-white/80 leading-relaxed">
+            Faça login para acompanhar seus pedidos, acessar seus favoritos, salvar seu endereço de entrega e finalizar suas compras com facilidade.
+          </p>
+        </div>
+
         <div
-          class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2"
+          class="flex flex-col gap-2.5 pt-4 border-t border-white/15 font-body-sm text-body-sm text-white/85"
         >
-          <span class="material-symbols-outlined text-base">error</span>
-          <span>{{ erroGeral() }}</span>
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-[#34d399]">check_circle</span>
+            <span>Seus dados protegidos com segurança</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-[#34d399]">check_circle</span>
+            <span>Acompanhe seus pedidos e entregas</span>
+          </div>
         </div>
-      }
+      </div>
 
-      @if (!modoCadastro()) {
-        <!-- ==================== FORMULÁRIO DE LOGIN ==================== -->
+      <!-- Formulário de Login (8 cols) -->
+      <div class="lg:col-span-7 p-space-xl flex flex-col justify-center gap-5 min-w-0">
+        <div class="flex flex-col gap-1">
+          <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">
+            Entrar na Loja
+          </span>
+          <h2 class="font-headline-md text-headline-md text-on-surface font-extrabold">
+            Entrar na sua conta
+          </h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Informe seu e-mail e senha para entrar na sua conta.
+          </p>
+        </div>
+
+        @if (erroGeral()) {
+          <div
+            class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2"
+          >
+            <span class="material-symbols-outlined text-base">error</span>
+            <span>{{ erroGeral() }}</span>
+          </div>
+        }
+
         <form
           [formGroup]="formLogin"
           (ngSubmit)="entrar()"
@@ -117,8 +113,53 @@
             <span>{{ processando() ? 'Autenticando...' : 'Entrar no FitWork' }}</span>
           </button>
         </form>
-      } @else {
-        <!-- ==================== FORMULÁRIO DE AUTOCADASTRO ==================== -->
+
+        <div
+          class="pt-4 border-t border-outline-variant/25 flex flex-wrap items-center justify-between gap-2 font-body-sm text-body-sm text-on-surface-variant"
+        >
+          <span>Ainda não possui conta na FitWork?</span>
+          <button
+            type="button"
+            (click)="alternarModo()"
+            class="font-title-sm text-title-sm text-primary hover:underline font-bold cursor-pointer"
+          >
+            Criar conta de cliente
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- ==================== VISÃO DE AUTOCADASTRO EM 2 COLUNAS + CRACHÁ FITWORK ==================== -->
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- COLUNA ESQUERDA (7 cols): FORMULÁRIO DE CADASTRO -->
+      <div class="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 shadow-lg flex flex-col gap-5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant/25">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label-sm text-xs text-primary uppercase tracking-wider font-bold">
+              Criar Nova Conta
+            </span>
+            <h2 class="font-headline-md text-xl sm:text-2xl text-on-surface font-extrabold">
+              Criar conta de cliente
+            </h2>
+          </div>
+          <button
+            type="button"
+            (click)="alternarModo()"
+            class="text-xs font-extrabold text-primary hover:underline cursor-pointer"
+          >
+            Já tenho conta →
+          </button>
+        </div>
+
+        @if (erroGeral()) {
+          <div
+            class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2"
+          >
+            <span class="material-symbols-outlined text-base">error</span>
+            <span>{{ erroGeral() }}</span>
+          </div>
+        }
+
         <form
           [formGroup]="formCadastro"
           (ngSubmit)="cadastrar()"
@@ -208,11 +249,11 @@
 
           <!-- 2. Telefone de Contato -->
           <div
-            class="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 space-y-2"
+            class="p-3.5 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 space-y-2"
             formArrayName="telefones"
           >
             <div class="flex items-center justify-between">
-              <span class="font-title-sm text-title-sm text-on-surface font-bold">
+              <span class="font-title-sm text-sm text-on-surface font-bold">
                 Telefone de Contato
               </span>
               <button
@@ -228,7 +269,13 @@
               <div [formGroupName]="i" class="grid grid-cols-12 gap-2 items-center">
                 <mat-form-field appearance="outline" class="col-span-3">
                   <mat-label>DDD</mat-label>
-                  <input matInput formControlName="codigoArea" maxlength="2" placeholder="63" />
+                  <input
+                    matInput
+                    formControlName="codigoArea"
+                    maxlength="4"
+                    placeholder="63"
+                    (blur)="formatarDdd(i)"
+                  />
                   <mat-error>{{
                     mensagemErroCadastro('telefones.' + i + '.codigoArea')
                   }}</mat-error>
@@ -265,114 +312,103 @@
             }
           </div>
 
-          <!-- 3. Endereço com ViaCEP -->
+          <!-- 3. Endereço Opcional (pode preencher agora para ver no Crachá ou informar na tela de pagamento) -->
           <div
-            class="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 space-y-3"
+            class="p-3.5 rounded-2xl bg-surface-container-low/60 border border-outline-variant/25 flex flex-col gap-3"
             [formGroup]="endereco"
           >
-            <div class="flex items-center justify-between">
-              <span class="font-title-sm text-title-sm text-on-surface font-bold">
-                Endereço de Entrega
-              </span>
-              @if (enderecoPeloCep()) {
-                <button
-                  type="button"
-                  (click)="liberarCidadeUf()"
-                  class="text-xs font-bold text-primary hover:underline cursor-pointer"
-                >
-                  Editar cidade/UF
-                </button>
-              }
-            </div>
-
-            <div class="flex flex-wrap items-start gap-2">
-              <mat-form-field appearance="outline" class="w-48">
-                <mat-label>CEP</mat-label>
-                <input
-                  matInput
-                  formControlName="cep"
-                  placeholder="00000-000"
-                  (blur)="buscarCep()"
-                />
-                @if (buscandoCep()) {
-                  <mat-spinner matSuffix diameter="18" />
-                }
-                <mat-error>{{ mensagemErroCadastro('endereco.cep') }}</mat-error>
-              </mat-form-field>
-
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
+                <span class="font-title-sm text-sm text-on-surface font-bold">
+                  Endereço de Entrega <span class="text-xs font-normal text-on-surface-variant">(opcional agora — solicitado no pagamento)</span>
+                </span>
+              </div>
               <button
                 type="button"
-                (click)="buscarCep(true)"
-                [disabled]="buscandoCep()"
-                class="mt-1 px-3.5 py-3 rounded-lg text-xs font-bold text-white bg-primary-container hover:bg-primary transition-colors cursor-pointer"
+                (click)="mostrarEnderecoOpcional.set(!mostrarEnderecoOpcional())"
+                class="text-xs font-extrabold text-primary hover:underline cursor-pointer"
               >
-                Buscar CEP
+                {{ mostrarEnderecoOpcional() ? 'Ocultar endereço' : 'Informar agora' }}
               </button>
             </div>
 
-            @if (avisoCep()) {
-              <div
-                class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs"
-              >
-                {{ avisoCep() }}
+            @if (mostrarEnderecoOpcional()) {
+              @if (avisoCep()) {
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                  {{ avisoCep() }}
+                </div>
+              }
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <mat-form-field appearance="outline" class="sm:col-span-5">
+                  <mat-label>CEP</mat-label>
+                  <input
+                    matInput
+                    formControlName="cep"
+                    placeholder="00000-000"
+                    (blur)="buscarCepOpcional()"
+                  />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-5">
+                  <mat-label>Cidade</mat-label>
+                  <input matInput formControlName="cidade" maxlength="80" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-2">
+                  <mat-label>UF</mat-label>
+                  <mat-select formControlName="uf">
+                    @for (sigla of ufsBrasil; track sigla) {
+                      <mat-option [value]="sigla">{{ sigla }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-9">
+                  <mat-label>Logradouro</mat-label>
+                  <input matInput formControlName="logradouro" maxlength="120" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-3">
+                  <mat-label>Número</mat-label>
+                  <input matInput formControlName="numero" maxlength="10" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-6">
+                  <mat-label>Bairro</mat-label>
+                  <input matInput formControlName="bairro" maxlength="80" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-6">
+                  <mat-label>Complemento</mat-label>
+                  <input matInput formControlName="complemento" maxlength="60" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="sm:col-span-12">
+                  <mat-label>Ponto de referência (opcional)</mat-label>
+                  <input
+                    matInput
+                    formControlName="pontoReferencia"
+                    maxlength="120"
+                    placeholder="Ex.: Próximo à praça central, portão cinza..."
+                  />
+                </mat-form-field>
               </div>
             }
-            @if (falhaRedeCep()) {
-              <div
-                class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs"
-              >
-                Não foi possível consultar o ViaCEP. Preencha o endereço manualmente.
-              </div>
-            }
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <mat-form-field appearance="outline" class="sm:col-span-9">
-                <mat-label>Logradouro</mat-label>
-                <input matInput formControlName="logradouro" maxlength="120" />
-                <mat-error>{{ mensagemErroCadastro('endereco.logradouro') }}</mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="sm:col-span-3">
-                <mat-label>Número</mat-label>
-                <input matInput formControlName="numero" maxlength="10" />
-                <mat-error>{{ mensagemErroCadastro('endereco.numero') }}</mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="sm:col-span-6">
-                <mat-label>Bairro</mat-label>
-                <input matInput formControlName="bairro" maxlength="80" />
-                <mat-error>{{ mensagemErroCadastro('endereco.bairro') }}</mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="sm:col-span-6">
-                <mat-label>Complemento</mat-label>
-                <input matInput formControlName="complemento" maxlength="60" />
-                <mat-error>{{ mensagemErroCadastro('endereco.complemento') }}</mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="sm:col-span-7">
-                <mat-label>Cidade</mat-label>
-                <input matInput formControlName="cidade" maxlength="80" />
-                <mat-error>{{ mensagemErroCadastro('endereco.cidade') }}</mat-error>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline" class="sm:col-span-5">
-                <mat-label>Estado (UF)</mat-label>
-                <mat-select formControlName="uf">
-                  @for (estado of estados(); track estado.id) {
-                    <mat-option [value]="estado.sigla">
-                      {{ estado.sigla }} — {{ estado.nome }}
-                    </mat-option>
-                  }
-                </mat-select>
-                <mat-error>{{ mensagemErroCadastro('endereco.uf') }}</mat-error>
-              </mat-form-field>
-            </div>
           </div>
 
           <mat-slide-toggle formControlName="aceitaNovidades">
             Desejo receber novidades e ofertas da FitWork
           </mat-slide-toggle>
+
+          @if (erroGeral()) {
+            <div
+              class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2"
+            >
+              <span class="material-symbols-outlined text-base">error</span>
+              <span>{{ erroGeral() }}</span>
+            </div>
+          }
 
           <button
             type="submit"
@@ -381,26 +417,80 @@
           >
             <span class="material-symbols-outlined text-[20px]">person_add</span>
             <span>{{
-              processando() ? 'Criando conta no Keycloak...' : 'Concluir Cadastro & Entrar'
+              processando() ? 'Criando sua conta...' : 'Concluir Cadastro & Continuar'
             }}</span>
           </button>
         </form>
-      }
-
-      <div
-        class="pt-4 border-t border-outline-variant/25 flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant"
-      >
-        <span>{{
-          modoCadastro() ? 'Já possui conta cadastrada?' : 'Ainda não possui conta na FitWork?'
-        }}</span>
-        <button
-          type="button"
-          (click)="alternarModo()"
-          class="font-title-sm text-title-sm text-primary hover:underline font-bold cursor-pointer"
-        >
-          {{ modoCadastro() ? 'Fazer login' : 'Criar conta de cliente' }}
-        </button>
       </div>
+
+      <!-- COLUNA DIREITA (5 cols, FIXA NO DESKTOP): CARTÃO DE IDENTIFICAÇÃO / CRACHÁ FITWORK -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-4 min-w-0">
+        <div class="rounded-3xl bg-gradient-to-br from-[#031d19] via-[#052c26] to-[#09453a] text-white p-6 md:p-7 shadow-2xl border border-[#6ee7b7]/30 relative overflow-hidden flex flex-col gap-5">
+          <!-- Furo simbólico superior do Crachá -->
+          <div class="w-14 h-2.5 rounded-full bg-black/35 border border-white/15 mx-auto"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-[#6ee7b7] text-[#032212] flex items-center justify-center font-extrabold">
+                <span class="material-symbols-outlined text-[18px]">bolt</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-headline-sm text-sm font-extrabold tracking-wide leading-none">FITWORK ID</span>
+                <span class="text-[10px] text-[#6ee7b7] uppercase tracking-widest">Crachá do Cliente</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-[#6ee7b7]/40 text-[#6ee7b7] font-mono text-[10px] font-bold">
+              PRÉVIA AO VIVO
+            </span>
+          </div>
+
+          <!-- Avatar + Nome + E-mail -->
+          <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/10 border border-white/15 min-w-0">
+            <div class="w-16 h-16 rounded-2xl bg-[#6ee7b7] text-[#032212] font-headline-md text-2xl font-extrabold flex items-center justify-center shrink-0 shadow-md">
+              {{ iniciaisCracha() }}
+            </div>
+            <div class="flex flex-col min-w-0">
+              <strong class="font-headline-sm text-lg font-extrabold text-white truncate">
+                {{ formCadastro.controls.nome.value.trim() || 'Seu Nome Completo' }}
+              </strong>
+              <span class="text-xs text-[#6ee7b7] truncate">
+                {{ formCadastro.controls.email.value.trim() || 'seu.email@fitwork.com' }}
+              </span>
+              <span class="text-[11px] text-white/70 mt-0.5">
+                Perfil: Cliente Oficial FitWork
+              </span>
+            </div>
+          </div>
+
+          <!-- Campos sincronizados em tempo real -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-white/60 font-bold">CPF</span>
+              <strong class="font-mono text-white truncate">{{ cpfCracha() }}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-white/60 font-bold">Contato Principal</span>
+              <strong class="font-mono text-white truncate">{{ telefoneCracha() }}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-0.5 sm:col-span-2 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-white/60 font-bold">Cidade / UF</span>
+              <strong class="text-white truncate">{{ localidadeCracha() }}</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col gap-0.5 sm:col-span-2 min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-white/60 font-bold">Ponto de Referência</span>
+              <strong class="text-white/90 truncate">{{ referenciaCracha() }}</strong>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-white/75">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px] text-[#6ee7b7]">verified_user</span>
+              <span>Confira seus dados antes de concluir</span>
+            </span>
+            <span class="font-mono text-[10px] text-[#6ee7b7]">KEYCLOAK SSO</span>
+          </div>
+        </div>
+      </aside>
     </div>
-  </div>
+  }
 </div>

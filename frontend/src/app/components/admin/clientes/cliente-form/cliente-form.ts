@@ -75,6 +75,7 @@ export class ClienteForm implements OnInit {
       logradouro: ['', [Validators.required, Validators.maxLength(120), Validadores.naoSomenteEspacos]],
       numero: ['', [Validators.required, Validators.maxLength(10), Validadores.naoSomenteEspacos]],
       complemento: ['', [Validators.maxLength(60)]],
+      pontoReferencia: ['', [Validators.maxLength(120)]],
       bairro: ['', [Validators.required, Validators.maxLength(80), Validadores.naoSomenteEspacos]],
       cidade: ['', [Validators.required, Validators.maxLength(80), Validadores.naoSomenteEspacos]],
       uf: ['', [Validators.required]],
@@ -254,6 +255,7 @@ export class ClienteForm implements OnInit {
         logradouro: endereco.logradouro.trim(),
         numero: endereco.numero.trim(),
         complemento: endereco.complemento.trim(),
+        pontoReferencia: endereco.pontoReferencia.trim() || null,
         bairro: endereco.bairro.trim(),
         cidade: endereco.cidade.trim(),
         uf: endereco.uf,
@@ -269,7 +271,8 @@ export class ClienteForm implements OnInit {
     for (const telefone of cliente.telefones) this.telefones.push(this.criarTelefone(telefone));
     if (this.telefones.length === 0) this.adicionarTelefone();
 
-    const municipio = cliente.endereco.municipio;
+    const end = cliente.endereco;
+    const municipio = end?.municipio;
     this.form.patchValue({
       nome: cliente.nome,
       email: cliente.email,
@@ -277,20 +280,21 @@ export class ClienteForm implements OnInit {
       dataNascimento: cliente.dataNascimento,
       genero: cliente.genero ?? '',
       endereco: {
-        cep: formatarCep(cliente.endereco.cep),
-        logradouro: cliente.endereco.logradouro,
-        numero: cliente.endereco.numero,
-        complemento: cliente.endereco.complemento ?? '',
-        bairro: cliente.endereco.bairro,
-        cidade: municipio.nome,
-        uf: municipio.estado.sigla,
-        codigoIbge: municipio.codigoIbge ?? '',
+        cep: end ? formatarCep(end.cep) : '',
+        logradouro: end?.logradouro ?? '',
+        numero: end?.numero ?? '',
+        complemento: end?.complemento ?? '',
+        pontoReferencia: end?.pontoReferencia ?? '',
+        bairro: end?.bairro ?? '',
+        cidade: municipio?.nome ?? '',
+        uf: municipio?.estado?.sigla ?? '',
+        codigoIbge: municipio?.codigoIbge ?? '',
       },
       aceitaNovidades: cliente.aceitaNovidades,
       ativo: cliente.ativo,
     });
-    this.ultimoCepConsultado = cliente.endereco.cep;
-    if (municipio.codigoIbge) {
+    this.ultimoCepConsultado = end?.cep ?? '';
+    if (municipio?.codigoIbge) {
       this.endereco.controls.cidade.disable();
       this.endereco.controls.uf.disable();
       this.enderecoPeloCep.set(true);

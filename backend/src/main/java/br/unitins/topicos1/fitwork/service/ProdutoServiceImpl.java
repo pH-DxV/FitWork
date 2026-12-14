@@ -75,6 +75,13 @@ public class ProdutoServiceImpl implements ProdutoService {
     @Transactional
     public PageResponse<ProdutoResponseDTO> buscar(String nome, Long idTipoProteina, Long idCategoria, Long idMarca,
             Boolean ativo, int page, int pageSize) {
+        return buscar(nome, idTipoProteina, idCategoria, idMarca, ativo, false, page, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public PageResponse<ProdutoResponseDTO> buscar(String nome, Long idTipoProteina, Long idCategoria, Long idMarca,
+            Boolean ativo, boolean vitrine, int page, int pageSize) {
         TipoProteina tipo = null;
         if (idTipoProteina != null) {
             tipo = TipoProteina.valueOf(idTipoProteina);
@@ -83,7 +90,8 @@ public class ProdutoServiceImpl implements ProdutoService {
             }
         }
         TipoProteina filtroTipo = tipo;
-        return Paginacao.executar(() -> produtoRepository.buscar(nome, filtroTipo, idCategoria, idMarca, ativo),
+        return Paginacao.executar(
+                () -> produtoRepository.buscar(nome, filtroTipo, idCategoria, idMarca, ativo, vitrine),
                 page, pageSize, ProdutoMapper::toResponse);
     }
 

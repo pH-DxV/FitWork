@@ -52,14 +52,16 @@ public class ProdutoResource {
             @QueryParam("idCategoria") Long idCategoria,
             @QueryParam("idMarca") Long idMarca,
             @QueryParam("ativo") Boolean ativo,
+            @QueryParam("vitrine") @DefaultValue("false") boolean vitrine,
             @QueryParam("page") @DefaultValue("0") int page,
             @QueryParam("pageSize") @DefaultValue("10") int pageSize) {
         if ((nome != null && !nome.isBlank())
                 || idTipoProteina != null
                 || idCategoria != null
                 || idMarca != null
-                || ativo != null) {
-            return service.buscar(nome, idTipoProteina, idCategoria, idMarca, ativo, page, pageSize);
+                || ativo != null
+                || vitrine) {
+            return service.buscar(nome, idTipoProteina, idCategoria, idMarca, ativo, vitrine, page, pageSize);
         }
         return service.findAll(page, pageSize);
     }

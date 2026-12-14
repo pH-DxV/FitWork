@@ -32,4 +32,23 @@ export class BannerService {
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
+
+  uploadImagem(id: number, arquivo: File): Observable<BannerDestaque> {
+    const formData = new FormData();
+    formData.append('arquivo', arquivo, arquivo.name);
+    return this.http.patch<BannerDestaque>(`${this.url}/${id}/imagem`, formData);
+  }
+
+  removerImagem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/imagem`);
+  }
+
+  resolverUrlImagem(banner: BannerDestaque | null | undefined, fallback: string): string {
+    if (!banner?.imagemUrl) return fallback;
+    if (banner.imagemUrl.startsWith('/banners/')) {
+      const sufixo = banner.nomeImagem ? `?v=${encodeURIComponent(banner.nomeImagem)}` : '';
+      return `${API_URL}${banner.imagemUrl}${sufixo}`;
+    }
+    return banner.imagemUrl;
+  }
 }

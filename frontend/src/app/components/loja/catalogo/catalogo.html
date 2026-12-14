@@ -61,6 +61,40 @@
         </select>
       </div>
 
+      <!-- Filtro Rápido: Apenas Favoritos (Vitrine Principal) -->
+      @if (!modoPaginaFavoritos()) {
+        <div class="flex flex-col gap-2">
+          <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
+            Sua Coleção
+          </span>
+          <button
+            type="button"
+            (click)="alternarFiltroFavoritos()"
+            class="w-full px-3.5 py-2.5 rounded-xl border font-title-sm text-xs transition-all cursor-pointer flex items-center justify-between gap-2"
+            [class]="
+              apenasFavoritos()
+                ? 'bg-red-600 text-white border-red-600 font-bold shadow-sm'
+                : 'bg-surface-container-low/70 hover:bg-surface-container border-outline-variant/40 text-on-surface'
+            "
+          >
+            <span class="inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">
+                {{ apenasFavoritos() ? 'favorite' : 'favorite_border' }}
+              </span>
+              <span>Apenas Favoritos</span>
+            </span>
+            @if (favoritoService.total() > 0) {
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                [class]="apenasFavoritos() ? 'bg-white text-red-700' : 'bg-surface-container-high text-on-surface'"
+              >
+                {{ favoritoService.total() }}
+              </span>
+            }
+          </button>
+        </div>
+      }
+
       <!-- Ofertas & Especiais -->
       <div class="flex flex-col gap-2">
         <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider font-bold">
@@ -352,8 +386,11 @@
       <!-- Cabeçalho da Grade -->
       <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest rounded-2xl border border-outline-variant/40 px-space-lg py-4 shadow-xs">
         <div class="flex flex-wrap items-center gap-3">
+          @if (modoPaginaFavoritos()) {
+            <span class="material-symbols-outlined text-red-600 text-[24px]">favorite</span>
+          }
           <h1 class="font-headline-sm text-headline-sm text-on-surface font-bold">
-            Vitrine de Suplementos
+            {{ modoPaginaFavoritos() ? 'Meus Favoritos' : 'Vitrine de Suplementos' }}
           </h1>
           <span class="px-3 py-1 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
             {{ produtosOrdenados().length }} {{ produtosOrdenados().length === 1 ? 'produto' : 'produtos' }}
@@ -406,18 +443,31 @@
             <span class="material-symbols-outlined text-[36px]">inventory_2</span>
           </div>
           <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">
-            Nenhum produto encontrado
+            {{ modoPaginaFavoritos() && favoritoService.total() === 0 ? 'Você ainda não salvou favoritos' : 'Nenhum produto encontrado' }}
           </h3>
           <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
-            Tente ajustar os filtros ou buscar por outro termo.
+            {{
+              modoPaginaFavoritos() && favoritoService.total() === 0
+                ? 'Clique no ícone de coração nos produtos da vitrine para guardá-los aqui.'
+                : 'Tente ajustar os filtros ou buscar por outro termo.'
+            }}
           </p>
-          <button
-            type="button"
-            (click)="limparFiltros()"
-            class="mt-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold cursor-pointer"
-          >
-            Limpar filtros
-          </button>
+          @if (modoPaginaFavoritos() && favoritoService.total() === 0) {
+            <a
+              routerLink="/produtos"
+              class="mt-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold"
+            >
+              Explorar Vitrine Completa
+            </a>
+          } @else {
+            <button
+              type="button"
+              (click)="limparFiltros()"
+              class="mt-2 px-5 py-2.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm font-semibold cursor-pointer"
+            >
+              Limpar filtros
+            </button>
+          }
         </div>
       } @else {
         <!-- GRID DE PRODUTOS (4 a 5 Colunas no Desktop) -->
@@ -445,7 +495,7 @@
 
                   <button
                     type="button"
-                    (click)="alternarFavorito(produto.id)"
+                    (click)="alternarFavorito(produto)"
                     [title]="ehFavorito(produto.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'"
                     class="w-8 h-8 shrink-0 rounded-full bg-surface-container-lowest/90 hover:bg-surface-container-lowest flex items-center justify-center transition-transform active:scale-95 shadow-sm cursor-pointer"
                     [class.text-error]="ehFavorito(produto.id)"
@@ -483,8 +533,8 @@
                 <!-- Disponibilidade (exibe apenas quando esgotado ou últimas unidades) -->
                 <div class="flex items-center justify-between z-10">
                   @if (!disponivel(produto)) {
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">
-                      <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600 text-white font-label-sm text-label-sm font-bold shadow-xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
                       Esgotado
                     </span>
                   } @else if (produto.estoque <= 5) {
@@ -584,16 +634,18 @@
         </section>
 
         <!-- Paginação -->
-        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 px-space-md py-2 shadow-sm overflow-x-auto">
-          <mat-paginator
-            [length]="totalItems()"
-            [pageIndex]="pageIndex()"
-            [pageSize]="pageSize()"
-            [pageSizeOptions]="[10, 15, 20, 30]"
-            (page)="mudarPagina($event)"
-            aria-label="Paginação de produtos"
-          />
-        </div>
+        @if (!modoPaginaFavoritos()) {
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 px-space-md py-2 shadow-sm overflow-x-auto">
+            <mat-paginator
+              [length]="totalItems()"
+              [pageIndex]="pageIndex()"
+              [pageSize]="pageSize()"
+              [pageSizeOptions]="[10, 15, 20, 30]"
+              (page)="mudarPagina($event)"
+              aria-label="Paginação de produtos"
+            />
+          </div>
+        }
       }
     </div>
   </section>

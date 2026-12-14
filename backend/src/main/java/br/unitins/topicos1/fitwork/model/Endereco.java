@@ -24,6 +24,9 @@ public class Endereco extends DefaultEntity {
     @Column(length = 80, nullable = false)
     private String bairro;
 
+    @Column(length = 120)
+    private String pontoReferencia;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_municipio", nullable = false)
     private Municipio municipio;
@@ -74,5 +77,13 @@ public class Endereco extends DefaultEntity {
 
     public void setMunicipio(Municipio municipio) {
         this.municipio = municipio;
+    }
+
+    public String getPontoReferencia() {
+        return pontoReferencia;
+    }
+
+    public void setPontoReferencia(String pontoReferencia) {
+        this.pontoReferencia = pontoReferencia;
     }
 }

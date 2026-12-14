@@ -29,12 +29,24 @@ public class ProdutoRepository implements PanacheRepository<Produto> {
      */
     public PanacheQuery<Produto> buscar(String nome, TipoProteina tipoProteina, Long idCategoria, Long idMarca,
             Boolean ativo) {
+        return buscar(nome, tipoProteina, idCategoria, idMarca, ativo, false);
+    }
+
+    /**
+     * Busca com suporte à regra de estoque da vitrine principal:
+     * quando vitrine=true e não há busca por nome, produtos com estoque <= 0 são ocultados.
+     */
+    public PanacheQuery<Produto> buscar(String nome, TipoProteina tipoProteina, Long idCategoria, Long idMarca,
+            Boolean ativo, boolean vitrine) {
         StringBuilder consulta = new StringBuilder("1 = 1");
         Map<String, Object> parametros = new HashMap<>();
 
-        if (nome != null && !nome.isBlank()) {
+        boolean temBuscaPorNome = nome != null && !nome.isBlank();
+        if (temBuscaPorNome) {
             consulta.append(" and lower(nome) like lower(:nome)");
             parametros.put("nome", "%" + nome.trim() + "%");
+        } else if (vitrine) {
+            consulta.append(" and estoque > 0");
         }
         if (tipoProteina != null) {
             consulta.append(" and tipoProteina = :tipoProteina");

@@ -241,7 +241,7 @@
                 Imagem Oficial do Produto (Object Storage S3)
               </h2>
               <p class="font-body-sm text-body-sm text-on-surface-variant">
-                Armazenada via API S3 (RustFS). Formatos aceitos: JPG, PNG ou WEBP (máx. 5 MB).
+                Tamanho ideal sugerido: <strong>800 × 800 px (proporção 1:1)</strong>. Formatos aceitos: JPG, PNG ou WEBP (máx. 5 MB).
               </p>
             </div>
           </div>
@@ -435,4 +435,16 @@
       </div>
     </aside>
   </div>
+
+  @if (arquivoParaCortar(); as arquivo) {
+    <app-image-cropper
+      [file]="arquivo"
+      [aspectRatio]="1"
+      [targetWidth]="800"
+      [targetHeight]="800"
+      idealHint="Tamanho ideal sugerido: 800 × 800 px (proporção 1:1)"
+      (confirmed)="aplicarCorteImagem($event)"
+      (cancelled)="cancelarCorteImagem()"
+    />
+  }
 </div>

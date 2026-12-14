@@ -17,6 +17,7 @@ public final class EnderecoMapper {
                 endereco.getLogradouro(),
                 endereco.getNumero(),
                 endereco.getComplemento(),
+                endereco.getPontoReferencia(),
                 endereco.getBairro(),
                 MunicipioMapper.toResponse(endereco.getMunicipio()));
     }

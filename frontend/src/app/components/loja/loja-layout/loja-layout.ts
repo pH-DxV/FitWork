@@ -1,12 +1,18 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import {
+  AcessibilidadeService,
+  ModoContraste,
+  NivelFonte,
+} from '../../../services/acessibilidade.service';
 import { CarrinhoService } from '../../../services/carrinho.service';
+import { FavoritoService } from '../../../services/favorito.service';
 import { SessaoService } from '../../../services/sessao.service';
 
 export interface SubtemaCategoria {
@@ -111,57 +117,47 @@ export class LojaLayout {
   private route = inject(ActivatedRoute);
   carrinho = inject(CarrinhoService);
   sessao = inject(SessaoService);
+  acessibilidade = inject(AcessibilidadeService);
+  favoritos = inject(FavoritoService);
 
   termoBusca = signal('');
   menuAberto = signal<string | null>(null);
-  temaEscuro = signal(false);
+  painelAcessibilidadeAberto = signal(false);
   temasMenu = TEMAS_MENU;
   ano = new Date().getFullYear();
+
+  readonly opcoesFonte: { id: NivelFonte; rotulo: string; escala: string }[] = [
+    { id: 'pequeno', rotulo: 'Pequeno', escala: '87.5%' },
+    { id: 'normal', rotulo: 'Normal', escala: '100%' },
+    { id: 'grande', rotulo: 'Grande', escala: '112.5%' },
+    { id: 'extra-grande', rotulo: 'Extra Grande', escala: '125%' },
+  ];
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.termoBusca.set(params.get('busca') ?? '');
     });
-
-    const salvo = localStorage.getItem('fitwork-tema-escuro') === 'true';
-    this.temaEscuro.set(salvo);
-    document.documentElement.classList.toggle('fitwork-dark', salvo);
   }
 
-  alternarTema(event: MouseEvent): void {
-    const proximo = !this.temaEscuro();
-    const aplicar = () => {
-      this.temaEscuro.set(proximo);
-      document.documentElement.classList.toggle('fitwork-dark', proximo);
-      localStorage.setItem('fitwork-tema-escuro', String(proximo));
-    };
+  @HostListener('document:keydown.escape')
+  fecharPainelEscape(): void {
+    this.painelAcessibilidadeAberto.set(false);
+  }
 
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
+  alternarPainelAcessibilidade(): void {
+    this.painelAcessibilidadeAberto.update((v) => !v);
+  }
 
-    if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      aplicar();
-      return;
-    }
+  selecionarFonte(nivel: NivelFonte): void {
+    this.acessibilidade.definirFonte(nivel);
+  }
 
-    const x = event.clientX || window.innerWidth / 2;
-    const y = event.clientY || 32;
-    const raioMax = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  selecionarContraste(modo: ModoContraste, event: MouseEvent): void {
+    this.acessibilidade.definirModo(modo, event);
+  }
 
-    const transicao = doc.startViewTransition(() => aplicar());
-    transicao.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raioMax}px at ${x}px ${y}px)`],
-        },
-        {
-          duration: 520,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
-    });
+  restaurarAcessibilidade(event: MouseEvent): void {
+    this.acessibilidade.restaurarPadrao(event);
   }
 
   pesquisar(termo: string): void {

@@ -1,0 +1,290 @@
+<div class="max-w-[1200px] mx-auto px-space-md md:px-space-xl py-space-xl flex flex-col gap-space-xl">
+  <!-- Cabeçalho -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex flex-col gap-1.5 min-w-0">
+      <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs uppercase tracking-wider font-bold">
+        Programa Oficial FitWork Squad
+      </span>
+      <h1 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+        Torne-se um Parceiro FitWork
+      </h1>
+      <p class="font-body-md text-on-surface-variant max-w-2xl">
+        Represente nossa linha de nutrição esportiva no Instagram, compartilhe seu cupom exclusivo e acumule cashback e brindes por performance.
+      </p>
+    </div>
+
+    <a
+      routerLink="/"
+      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/40 text-on-surface font-title-sm text-sm shrink-0 self-start"
+    >
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      <span>Voltar à Loja</span>
+    </a>
+  </div>
+
+  @if (enviadoComSucesso()) {
+    <section class="rounded-3xl bg-gradient-to-br from-[#032212] via-[#052c26] to-[#09453a] text-white p-8 md:p-12 shadow-xl flex flex-col items-center text-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-[#6ee7b7]/20 border border-[#6ee7b7]/40 text-[#6ee7b7] flex items-center justify-center">
+        <span class="material-symbols-outlined text-[36px]">verified</span>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 font-label-sm text-xs uppercase tracking-wider font-bold">
+        Status: Pendente de Aprovação
+      </span>
+      <h2 class="font-headline-md text-2xl sm:text-3xl font-extrabold">
+        Solicitação recebida para {{ instagramEnviado() }}!
+      </h2>
+      <p class="font-body-md text-white/85 max-w-xl leading-relaxed">
+        Sua candidatura entrou na fila de curadoria da equipe FitWork com status <strong>PENDENTE</strong>. Após a análise e aprovação manual do administrador, seu perfil aparecerá em <em>Nossos Parceiros</em> e seu cupom exclusivo será liberado.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          routerLink="/"
+          class="px-6 py-3 rounded-xl bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212] font-title-sm text-sm font-extrabold transition-colors"
+        >
+          Voltar para a Página Inicial
+        </a>
+        <a
+          routerLink="/produtos"
+          class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-title-sm text-sm font-bold transition-colors"
+        >
+          Explorar Produtos
+        </a>
+      </div>
+    </section>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+      <!-- Formulário (7 cols) -->
+      <form
+        [formGroup]="form"
+        (ngSubmit)="enviar()"
+        novalidate
+        class="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 shadow-sm flex flex-col gap-5 min-w-0"
+      >
+        @if (erroGeral()) {
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">error</span>
+            <span>{{ erroGeral() }}</span>
+          </div>
+        }
+
+        <!-- Categoria pretendida -->
+        <div class="flex flex-col gap-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            Categoria Pretendida *
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              (click)="selecionarCategoria('ATLETA')"
+              class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3"
+              [class]="
+                form.controls.categoria.value === 'ATLETA'
+                  ? 'bg-primary text-on-primary border-primary shadow-sm'
+                  : 'bg-surface-container-low/50 border-outline-variant/40 text-on-surface hover:bg-surface-container-low'
+              "
+            >
+              <span class="material-symbols-outlined text-[24px]">fitness_center</span>
+              <div class="flex flex-col min-w-0">
+                <strong class="text-sm">Atleta</strong>
+                <span class="text-[11px] opacity-80">Competidores, treinadores e esportistas</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              (click)="selecionarCategoria('INFLUENCIADOR')"
+              class="p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3"
+              [class]="
+                form.controls.categoria.value === 'INFLUENCIADOR'
+                  ? 'bg-primary text-on-primary border-primary shadow-sm'
+                  : 'bg-surface-container-low/50 border-outline-variant/40 text-on-surface hover:bg-surface-container-low'
+              "
+            >
+              <span class="material-symbols-outlined text-[24px]">photo_camera</span>
+              <div class="flex flex-col min-w-0">
+                <strong class="text-sm">Influenciador</strong>
+                <span class="text-[11px] opacity-80">Criadores de conteúdo fitness &amp; lifestyle</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">Nome completo / Nome artístico *</label>
+            <input
+              type="text"
+              formControlName="nome"
+              maxlength="120"
+              placeholder="Ex.: Daniel Fagundes"
+              class="w-full h-11 px-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            />
+            @if (form.controls.nome.touched && form.controls.nome.invalid) {
+              <span class="text-xs text-error">{{ mensagemErro('nome') }}</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">&#64;usuario do Instagram *</label>
+            <input
+              type="text"
+              formControlName="instagram"
+              maxlength="60"
+              placeholder="@seu.perfil"
+              class="w-full h-11 px-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            />
+            @if (form.controls.instagram.touched && form.controls.instagram.invalid) {
+              <span class="text-xs text-error">{{ mensagemErro('instagram') }}</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">Faixa de seguidores no Instagram *</label>
+            <select
+              formControlName="faixaSeguidores"
+              class="w-full h-11 px-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            >
+              @for (faixa of faixasSeguidores; track faixa) {
+                <option [value]="faixa">{{ faixa }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">E-mail para contato *</label>
+            <input
+              type="email"
+              formControlName="email"
+              maxlength="120"
+              placeholder="voce@email.com"
+              class="w-full h-11 px-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <span class="text-xs text-error">{{ mensagemErro('email') }}</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">WhatsApp com DDD *</label>
+            <input
+              type="tel"
+              formControlName="whatsapp"
+              maxlength="16"
+              placeholder="(63) 99999-0000"
+              class="w-full h-11 px-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            />
+            @if (form.controls.whatsapp.touched && form.controls.whatsapp.invalid) {
+              <span class="text-xs text-error">{{ mensagemErro('whatsapp') }}</span>
+            }
+          </div>
+
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">
+              Por que você quer ser parceiro FitWork e como pretende divulgar os produtos? *
+            </label>
+            <textarea
+              formControlName="motivacao"
+              rows="4"
+              maxlength="1000"
+              placeholder="Conte sobre sua modalidade, rotina de treinos, público no Instagram e ideias de conteúdo..."
+              class="w-full p-3.5 text-sm rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary resize-y"
+            ></textarea>
+            @if (form.controls.motivacao.touched && form.controls.motivacao.invalid) {
+              <span class="text-xs text-error">{{ mensagemErro('motivacao') }}</span>
+            }
+          </div>
+
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface">
+              Sugestão de nome para seu cupom (opcional — máx. 20 caracteres)
+            </label>
+            <input
+              type="text"
+              formControlName="sugestaoCupom"
+              maxlength="20"
+              (blur)="normalizarSugestaoCupom()"
+              placeholder="Ex.: DANIELFAG15"
+              class="w-full h-11 px-3.5 text-sm font-mono uppercase rounded-xl bg-surface-container-low/40 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+            />
+            <span class="text-[11px] text-on-surface-variant">
+              O código definitivo será validado e gerado pelo administrador após a aprovação.
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="enviando()"
+          class="w-full h-12 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-sm font-extrabold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <span class="material-symbols-outlined text-[20px]">send</span>
+          <span>{{ enviando() ? 'Enviando solicitação...' : 'Enviar solicitação de parceria' }}</span>
+        </button>
+      </form>
+
+      <!-- Card Lateral de Benefícios do Parceiro (5 cols) -->
+      <aside class="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24 min-w-0">
+        <div class="rounded-3xl bg-gradient-to-br from-[#032212] via-[#052c26] to-[#09453a] text-white p-6 md:p-7 shadow-xl flex flex-col gap-5">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-widest text-[#6ee7b7]">
+              Benefícios Oficiais
+            </span>
+            <h2 class="font-headline-sm text-xl font-extrabold">
+              Como funciona a parceria FitWork?
+            </h2>
+          </div>
+
+          <div class="flex flex-col gap-4 text-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/10 text-[#6ee7b7] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">sell</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <strong class="text-white">Cupom Exclusivo para Seguidores</strong>
+                <span class="text-white/80 text-xs leading-relaxed">
+                  Após aprovação, você recebe um código único (ex.: <code class="text-[#6ee7b7]">SEUNOME15</code>) para divulgar nos stories e na bio do Instagram.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/10 text-[#6ee7b7] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <strong class="text-white">5% de Cashback em Crédito na Loja</strong>
+                <span class="text-white/80 text-xs leading-relaxed">
+                  Cada pedido concluído com seu cupom acumula automaticamente 5% do valor líquido em crédito no seu perfil FitWork.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/10 text-[#6ee7b7] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">redeem</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <strong class="text-white">Metas de Brindes por Vendas (5 · 15 · 30)</strong>
+                <span class="text-white/80 text-xs leading-relaxed">
+                  Ao atingir os marcos de 5, 15 e 30 compras com seu cupom, você desbloqueia kits extras e produtos exclusivos enviados pela FitWork.
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/10 text-[#6ee7b7] flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <strong class="text-white">Destaque em "Nossos Parceiros"</strong>
+                <span class="text-white/80 text-xs leading-relaxed">
+                  Seu perfil com link direto para o seu Instagram passa a integrar a vitrine oficial de Atletas e Influenciadores da loja.
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +15,14 @@ import {
   precoEfetivoProduto,
 } from '../../../services/carrinho.service';
 import { CepService } from '../../../services/cep.service';
+import { ClienteService } from '../../../services/cliente.service';
+import {
+  AssinaturaClube,
+  ClubeService,
+  CodigoPlanoClube,
+  PlanoClube,
+} from '../../../services/clube.service';
+import { CupomService, CupomValidacaoResponse } from '../../../services/cupom.service';
 import { PedidoService } from '../../../services/pedido.service';
 import { EnderecoSalvo, SessaoService } from '../../../services/sessao.service';
 import { mensagemDaApi, mensagemErro } from '../../../shared/erros-formulario';
@@ -44,11 +52,24 @@ type ModalidadeLogistica = 'rodonaves' | 'gollog';
 export class Pagamento implements OnInit {
   private fb = inject(FormBuilder);
   private cepService = inject(CepService);
+  private clienteService = inject(ClienteService);
+  private clubeService = inject(ClubeService);
+  private cupomService = inject(CupomService);
   private pedidoService = inject(PedidoService);
   sessao = inject(SessaoService);
   private notificacao = inject(NotificacaoService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   carrinho = inject(CarrinhoService);
+
+  modoAssinatura = signal(false);
+  planoAssinatura = signal<PlanoClube | null>(null);
+  assinaturaConcluida = signal<AssinaturaClube | null>(null);
+
+  codigoCupomInput = signal('');
+  validandoCupom = signal(false);
+  erroCupom = signal('');
+  cupomAtivo = signal<CupomValidacaoResponse | null>(null);
 
   etapaAtual = signal<2 | 3>(2);
   buscandoCep = signal(false);
@@ -73,11 +94,18 @@ export class Pagamento implements OnInit {
     logradouro: ['', [Validators.required, Validators.maxLength(120)]],
     numero: ['', [Validators.required, Validators.maxLength(10)]],
     complemento: ['', Validators.maxLength(60)],
+    pontoReferencia: ['', Validators.maxLength(120)],
     bairro: ['', [Validators.required, Validators.maxLength(80)]],
     cidade: ['', [Validators.required, Validators.maxLength(80)]],
     uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
     codigoIbge: [''],
   });
+
+  readonly ufsBrasil = [
+    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
+    'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
+    'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+  ];
 
   readonly codigoBarrasBoleto = '34191.79001 01043.510047 91020.150008 8 98950000482500';
 
@@ -86,9 +114,10 @@ export class Pagamento implements OnInit {
     logradouro: ['', Validators.required],
     numero: ['', Validators.required],
     complemento: [''],
+    pontoReferencia: ['', Validators.maxLength(120)],
     bairro: ['', Validators.required],
     cidade: ['', Validators.required],
-    uf: ['', Validators.required],
+    uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
     forma: ['pix' as FormaPagamento],
     numeroCartao: [''],
     nomeCartao: [''],
@@ -101,9 +130,21 @@ export class Pagamento implements OnInit {
 
   ngOnInit(): void {
     if (!this.sessao.usuario()) {
-      this.router.navigate(['/usuario/login'], { queryParams: { retorno: '/pagamento' } });
+      this.router.navigate(['/usuario/login'], { queryParams: { retorno: this.router.url } });
       return;
     }
+
+    const tipo = this.route.snapshot.queryParamMap.get('tipo');
+    const planoParam = (this.route.snapshot.queryParamMap.get('plano') ?? 'PRO').toUpperCase();
+    if (tipo === 'assinatura') {
+      this.modoAssinatura.set(true);
+      this.carregarPlanoAssinatura(
+        planoParam === 'START' || planoParam === 'PLUS' || planoParam === 'PRO' || planoParam === 'ELITE'
+          ? planoParam
+          : 'PRO',
+      );
+    }
+
     const salvos = this.sessao.enderecosUsuario();
     const principal = salvos.find((e) => e.principal) ?? salvos[0];
     if (principal) {
@@ -116,6 +157,7 @@ export class Pagamento implements OnInit {
           logradouro: cliente.endereco.logradouro,
           numero: cliente.endereco.numero,
           complemento: cliente.endereco.complemento ?? '',
+          pontoReferencia: cliente.endereco.pontoReferencia ?? '',
           bairro: cliente.endereco.bairro,
           cidade: cliente.endereco.municipio?.nome ?? '',
           uf: cliente.endereco.municipio?.estado?.sigla ?? '',
@@ -127,11 +169,61 @@ export class Pagamento implements OnInit {
     this.form.controls.forma.valueChanges.subscribe((forma) => this.ajustarValidacaoCartao(forma));
   }
 
+  private carregarPlanoAssinatura(codigo: CodigoPlanoClube): void {
+    const mapaLocal: Record<CodigoPlanoClube, PlanoClube> = {
+      START: {
+        id: 'START',
+        nome: 'Start',
+        subtitulo: 'Essencial para começar sua rotina proteica',
+        valorMensal: 59.9,
+        destaque: false,
+        beneficios: ['2 Barras de Proteína + 1 Doce Proteico todo mês', '10% OFF fixo na loja'],
+      },
+      PLUS: {
+        id: 'PLUS',
+        nome: 'Plus',
+        subtitulo: 'Melhor custo-benefício para sua rotina',
+        valorMensal: 99.9,
+        destaque: false,
+        beneficios: ['4 Barras + Doce + Gummies todo mês', 'Frete grátis na box do Clube'],
+      },
+      PRO: {
+        id: 'PRO',
+        nome: 'Pro',
+        subtitulo: 'Variedade completa para o mês inteiro',
+        valorMensal: 119.9,
+        destaque: true,
+        beneficios: ['4 Barras + Gummies + Mix Panqueca + Pasta Gourmet', '15% OFF fixo na loja'],
+      },
+      ELITE: {
+        id: 'ELITE',
+        nome: 'Elite',
+        subtitulo: 'Experiência máxima em brindes e novidades',
+        valorMensal: 169.9,
+        destaque: false,
+        beneficios: ['Box máxima + 2 Bebidas RTD + Coqueteleira Inox', '20% OFF fixo + Frete Expresso Grátis'],
+      },
+    };
+    this.planoAssinatura.set(mapaLocal[codigo]);
+    this.clubeService.listarPlanos().subscribe({
+      next: (lista) => {
+        const encontrado = lista.find((p) => p.id === codigo);
+        if (encontrado) this.planoAssinatura.set(encontrado);
+      },
+      error: () => {},
+    });
+  }
+
+  private chaveRascunhoCheckout(): string {
+    const email = (this.sessao.usuario()?.email ?? 'anon').toLowerCase();
+    return `fitwork.checkout.rascunho.${email}`;
+  }
+
   private salvarRascunhoCheckout(): void {
     try {
       if (typeof sessionStorage === 'undefined' || this.pedidoConcluido()) return;
       sessionStorage.setItem(
-        'fitwork.checkout.rascunho',
+        this.chaveRascunhoCheckout(),
         JSON.stringify({
           form: this.form.getRawValue(),
           modalidadeLogistica: this.modalidadeLogistica(),
@@ -146,7 +238,7 @@ export class Pagamento implements OnInit {
   private restaurarRascunhoCheckout(): void {
     try {
       if (typeof sessionStorage === 'undefined') return;
-      const raw = sessionStorage.getItem('fitwork.checkout.rascunho');
+      const raw = sessionStorage.getItem(this.chaveRascunhoCheckout());
       if (!raw) return;
       const dados = JSON.parse(raw);
       if (dados?.form) {
@@ -167,7 +259,7 @@ export class Pagamento implements OnInit {
   private limparRascunhoCheckout(): void {
     try {
       if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('fitwork.checkout.rascunho');
+        sessionStorage.removeItem(this.chaveRascunhoCheckout());
       }
     } catch {
       // ignora erro de storage
@@ -182,6 +274,7 @@ export class Pagamento implements OnInit {
       logradouro: end.logradouro,
       numero: end.numero,
       complemento: end.complemento ?? '',
+      pontoReferencia: end.pontoReferencia ?? '',
       bairro: end.bairro,
       cidade: end.cidade,
       uf: end.uf,
@@ -195,6 +288,7 @@ export class Pagamento implements OnInit {
       logradouro: '',
       numero: '',
       complemento: '',
+      pontoReferencia: '',
       bairro: '',
       cidade: '',
       uf: '',
@@ -237,6 +331,7 @@ export class Pagamento implements OnInit {
       logradouro: v.logradouro.trim(),
       numero: v.numero.trim(),
       complemento: v.complemento.trim(),
+      pontoReferencia: v.pontoReferencia.trim() || null,
       bairro: v.bairro.trim(),
       cidade: v.cidade.trim(),
       uf: v.uf.trim().toUpperCase(),
@@ -261,7 +356,70 @@ export class Pagamento implements OnInit {
     this.salvarRascunhoCheckout();
   }
 
+  atualizarInputCupom(valor: string): void {
+    this.codigoCupomInput.set(valor.replace(/\s+/g, '').toUpperCase().slice(0, 20));
+    this.erroCupom.set('');
+  }
+
+  aplicarCupom(): void {
+    const codigo = this.codigoCupomInput().trim().replace(/\s+/g, '').toUpperCase();
+    if (!codigo) {
+      this.erroCupom.set('Digite o código do cupom.');
+      return;
+    }
+    if (codigo.length > 20) {
+      this.erroCupom.set('O cupom deve ter no máximo 20 caracteres.');
+      return;
+    }
+    if (this.carrinho.itens().length === 0) return;
+
+    this.validandoCupom.set(true);
+    this.erroCupom.set('');
+    this.cupomService
+      .validar(
+        codigo,
+        this.carrinho.itens().map((i) => ({
+          idProduto: i.produto.id,
+          quantidade: i.quantidade,
+        })),
+      )
+      .subscribe({
+        next: (res) => {
+          this.validandoCupom.set(false);
+          this.cupomAtivo.set(res);
+          this.codigoCupomInput.set(res.codigo);
+          this.notificacao.sucesso(res.mensagem);
+        },
+        error: (erro: HttpErrorResponse) => {
+          this.validandoCupom.set(false);
+          this.erroCupom.set(mensagemDaApi(erro, 'Cupom inválido ou expirado.'));
+        },
+      });
+  }
+
+  removerCupom(): void {
+    this.cupomAtivo.set(null);
+    this.codigoCupomInput.set('');
+    this.erroCupom.set('');
+    this.notificacao.sucesso('Cupom removido do pedido.');
+  }
+
+  descontoCupom(): number {
+    if (this.modoAssinatura()) return 0;
+    return this.cupomAtivo()?.descontoAdicionalCupom ?? 0;
+  }
+
+  subtotalExibido(): number {
+    if (this.modoAssinatura()) {
+      return this.planoAssinatura()?.valorMensal ?? 0;
+    }
+    return this.carrinho.subtotal();
+  }
+
   custoLogistica(): number {
+    if (this.modoAssinatura()) {
+      return 0;
+    }
     if (this.modalidadeLogistica() === 'gollog') {
       return 64.9;
     }
@@ -276,11 +434,26 @@ export class Pagamento implements OnInit {
   }
 
   descontoPix(): number {
-    return this.form.controls.forma.value === 'pix' ? +(this.carrinho.subtotal() * 0.05).toFixed(2) : 0;
+    if (this.modoAssinatura()) return 0;
+    const base = Math.max(0, this.carrinho.subtotal() - this.descontoCupom());
+    return this.form.controls.forma.value === 'pix' ? +(base * 0.05).toFixed(2) : 0;
   }
 
   totalFinal(): number {
-    return Math.max(0, +(this.carrinho.subtotal() + this.custoLogistica() - this.descontoPix()).toFixed(2));
+    if (this.modoAssinatura()) {
+      return this.subtotalExibido();
+    }
+    return Math.max(
+      0,
+      +(this.carrinho.subtotal() - this.descontoCupom() + this.custoLogistica() - this.descontoPix()).toFixed(2),
+    );
+  }
+
+  podeAvancarOuConfirmar(): boolean {
+    if (this.modoAssinatura()) {
+      return !!this.planoAssinatura();
+    }
+    return this.carrinho.itens().length > 0;
   }
 
   alterarQuantidadeItem(item: ItemCarrinho, delta: number): void {
@@ -303,11 +476,12 @@ export class Pagamento implements OnInit {
           this.avisoCep.set('CEP não encontrado na base dos Correios.');
           return;
         }
+        this.codigoIbge.set(endereco.ibge || null);
         this.form.patchValue({
           logradouro: endereco.logradouro || this.form.controls.logradouro.value,
           bairro: endereco.bairro || this.form.controls.bairro.value,
           cidade: endereco.localidade,
-          uf: endereco.uf,
+          uf: (endereco.uf || '').toUpperCase(),
           complemento: this.form.controls.complemento.value || endereco.complemento,
         });
       },
@@ -336,7 +510,63 @@ export class Pagamento implements OnInit {
       this.notificacao.erro('Preencha todos os campos obrigatórios do endereço de entrega.');
       return;
     }
+    this.sincronizarEnderecoInicialDoCliente();
     this.etapaAtual.set(3);
+  }
+
+  private sincronizarEnderecoInicialDoCliente(): void {
+    const valores = this.form.getRawValue();
+    const cepLimpo = somenteNumeros(valores.cep);
+    const ufNormalizada = valores.uf.trim().toUpperCase();
+
+    if (this.sessao.enderecosUsuario().length === 0) {
+      const criado = this.sessao.adicionarEndereco({
+        apelido: 'Endereço Principal',
+        cep: cepLimpo,
+        logradouro: valores.logradouro.trim(),
+        numero: valores.numero.trim(),
+        complemento: valores.complemento.trim(),
+        pontoReferencia: valores.pontoReferencia.trim() || null,
+        bairro: valores.bairro.trim(),
+        cidade: valores.cidade.trim(),
+        uf: ufNormalizada,
+        codigoIbge: this.codigoIbge(),
+        principal: true,
+      });
+      this.enderecoSelecionadoId.set(criado.id);
+    }
+
+    const cliente = this.sessao.cadastroCliente();
+    if (cliente && !cliente.endereco) {
+      this.clienteService
+        .alterar(cliente.id, {
+          nome: cliente.nome,
+          email: cliente.email,
+          cpf: cliente.cpf,
+          dataNascimento: cliente.dataNascimento,
+          genero: cliente.genero ?? '',
+          telefones: cliente.telefones,
+          endereco: {
+            cep: cepLimpo,
+            logradouro: valores.logradouro.trim(),
+            numero: valores.numero.trim(),
+            complemento: valores.complemento.trim(),
+            pontoReferencia: valores.pontoReferencia.trim() || null,
+            bairro: valores.bairro.trim(),
+            cidade: valores.cidade.trim(),
+            uf: ufNormalizada,
+            codigoIbge: this.codigoIbge(),
+          },
+          aceitaNovidades: cliente.aceitaNovidades,
+          ativo: true,
+        })
+        .subscribe({
+          next: (atualizado) => this.sessao.atualizarClienteVinculado(atualizado),
+          error: () => {
+            // PedidoServiceImpl também vincula o endereço ao confirmar o pedido
+          },
+        });
+    }
   }
 
   voltarParaEntrega(): void {
@@ -344,14 +574,49 @@ export class Pagamento implements OnInit {
   }
 
   confirmar(): void {
-    if (this.form.invalid || this.carrinho.itens().length === 0 || this.salvando()) {
+    if (this.form.invalid || !this.podeAvancarOuConfirmar() || this.salvando()) {
       this.form.markAllAsTouched();
-      this.notificacao.erro('Verifique os campos obrigatórios antes de confirmar o pedido.');
+      this.notificacao.erro('Verifique os campos obrigatórios antes de confirmar.');
       return;
     }
 
     const valores = this.form.getRawValue();
     const idFormaPagamento = valores.forma === 'pix' ? 1 : valores.forma === 'cartao' ? 2 : 3;
+
+    if (this.modoAssinatura()) {
+      const plano = this.planoAssinatura();
+      if (!plano) return;
+      this.salvando.set(true);
+      this.clubeService
+        .assinar({
+          plano: plano.id,
+          idFormaPagamento,
+          enderecoEntrega: {
+            cep: somenteNumeros(valores.cep),
+            logradouro: valores.logradouro.trim(),
+            numero: valores.numero.trim(),
+            complemento: valores.complemento.trim(),
+            pontoReferencia: valores.pontoReferencia.trim() || null,
+            bairro: valores.bairro.trim(),
+            cidade: valores.cidade.trim(),
+            uf: valores.uf.trim().toUpperCase(),
+            codigoIbge: this.codigoIbge(),
+          },
+        })
+        .subscribe({
+          next: (assinatura) => {
+            this.salvando.set(false);
+            this.assinaturaConcluida.set(assinatura);
+            this.notificacao.sucesso(`Parabéns! Sua assinatura ${assinatura.nomePlano} está ativa!`);
+          },
+          error: (erro: HttpErrorResponse) => {
+            this.salvando.set(false);
+            this.notificacao.erro(mensagemDaApi(erro, 'Não foi possível concluir a assinatura.'));
+          },
+        });
+      return;
+    }
+
     const idModalidadeFrete = this.modalidadeLogistica() === 'rodonaves' ? 1 : 2;
     const itensSnapshot = [...this.carrinho.itens()];
 
@@ -368,6 +633,7 @@ export class Pagamento implements OnInit {
           logradouro: valores.logradouro.trim(),
           numero: valores.numero.trim(),
           complemento: valores.complemento.trim() || null,
+          pontoReferencia: valores.pontoReferencia.trim() || null,
           bairro: valores.bairro.trim(),
           cidade: valores.cidade.trim(),
           uf: valores.uf.trim().toUpperCase(),
@@ -376,6 +642,7 @@ export class Pagamento implements OnInit {
         idFormaPagamento,
         idModalidadeFrete,
         parcelas: valores.forma === 'cartao' ? valores.parcelas : 1,
+        codigoCupom: this.cupomAtivo()?.codigo ?? null,
       })
       .subscribe({
         next: (pedido) => {

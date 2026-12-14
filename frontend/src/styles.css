@@ -24,6 +24,76 @@ body {
   background-color: #d4dfdc;
   color: #071714;
   font-family: 'DM Sans', 'Plus Jakarta Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Alto Contraste Acessível (máximo contraste, bordas reforçadas, sem transparências sutis) */
+html.fitwork-high-contrast,
+html.fitwork-high-contrast body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.fitwork-high-contrast .bg-surface,
+html.fitwork-high-contrast .fitwork-destaques-band,
+html.fitwork-high-contrast .fitwork-admin-main {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.fitwork-high-contrast .bg-surface-container-lowest,
+html.fitwork-high-contrast .bg-surface-container-lowest\/95,
+html.fitwork-high-contrast .bg-surface-container-low,
+html.fitwork-high-contrast .bg-surface-container-low\/60,
+html.fitwork-high-contrast .bg-surface-container-low\/70,
+html.fitwork-high-contrast .bg-surface-container,
+html.fitwork-high-contrast .bg-surface-container-high,
+html.fitwork-high-contrast .bg-white {
+  background-color: #050505 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html.fitwork-high-contrast .text-on-surface,
+html.fitwork-high-contrast .text-on-surface-variant,
+html.fitwork-high-contrast .text-\[\#191C1B\],
+html.fitwork-high-contrast .text-\[\#40493E\] {
+  color: #ffffff !important;
+}
+
+html.fitwork-high-contrast .text-primary,
+html.fitwork-high-contrast .text-primary-container,
+html.fitwork-high-contrast a:hover {
+  color: #ffeb3b !important;
+}
+
+html.fitwork-high-contrast .bg-primary,
+html.fitwork-high-contrast .bg-primary-container {
+  background-color: #ffeb3b !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+html.fitwork-high-contrast .bg-primary *,
+html.fitwork-high-contrast .bg-primary-container *,
+html.fitwork-high-contrast .text-on-primary {
+  color: #000000 !important;
+}
+
+html.fitwork-high-contrast input,
+html.fitwork-high-contrast select,
+html.fitwork-high-contrast textarea,
+html.fitwork-high-contrast .mat-mdc-input-element,
+html.fitwork-high-contrast .mat-mdc-floating-label,
+html.fitwork-high-contrast .mat-mdc-select-value-text {
+  color: #ffffff !important;
+}
+
+html.fitwork-high-contrast .mdc-notched-outline__leading,
+html.fitwork-high-contrast .mdc-notched-outline__notch,
+html.fitwork-high-contrast .mdc-notched-outline__trailing {
+  border-color: #ffffff !important;
+  border-width: 2px !important;
 }
 
 a {

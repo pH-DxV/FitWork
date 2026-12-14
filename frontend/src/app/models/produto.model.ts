@@ -46,4 +46,5 @@ export interface FiltroProduto {
   idCategoria?: number | null;
   idMarca?: number | null;
   ativo?: boolean | null;
+  vitrine?: boolean;
 }

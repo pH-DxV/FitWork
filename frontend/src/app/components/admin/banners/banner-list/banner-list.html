@@ -77,6 +77,50 @@
             </mat-form-field>
           </div>
 
+          <!-- Upload + Corte de Imagem do Banner (1440 x 360 px — 4:1) -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-[#191C1B]">Imagem do Banner (Upload com Corte 4:1)</p>
+                <p class="text-[11px] text-[#40493E]">
+                  Tamanho ideal sugerido: <strong>1440 × 360 px (proporção 4:1)</strong>.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  #inputBanner
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="hidden"
+                  (change)="selecionarArquivoBanner($event)"
+                />
+                <button
+                  type="button"
+                  (click)="inputBanner.click()"
+                  class="px-3.5 py-2 rounded-lg bg-[#2E7D32] hover:bg-[#006D2F] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-[16px]">crop</span>
+                  <span>{{ previewBanner() ? 'Trocar / Cortar' : 'Enviar & Cortar Imagem' }}</span>
+                </button>
+                @if (previewBanner()) {
+                  <button
+                    type="button"
+                    (click)="limparImagemBanner()"
+                    class="px-3 py-2 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-bold cursor-pointer"
+                  >
+                    Remover
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (previewBanner(); as img) {
+              <div class="w-full aspect-[4/1] rounded-xl overflow-hidden border border-slate-300 bg-white">
+                <img [src]="img" alt="Prévia do banner" class="w-full h-full object-cover" />
+              </div>
+            }
+          </div>
+
           <div class="flex items-center justify-between pt-3 border-t border-slate-200">
             <mat-slide-toggle formControlName="ativo">Banner ativo na loja</mat-slide-toggle>
 
@@ -129,4 +173,16 @@
       </div>
     }
   </div>
+
+  @if (arquivoParaCortar(); as arquivo) {
+    <app-image-cropper
+      [file]="arquivo"
+      [aspectRatio]="4"
+      [targetWidth]="1440"
+      [targetHeight]="360"
+      idealHint="Tamanho ideal sugerido: 1440 × 360 px (proporção 4:1)"
+      (confirmed)="aplicarCorteBanner($event)"
+      (cancelled)="arquivoParaCortar.set(null)"
+    />
+  }
 </div>

@@ -9,6 +9,7 @@ export interface BannerDestaque {
   tipoDestino: TipoDestinoBanner;
   parametroDestino: string | null;
   imagemUrl: string | null;
+  nomeImagem?: string | null;
   ordem: number;
   ativo: boolean;
 }
@@ -21,6 +22,7 @@ export interface BannerDestaqueRequest {
   tipoDestino: TipoDestinoBanner;
   parametroDestino: string | null;
   imagemUrl: string | null;
+  nomeImagem?: string | null;
   ordem: number;
   ativo: boolean;
 }

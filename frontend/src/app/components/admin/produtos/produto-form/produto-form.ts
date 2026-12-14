@@ -22,6 +22,7 @@ import { MarcaService } from '../../../../services/marca.service';
 import { ProdutoService } from '../../../../services/produto.service';
 import { SaborService } from '../../../../services/sabor.service';
 import { aplicarErrosDaApi, mensagemErro } from '../../../../shared/erros-formulario';
+import { ImageCropper } from '../../../../shared/image-cropper/image-cropper';
 import { NotificacaoService } from '../../../../shared/notificacao.service';
 import { Validadores } from '../../../../shared/validadores';
 
@@ -40,6 +41,7 @@ const TAMANHO_MAXIMO_IMAGEM = 5 * 1024 * 1024; // 5 MB
     MatButtonModule,
     MatIconModule,
     MatSlideToggleModule,
+    ImageCropper,
   ],
   templateUrl: './produto-form.html',
 })
@@ -67,6 +69,7 @@ export class ProdutoForm implements OnInit {
   possuiImagemPersistida = signal(false);
   removerImagemAoSalvar = signal(false);
   erroImagem = signal('');
+  arquivoParaCortar = signal<File | null>(null);
 
   tipos = signal<TipoProteina[]>([]);
   categorias = signal<Categoria[]>([]);
@@ -186,15 +189,22 @@ export class ProdutoForm implements OnInit {
       return;
     }
 
-    this.arquivoImagem.set(arquivo);
-    this.nomeImagemAtual.set(`${arquivo.name} (${(arquivo.size / 1024).toFixed(1)} KB)`);
-    this.removerImagemAoSalvar.set(false);
+    this.arquivoParaCortar.set(arquivo);
+    input.value = '';
+  }
 
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      this.previewImagem.set(typeof leitor.result === 'string' ? leitor.result : null);
-    };
-    leitor.readAsDataURL(arquivo);
+  aplicarCorteImagem(resultado: { file: File; previewUrl: string }): void {
+    this.arquivoParaCortar.set(null);
+    this.arquivoImagem.set(resultado.file);
+    this.previewImagem.set(resultado.previewUrl);
+    this.nomeImagemAtual.set(
+      `${resultado.file.name} (${(resultado.file.size / 1024).toFixed(1)} KB · 800×800)`,
+    );
+    this.removerImagemAoSalvar.set(false);
+  }
+
+  cancelarCorteImagem(): void {
+    this.arquivoParaCortar.set(null);
   }
 
   limparImagem(inputArquivo?: HTMLInputElement): void {

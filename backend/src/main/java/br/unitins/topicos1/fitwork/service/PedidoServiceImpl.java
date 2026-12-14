@@ -19,6 +19,7 @@ import br.unitins.topicos1.fitwork.exception.ResourceNotFoundException;
 import br.unitins.topicos1.fitwork.exception.ValidationException;
 import br.unitins.topicos1.fitwork.mapper.PedidoMapper;
 import br.unitins.topicos1.fitwork.model.Cliente;
+import br.unitins.topicos1.fitwork.model.Endereco;
 import br.unitins.topicos1.fitwork.model.FormaPagamento;
 import br.unitins.topicos1.fitwork.model.ItemPedido;
 import br.unitins.topicos1.fitwork.model.ModalidadeFrete;
@@ -48,6 +49,12 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     ProdutoRepository produtoRepository;
+
+    @Inject
+    MunicipioService municipioService;
+
+    @Inject
+    CupomService cupomService;
 
     @Override
     @Transactional
@@ -114,6 +121,7 @@ public class PedidoServiceImpl implements PedidoService {
                 : StatusPedido.AGUARDANDO_PAGAMENTO);
 
         aplicarEnderecoEntrega(pedido, dto.enderecoEntrega());
+        vincularEnderecoPrincipalSeAusente(cliente, dto.enderecoEntrega());
 
         List<ItemPedido> itens = new ArrayList<>();
         BigDecimal subtotal = BigDecimal.ZERO;
@@ -137,9 +145,27 @@ public class PedidoServiceImpl implements PedidoService {
             produto.setEstoque(produto.getEstoque() - itemDto.quantidade());
         }
 
-        BigDecimal desconto = formaPagamento == FormaPagamento.PIX
-                ? subtotal.multiply(TAXA_DESCONTO_PIX).setScale(2, RoundingMode.HALF_UP)
+        BigDecimal descontoCupom = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        CupomService.CalculoCupom calculoCupom = null;
+        if (dto.codigoCupom() != null && !dto.codigoCupom().isBlank() && cupomService != null) {
+            calculoCupom = cupomService.calcularParaPedido(
+                    dto.codigoCupom(),
+                    produtosPorId,
+                    quantidadePorProduto,
+                    subtotal.setScale(2, RoundingMode.HALF_UP));
+            if (calculoCupom != null) {
+                descontoCupom = calculoCupom.descontoAdicionalCupom();
+                pedido.setCodigoCupom(calculoCupom.cupom().getCodigo());
+                pedido.setPercentualCupom(calculoCupom.cupom().getPercentualDesconto());
+                pedido.setDescontoCupom(descontoCupom);
+            }
+        }
+
+        BigDecimal basePosCupom = subtotal.subtract(descontoCupom).max(BigDecimal.ZERO);
+        BigDecimal descontoPix = formaPagamento == FormaPagamento.PIX
+                ? basePosCupom.multiply(TAXA_DESCONTO_PIX).setScale(2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal desconto = descontoCupom.add(descontoPix).setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal valorFrete;
         if (modalidadeFrete == ModalidadeFrete.GOLLOG) {
@@ -150,7 +176,12 @@ public class PedidoServiceImpl implements PedidoService {
                     : VALOR_FRETE_PADRAO;
         }
 
-        BigDecimal valorTotal = subtotal.subtract(desconto).add(valorFrete).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal valorTotal = subtotal.subtract(desconto).max(BigDecimal.ZERO).add(valorFrete)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (calculoCupom != null && cupomService != null) {
+            cupomService.registrarUsoECashback(calculoCupom.cupom(), subtotal.subtract(desconto).max(BigDecimal.ZERO));
+        }
 
         pedido.setSubtotal(subtotal.setScale(2, RoundingMode.HALF_UP));
         pedido.setDesconto(desconto);
@@ -214,9 +245,31 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setEntregaLogradouro(endereco.logradouro().trim());
         pedido.setEntregaNumero(endereco.numero().trim());
         pedido.setEntregaComplemento(Textos.limparOuNulo(endereco.complemento()));
+        pedido.setEntregaPontoReferencia(Textos.limparOuNulo(endereco.pontoReferencia()));
         pedido.setEntregaBairro(endereco.bairro().trim());
         pedido.setEntregaCidade(endereco.cidade().trim());
         pedido.setEntregaUf(endereco.uf().trim().toUpperCase());
+    }
+
+    private void vincularEnderecoPrincipalSeAusente(Cliente cliente, EnderecoRequestDTO dto) {
+        if (cliente == null || cliente.getPessoa() == null || dto == null || municipioService == null) {
+            return;
+        }
+        if (cliente.getPessoa().getEndereco() != null) {
+            return;
+        }
+        Endereco endereco = new Endereco();
+        endereco.setCep(Textos.somenteDigitos(dto.cep()));
+        endereco.setLogradouro(dto.logradouro().trim());
+        endereco.setNumero(dto.numero().trim());
+        endereco.setComplemento(Textos.limparOuNulo(dto.complemento()));
+        endereco.setPontoReferencia(Textos.limparOuNulo(dto.pontoReferencia()));
+        endereco.setBairro(dto.bairro().trim());
+        endereco.setMunicipio(municipioService.buscarOuCriar(
+                dto.cidade().trim(),
+                dto.uf().trim().toUpperCase(),
+                dto.codigoIbge()));
+        cliente.getPessoa().setEndereco(endereco);
     }
 
     private String gerarNumeroPedido() {

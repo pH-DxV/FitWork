@@ -20,6 +20,7 @@ export class ProdutoService {
     if (filtro.idCategoria) params = params.set('idCategoria', filtro.idCategoria);
     if (filtro.idMarca) params = params.set('idMarca', filtro.idMarca);
     if (filtro.ativo !== undefined && filtro.ativo !== null) params = params.set('ativo', filtro.ativo);
+    if (filtro.vitrine) params = params.set('vitrine', 'true');
     return this.http.get<Pagina<Produto>>(this.url, { params });
   }
 

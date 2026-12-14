@@ -38,6 +38,20 @@ public record EnderecoRequestDTO(
     String uf,
 
     @Pattern(regexp = "\\d{7}", message = "O código IBGE deve conter 7 números.")
-    String codigoIbge
+    String codigoIbge,
+
+    @Length(max = 120, message = "O ponto de referência deve conter no máximo 120 caracteres.")
+    String pontoReferencia
 ) {
+    public EnderecoRequestDTO(
+            String cep,
+            String logradouro,
+            String numero,
+            String complemento,
+            String bairro,
+            String cidade,
+            String uf,
+            String codigoIbge) {
+        this(cep, logradouro, numero, complemento, bairro, cidade, uf, codigoIbge, null);
+    }
 }

@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -5,6 +6,8 @@ import { RouterLink } from '@angular/router';
 import { Cliente, Telefone } from '../../../models/cliente.model';
 import { CepService } from '../../../services/cep.service';
 import { ClienteService } from '../../../services/cliente.service';
+import { AssinaturaClube, ClubeService } from '../../../services/clube.service';
+import { ParceiroAdmin, ParceiroService } from '../../../services/parceiro.service';
 import { EnderecoSalvo, SessaoService } from '../../../services/sessao.service';
 import { aplicarErrosDaApi, mensagemErro } from '../../../shared/erros-formulario';
 import { formatarCep, formatarCpf, formatarNumeroTelefone, somenteNumeros } from '../../../shared/formatos';
@@ -14,7 +17,7 @@ import { Validadores } from '../../../shared/validadores';
 /** Tela dedicada para o usuário visualizar o resumo e editar seu próprio perfil. */
 @Component({
   selector: 'app-perfil',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
@@ -22,8 +25,13 @@ export class Perfil implements OnInit {
   private fb = inject(FormBuilder);
   private clienteService = inject(ClienteService);
   private cepService = inject(CepService);
+  private clubeService = inject(ClubeService);
+  private parceiroService = inject(ParceiroService);
   private notificacao = inject(NotificacaoService);
   sessao = inject(SessaoService);
+
+  assinaturaClube = signal<AssinaturaClube | null>(null);
+  parceria = signal<ParceiroAdmin | null>(null);
 
   salvando = signal(false);
   carregandoPerfil = signal(false);
@@ -40,6 +48,7 @@ export class Perfil implements OnInit {
     logradouro: ['', [Validators.required, Validators.maxLength(120)]],
     numero: ['', [Validators.required, Validators.maxLength(10)]],
     complemento: ['', Validators.maxLength(60)],
+    pontoReferencia: ['', Validators.maxLength(120)],
     bairro: ['', [Validators.required, Validators.maxLength(80)]],
     cidade: ['', [Validators.required, Validators.maxLength(80)]],
     uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
@@ -60,6 +69,7 @@ export class Perfil implements OnInit {
       logradouro: ['', [Validators.required, Validators.maxLength(120)]],
       numero: ['', [Validators.required, Validators.maxLength(10)]],
       complemento: ['', Validators.maxLength(60)],
+      pontoReferencia: ['', Validators.maxLength(120)],
       bairro: ['', [Validators.required, Validators.maxLength(80)]],
       cidade: ['', [Validators.required, Validators.maxLength(80)]],
       uf: ['', [Validators.required, Validators.pattern(/^[A-Za-z]{2}$/)]],
@@ -87,6 +97,7 @@ export class Perfil implements OnInit {
   }
 
   ngOnInit(): void {
+    this.carregarExtrasPerfil();
     const cliente = this.sessao.cadastroCliente();
     if (cliente) {
       this.preencherFormulario(cliente);
@@ -108,20 +119,33 @@ export class Perfil implements OnInit {
     }
   }
 
+  private carregarExtrasPerfil(): void {
+    if (!this.sessao.estaAutenticado()) return;
+    this.clubeService.minhaAssinatura().subscribe({
+      next: (sub) => this.assinaturaClube.set(sub),
+      error: () => {},
+    });
+    this.parceiroService.minhaParceria().subscribe({
+      next: (p) => this.parceria.set(p),
+      error: () => {},
+    });
+  }
+
   private preencherFormulario(cliente: Cliente): void {
-    this.codigoIbge.set(cliente.endereco.municipio?.codigoIbge ?? null);
+    this.codigoIbge.set(cliente.endereco?.municipio?.codigoIbge ?? null);
     this.form.patchValue({
       nome: cliente.nome,
       email: cliente.email,
       aceitaNovidades: cliente.aceitaNovidades,
       endereco: {
-        cep: formatarCep(cliente.endereco.cep),
-        logradouro: cliente.endereco.logradouro,
-        numero: cliente.endereco.numero,
-        complemento: cliente.endereco.complemento ?? '',
-        bairro: cliente.endereco.bairro,
-        cidade: cliente.endereco.municipio?.nome ?? '',
-        uf: cliente.endereco.municipio?.estado?.sigla ?? '',
+        cep: cliente.endereco ? formatarCep(cliente.endereco.cep) : '',
+        logradouro: cliente.endereco?.logradouro ?? '',
+        numero: cliente.endereco?.numero ?? '',
+        complemento: cliente.endereco?.complemento ?? '',
+        pontoReferencia: cliente.endereco?.pontoReferencia ?? '',
+        bairro: cliente.endereco?.bairro ?? '',
+        cidade: cliente.endereco?.municipio?.nome ?? '',
+        uf: cliente.endereco?.municipio?.estado?.sigla ?? '',
       },
     });
     this.telefones.clear();
@@ -177,7 +201,42 @@ export class Perfil implements OnInit {
     if (principal) {
       return `${principal.cidade} / ${principal.uf}`;
     }
-    return `${cliente.endereco.municipio?.nome ?? ''} / ${cliente.endereco.municipio?.estado?.sigla ?? ''}`;
+    if (cliente.endereco?.municipio) {
+      return `${cliente.endereco.municipio.nome} / ${cliente.endereco.municipio.estado?.sigla ?? ''}`;
+    }
+    return 'Não informado';
+  }
+
+  pontoReferenciaResumo(cliente: Cliente): string | null {
+    const principal = this.sessao.enderecosUsuario().find((e) => e.principal);
+    if (principal?.pontoReferencia) return principal.pontoReferencia;
+    return cliente.endereco?.pontoReferencia ?? null;
+  }
+
+  estiloSeloClube(plano?: string | null): string {
+    switch ((plano ?? '').toUpperCase()) {
+      case 'ELITE':
+        return 'bg-gradient-to-br from-[#090d16] via-[#052c26] to-[#065f46] text-[#fde68a] border-[#fbbf24]';
+      case 'PRO':
+        return 'bg-gradient-to-br from-[#032212] via-[#064e3b] to-[#0f766e] text-[#6ee7b7] border-[#34d399]';
+      case 'PLUS':
+        return 'bg-gradient-to-br from-[#063730] to-[#0d5c4b] text-[#ccfbf1] border-[#5eead4]';
+      default:
+        return 'bg-gradient-to-br from-[#0b3d24] to-[#14532d] text-[#dcfce7] border-[#86efac]';
+    }
+  }
+
+  iconeSeloClube(plano?: string | null): string {
+    switch ((plano ?? '').toUpperCase()) {
+      case 'ELITE':
+        return 'diamond';
+      case 'PRO':
+        return 'military_tech';
+      case 'PLUS':
+        return 'stars';
+      default:
+        return 'verified';
+    }
   }
 
   entrarModoEdicao(): void {
@@ -201,6 +260,7 @@ export class Perfil implements OnInit {
       logradouro: end.logradouro,
       numero: end.numero,
       complemento: end.complemento ?? '',
+      pontoReferencia: end.pontoReferencia ?? '',
       bairro: end.bairro,
       cidade: end.cidade,
       uf: end.uf,
@@ -242,6 +302,7 @@ export class Perfil implements OnInit {
       logradouro: v.logradouro.trim(),
       numero: v.numero.trim(),
       complemento: v.complemento.trim(),
+      pontoReferencia: v.pontoReferencia.trim() || null,
       bairro: v.bairro.trim(),
       cidade: v.cidade.trim(),
       uf: v.uf.trim().toUpperCase(),
@@ -254,6 +315,7 @@ export class Perfil implements OnInit {
       logradouro: '',
       numero: '',
       complemento: '',
+      pontoReferencia: '',
       bairro: '',
       cidade: '',
       uf: '',
@@ -326,6 +388,7 @@ export class Perfil implements OnInit {
           logradouro: end.logradouro.trim(),
           numero: end.numero.trim(),
           complemento: end.complemento.trim(),
+          pontoReferencia: end.pontoReferencia.trim() || null,
           bairro: end.bairro.trim(),
           cidade: end.cidade.trim(),
           uf: end.uf.trim().toUpperCase(),

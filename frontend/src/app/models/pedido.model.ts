@@ -9,6 +9,7 @@ export interface EnderecoEntregaRequest {
   logradouro: string;
   numero: string;
   complemento: string | null;
+  pontoReferencia?: string | null;
   bairro: string;
   cidade: string;
   uf: string;
@@ -21,6 +22,7 @@ export interface PedidoRequest {
   idFormaPagamento: number;
   idModalidadeFrete: number;
   parcelas: number;
+  codigoCupom?: string | null;
 }
 
 export interface EnumOption {
@@ -56,8 +58,12 @@ export interface PedidoResponse {
   entregaLogradouro: string;
   entregaNumero: string;
   entregaComplemento: string | null;
+  entregaPontoReferencia?: string | null;
   entregaBairro: string;
   entregaCidade: string;
   entregaUf: string;
+  codigoCupom?: string | null;
+  percentualCupom?: number | null;
+  descontoCupom?: number | null;
   itens: ItemPedidoResponse[];
 }

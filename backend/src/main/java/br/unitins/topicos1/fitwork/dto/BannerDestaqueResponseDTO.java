@@ -11,10 +11,14 @@ public record BannerDestaqueResponseDTO(
     String tipoDestino,
     String parametroDestino,
     String imagemUrl,
+    String nomeImagem,
     Integer ordem,
     boolean ativo
 ) {
     public static BannerDestaqueResponseDTO valueOf(BannerDestaque banner) {
+        String urlEfetiva = (banner.getImagemKey() != null && !banner.getImagemKey().isBlank())
+                ? "/banners/" + banner.getId() + "/imagem"
+                : banner.getImagemUrl();
         return new BannerDestaqueResponseDTO(
             banner.getId(),
             banner.getEtiqueta(),
@@ -23,7 +27,8 @@ public record BannerDestaqueResponseDTO(
             banner.getCtaTexto(),
             banner.getTipoDestino(),
             banner.getParametroDestino(),
-            banner.getImagemUrl(),
+            urlEfetiva,
+            banner.getImagemNome(),
             banner.getOrdem(),
             banner.isAtivo()
         );

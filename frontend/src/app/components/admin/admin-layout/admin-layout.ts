@@ -79,9 +79,11 @@ export class AdminLayout {
   menuCadastrosAntes: ItemMenu[] = [
     { rota: '/admin/categorias', rotulo: 'Categorias', icone: 'category' },
     { rota: '/admin/clientes', rotulo: 'Clientes', icone: 'group' },
+    { rota: '/admin/cupons', rotulo: 'Cupons', icone: 'sell' },
     { rota: '/admin/estoque', rotulo: 'Estoque & Lotes', icone: 'inventory' },
     { rota: '/admin/fornecedores', rotulo: 'Fornecedores', icone: 'local_shipping' },
     { rota: '/admin/marcas', rotulo: 'Marcas', icone: 'verified' },
+    { rota: '/admin/parceiros', rotulo: 'Parceiros', icone: 'handshake' },
   ];
 
   menuPersonalizacao: ItemMenu[] = [

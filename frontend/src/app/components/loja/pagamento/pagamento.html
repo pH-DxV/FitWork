@@ -1,5 +1,37 @@
 <div class="max-w-[1440px] mx-auto px-space-md md:px-space-xl py-space-lg flex flex-col gap-space-xl">
-  @if (pedidoConcluido(); as numeroPedido) {
+  @if (assinaturaConcluida(); as sub) {
+    <section class="rounded-3xl bg-gradient-to-br from-[#032212] via-[#052c26] to-[#09453a] text-white p-8 md:p-12 shadow-2xl flex flex-col items-center text-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-[#6ee7b7]/20 border border-[#6ee7b7]/50 text-[#6ee7b7] flex items-center justify-center">
+        <span class="material-symbols-outlined text-[36px]">workspace_premium</span>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-[#6ee7b7] text-[#032212] font-label-sm text-xs uppercase tracking-wider font-extrabold">
+        Assinatura Ativa · {{ sub.nomePlano }}
+      </span>
+      <h1 class="font-headline-lg text-2xl sm:text-4xl font-extrabold">
+        Bem-vindo(a) ao Clube FitWork!
+      </h1>
+      <p class="font-body-md text-white/85 max-w-xl">
+        Seu pacote mensal <strong>{{ sub.nomePlano }}</strong> ({{ sub.valorMensal | currency: 'BRL' }}/mês) foi confirmado para entrega em
+        <strong>{{ sub.entregaLogradouro }}, {{ sub.entregaNumero }} — {{ sub.entregaCidade }}/{{ sub.entregaUf }}</strong>.
+        Seu Selo Oficial de Assinante já está liberado no seu perfil!
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          routerLink="/usuario/perfil"
+          class="px-6 py-3 rounded-xl bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212] font-title-sm text-sm font-extrabold inline-flex items-center gap-2"
+        >
+          <span class="material-symbols-outlined text-[18px]">military_tech</span>
+          <span>Ver Meu Selo no Perfil</span>
+        </a>
+        <a
+          routerLink="/"
+          class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-title-sm text-sm font-bold"
+        >
+          Voltar para a Loja
+        </a>
+      </div>
+    </section>
+  } @else if (pedidoConcluido(); as numeroPedido) {
     <!-- ETAPA 4: CONFIRMAÇÃO E STATUS DA ENTREGA -->
     <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -301,8 +333,33 @@
     >
       <div class="lg:col-span-8 flex flex-col gap-space-lg">
         @if (etapaAtual() === 2) {
-          <!-- REVISÃO DOS ITENS -->
-          @if (carrinho.itens().length > 0) {
+          <!-- REVISÃO DO PLANO DO CLUBE OU DOS ITENS -->
+          @if (modoAssinatura() && planoAssinatura(); as planoSub) {
+            <section class="bg-surface-container-lowest rounded-2xl border-2 border-primary p-space-lg shadow-sm flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-primary text-[26px]">workspace_premium</span>
+                  <div>
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-primary block">Assinatura Clube FitWork</span>
+                    <h2 class="font-title-lg text-lg text-on-surface font-extrabold">
+                      Plano {{ planoSub.nome }} · {{ planoSub.valorMensal | currency: 'BRL' }}/mês
+                    </h2>
+                  </div>
+                </div>
+                <a routerLink="/loja/clube" class="text-xs font-bold text-primary hover:underline">
+                  Trocar plano
+                </a>
+              </div>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-on-surface-variant pt-2 border-t border-outline-variant/20">
+                @for (b of planoSub.beneficios; track b) {
+                  <li class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-primary">check_circle</span>
+                    <span>{{ b }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          } @else if (carrinho.itens().length > 0) {
             <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm flex flex-col gap-space-md">
               <div class="flex items-center justify-between pb-space-xs border-b border-outline-variant/20">
                 <h2 class="font-title-lg text-title-lg text-on-surface font-bold">
@@ -379,6 +436,11 @@
                   </button>
                 }
               </div>
+            } @else {
+              <div class="p-3.5 rounded-xl bg-surface-container-low/70 border border-outline-variant/30 flex items-center gap-2.5 font-body-sm text-xs text-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+                <span>Informe abaixo o endereço onde deseja receber seus produtos. Ele ficará salvo para suas próximas compras.</span>
+              </div>
             }
 
             @if (avisoCep()) {
@@ -428,6 +490,16 @@
                 <input matInput formControlName="complemento" />
               </mat-form-field>
 
+              <mat-form-field appearance="outline" class="c4">
+                <mat-label>Ponto de referência (opcional)</mat-label>
+                <input
+                  matInput
+                  formControlName="pontoReferencia"
+                  maxlength="120"
+                  placeholder="Ex.: Próximo à praça central, portão cinza..."
+                />
+              </mat-form-field>
+
               <mat-form-field appearance="outline" class="c2">
                 <mat-label>Bairro</mat-label>
                 <input matInput formControlName="bairro" />
@@ -442,7 +514,11 @@
 
               <mat-form-field appearance="outline" class="c1">
                 <mat-label>Estado (UF)</mat-label>
-                <input matInput formControlName="uf" maxlength="2" />
+                <mat-select formControlName="uf">
+                  @for (sigla of ufsBrasil; track sigla) {
+                    <mat-option [value]="sigla">{{ sigla }}</mat-option>
+                  }
+                </mat-select>
                 <mat-error>{{ mensagemErro('uf') }}</mat-error>
               </mat-form-field>
             </div>
@@ -652,19 +728,79 @@
       <aside class="lg:col-span-4 flex flex-col gap-space-md lg:sticky lg:top-24">
         <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-xl shadow-md flex flex-col gap-space-md">
           <div class="flex items-center justify-between pb-space-sm border-b border-outline-variant/25">
-            <h2 class="font-title-lg text-title-lg text-on-surface font-bold">Resumo do Pedido</h2>
+            <h2 class="font-title-lg text-title-lg text-on-surface font-bold">
+              {{ modoAssinatura() ? 'Resumo da Assinatura' : 'Resumo do Pedido' }}
+            </h2>
             <span class="px-2.5 py-0.5 rounded-full bg-[#cfe3d7] text-[#062817] font-label-sm text-label-sm font-bold">
-              {{ carrinho.quantidadeTotal() }} un
+              {{ modoAssinatura() ? (planoAssinatura()?.nome ?? 'Clube') : carrinho.quantidadeTotal() + ' un' }}
             </span>
           </div>
 
+          <!-- CAMPO DE CUPOM DE DESCONTO (máx. 20 caracteres, não-cumulativo, maior % prevalece) -->
+          @if (!modoAssinatura()) {
+            <div class="flex flex-col gap-2 pb-3 border-b border-outline-variant/25">
+              <label class="font-label-sm text-[11px] uppercase tracking-wider font-bold text-on-surface-variant">
+                Cupom de Desconto
+              </label>
+              @if (cupomAtivo(); as cupom) {
+                <div class="p-3 rounded-xl bg-[#cfe3d7]/70 border border-[#0b3d24]/30 flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 font-mono text-xs font-extrabold text-[#062817]">
+                      <span class="material-symbols-outlined text-[16px]">sell</span>
+                      <span>{{ cupom.codigo }} ({{ cupom.percentualDesconto }}%)</span>
+                    </span>
+                    <button
+                      type="button"
+                      (click)="removerCupom()"
+                      class="text-[11px] font-bold text-red-700 hover:underline cursor-pointer"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                  <span class="text-[11px] text-[#062817]/90 leading-snug">
+                    {{ cupom.mensagem }}
+                  </span>
+                </div>
+              } @else {
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    maxlength="20"
+                    [value]="codigoCupomInput()"
+                    (input)="atualizarInputCupom($any($event.target).value)"
+                    (keydown.enter)="$event.preventDefault(); aplicarCupom()"
+                    placeholder="Ex.: DANIELFAG15"
+                    class="flex-1 min-w-0 h-10 px-3 text-xs font-mono uppercase rounded-xl bg-surface-container-low/50 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
+                  />
+                  <button
+                    type="button"
+                    (click)="aplicarCupom()"
+                    [disabled]="validandoCupom() || carrinho.itens().length === 0"
+                    class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    {{ validandoCupom() ? '...' : 'Aplicar' }}
+                  </button>
+                </div>
+                @if (erroCupom()) {
+                  <span class="text-[11px] text-error font-semibold">{{ erroCupom() }}</span>
+                }
+              }
+            </div>
+          }
+
           <div class="flex flex-col gap-3 font-body-md text-body-md">
             <div class="flex justify-between text-on-surface-variant">
-              <span>Produtos ({{ carrinho.quantidadeTotal() }} itens)</span>
-              <strong class="text-on-surface">{{ carrinho.subtotal() | currency: 'BRL' }}</strong>
+              <span>{{ modoAssinatura() ? 'Mensalidade do Plano' : 'Produtos (' + carrinho.quantidadeTotal() + ' itens)' }}</span>
+              <strong class="text-on-surface">{{ subtotalExibido() | currency: 'BRL' }}</strong>
             </div>
+            @if (descontoCupom() > 0) {
+              <div class="flex justify-between text-primary">
+                <span>Economia do Cupom ({{ cupomAtivo()?.codigo }})</span>
+                <strong>- {{ descontoCupom() | currency: 'BRL' }}</strong>
+              </div>
+            }
             <div class="flex justify-between text-on-surface-variant">
-              <span>Frete ({{ modalidadeLogistica() === 'gollog' ? 'Expresso' : 'Padrão' }})</span>
+              <span>{{ modoAssinatura() ? 'Entrega da Box Mensal' : 'Frete (' + (modalidadeLogistica() === 'gollog' ? 'Expresso' : 'Padrão') + ')' }}</span>
               <strong class="text-on-surface">
                 {{ custoLogistica() === 0 ? 'Grátis' : (custoLogistica() | currency: 'BRL') }}
               </strong>
@@ -680,7 +816,11 @@
           <div class="pt-space-md border-t border-outline-variant/30 flex items-baseline justify-between">
             <span class="font-title-md text-title-md text-on-surface font-bold">Total</span>
             <span class="font-headline-md text-headline-md text-primary font-extrabold">
-              {{ (etapaAtual() === 3 ? totalFinal() : carrinho.subtotal() + custoLogistica()) | currency: 'BRL' }}
+              {{
+                (etapaAtual() === 3
+                  ? totalFinal()
+                  : subtotalExibido() - descontoCupom() + custoLogistica()) | currency: 'BRL'
+              }}
             </span>
           </div>
 
@@ -688,11 +828,17 @@
             <div class="flex flex-col gap-2.5">
               <button
                 type="submit"
-                [disabled]="carrinho.itens().length === 0 || salvando()"
+                [disabled]="!podeAvancarOuConfirmar() || salvando()"
                 class="w-full h-12 rounded-xl bg-primary-container hover:bg-primary disabled:opacity-50 text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span class="material-symbols-outlined text-[20px]">check_circle</span>
-                <span>{{ salvando() ? 'Confirmando...' : 'Confirmar Pedido' }}</span>
+                <span>{{
+                  salvando()
+                    ? 'Confirmando...'
+                    : modoAssinatura()
+                      ? 'Confirmar Assinatura'
+                      : 'Confirmar Pedido'
+                }}</span>
               </button>
               <button
                 type="button"
@@ -707,7 +853,7 @@
             <button
               type="button"
               (click)="avancarParaPagamento()"
-              [disabled]="carrinho.itens().length === 0"
+              [disabled]="!podeAvancarOuConfirmar()"
               class="w-full h-12 rounded-xl bg-primary-container hover:bg-primary disabled:opacity-50 text-on-primary font-title-md text-title-md font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Continuar para Pagamento</span>
@@ -758,6 +904,10 @@
           <mat-form-field appearance="outline">
             <mat-label>Complemento</mat-label>
             <input matInput formControlName="complemento" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="sm:col-span-2">
+            <mat-label>Ponto de referência (opcional)</mat-label>
+            <input matInput formControlName="pontoReferencia" maxlength="120" />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Cidade</mat-label>

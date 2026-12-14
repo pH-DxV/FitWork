@@ -1,0 +1,289 @@
+<div class="space-y-6">
+  <!-- Cabeçalho -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <nav class="flex items-center gap-1.5 text-xs font-medium text-[#40493E] mb-1">
+        <a routerLink="/admin/painel" class="hover:text-[#006D2F]">Admin</a>
+        <span class="material-symbols-outlined text-xs">chevron_right</span>
+        <span class="text-[#191C1B] font-semibold">Parceiros &amp; Solicitações</span>
+      </nav>
+      <h1 class="font-headline text-2xl font-extrabold text-[#191C1B] tracking-tight">
+        Parceiros &amp; Solicitações
+      </h1>
+      <p class="text-xs text-[#40493E] mt-0.5">
+        Aprove solicitações do Instagram, gere cupons exclusivos e acompanhe cashback e metas de brindes.
+      </p>
+    </div>
+
+    <a
+      routerLink="/admin/cupons"
+      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-[#2E7D32] hover:bg-[#006D2F] shadow-xs self-start"
+    >
+      <span class="material-symbols-outlined text-base">sell</span>
+      <span>Gerenciar Todos os Cupons</span>
+    </a>
+  </div>
+
+  <!-- Abas de Status -->
+  <div class="bg-white rounded-xl border border-slate-200/80 p-3 flex flex-wrap items-center gap-2 shadow-xs">
+    <button
+      type="button"
+      (click)="filtroStatus.set('')"
+      class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+      [class]="filtroStatus() === '' ? 'bg-[#0f172a] text-white' : 'bg-slate-100 text-[#191C1B] hover:bg-slate-200'"
+    >
+      Todos ({{ parceiros().length }})
+    </button>
+    <button
+      type="button"
+      (click)="filtroStatus.set('PENDENTE')"
+      class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+      [class]="filtroStatus() === 'PENDENTE' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'"
+    >
+      Pendentes ({{ contagemPendentes() }})
+    </button>
+    <button
+      type="button"
+      (click)="filtroStatus.set('APROVADO')"
+      class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+      [class]="filtroStatus() === 'APROVADO' ? 'bg-[#2E7D32] text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'"
+    >
+      Aprovados ({{ contagemAprovados() }})
+    </button>
+    <button
+      type="button"
+      (click)="filtroStatus.set('REJEITADO')"
+      class="px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+      [class]="filtroStatus() === 'REJEITADO' ? 'bg-red-700 text-white' : 'bg-red-50 text-red-700 hover:bg-red-100'"
+    >
+      Rejeitados
+    </button>
+  </div>
+
+  @if (carregando()) {
+    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-[#40493E]">
+      Carregando parceiros...
+    </div>
+  } @else if (parceirosFiltrados().length === 0) {
+    <div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-[#40493E]">
+      Nenhum parceiro encontrado neste filtro.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      @for (p of parceirosFiltrados(); track p.id) {
+        <article class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-bold text-base text-[#191C1B]">{{ p.nome }}</h2>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                    [class]="
+                      p.status === 'APROVADO'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : p.status === 'PENDENTE'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-red-100 text-red-800'
+                    "
+                  >
+                    {{ p.status }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
+                    {{ p.categoria }}
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-[#40493E] mt-1">
+                  <a
+                    [href]="p.urlInstagram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-bold text-[#006D2F] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>{{ p.instagram }}</span>
+                    <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                  </a>
+                  @if (p.faixaSeguidores) {
+                    <span>· {{ p.faixaSeguidores }}</span>
+                  }
+                  <span>· {{ p.email }}</span>
+                </div>
+              </div>
+            </div>
+
+            @if (p.motivacao) {
+              <p class="text-xs text-[#40493E] bg-[#F8FAF8] p-3 rounded-xl border border-slate-200/70 leading-relaxed">
+                "{{ p.motivacao }}"
+              </p>
+            }
+
+            <!-- Métricas de Cupom, Cashback e Metas de Brindes -->
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="text-[10px] uppercase font-bold text-[#40493E] block">Cupom / Usos</span>
+                @if (p.codigoCupom) {
+                  <strong class="font-mono text-[#006D2F]">{{ p.codigoCupom }} ({{ p.percentualCupom }}%)</strong>
+                  <span class="block text-[11px] text-[#40493E]">{{ p.usosCupom }} uso(s)</span>
+                } @else {
+                  <strong class="text-slate-500">Sem cupom</strong>
+                  @if (p.sugestaoCupom) {
+                    <span class="block text-[10px] text-[#40493E]">Sugestão: {{ p.sugestaoCupom }}</span>
+                  }
+                }
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="text-[10px] uppercase font-bold text-[#40493E] block">Cashback (5%)</span>
+                <strong class="text-sm text-[#191C1B]">{{ p.saldoCashback | currency: 'BRL' }}</strong>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="text-[10px] uppercase font-bold text-[#40493E] block">Metas Brindes</span>
+                <strong class="text-[#191C1B]">{{ p.metasDesbloqueadas }}/3 marcos</strong>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span class="text-[10px] text-[#40493E]">Entregues: {{ p.brindesEntregues }}</span>
+                  <button
+                    type="button"
+                    (click)="ajustarBrindes(p, 1)"
+                    class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold cursor-pointer"
+                    title="Registrar brinde entregue"
+                  >
+                    +1
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              @if (p.status !== 'APROVADO') {
+                <button
+                  type="button"
+                  (click)="alterarStatus(p, 'APROVADO')"
+                  [disabled]="processandoId() === p.id"
+                  class="px-3 py-1.5 rounded-lg bg-[#2E7D32] hover:bg-[#006D2F] text-white text-xs font-bold cursor-pointer"
+                >
+                  Aprovar Parceiro
+                </button>
+              }
+              @if (p.status !== 'REJEITADO') {
+                <button
+                  type="button"
+                  (click)="alterarStatus(p, 'REJEITADO')"
+                  [disabled]="processandoId() === p.id"
+                  class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer"
+                >
+                  Rejeitar
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              (click)="abrirModalCupom(p)"
+              class="px-3.5 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[15px]">sell</span>
+              <span>{{ p.codigoCupom ? 'Gerenciar Cupom' : 'Gerar Cupom' }}</span>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Modal Gerar/Vincular Cupom do Parceiro -->
+  @if (parceiroModalCupom(); as parc) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-[#0f172a] text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-extrabold">Cupom de {{ parc.nome }}</h3>
+            <p class="text-[11px] text-slate-300">{{ parc.instagram }} · Padrão único até 20 caracteres</p>
+          </div>
+          <button
+            type="button"
+            (click)="parceiroModalCupom.set(null)"
+            class="p-1 rounded-lg text-slate-300 hover:text-white cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <form [formGroup]="formCupom" (ngSubmit)="salvarCupomParceiro()" class="p-5 flex flex-col gap-3.5">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Percentual de desconto (%) *</label>
+            <input
+              type="number"
+              formControlName="percentualDesconto"
+              min="1"
+              max="50"
+              class="w-full h-10 px-3 text-sm rounded-lg border border-slate-300"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-[#191C1B]">Código do cupom (máx. 20)</label>
+              <button
+                type="button"
+                (click)="sugerirCodigoAutomatico()"
+                class="text-[11px] font-bold text-[#006D2F] hover:underline cursor-pointer"
+              >
+                Gerar padrão automático
+              </button>
+            </div>
+            <input
+              type="text"
+              formControlName="codigoPersonalizado"
+              maxlength="20"
+              placeholder="Deixe vazio para gerar automático"
+              class="w-full h-10 px-3 text-sm font-mono uppercase rounded-lg border border-slate-300"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-bold text-[#191C1B]">Limite de usos</label>
+              <input
+                type="number"
+                formControlName="limiteUsosTotal"
+                min="1"
+                class="w-full h-10 px-3 text-sm rounded-lg border border-slate-300"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-bold text-[#191C1B]">Pedido mínimo (R$)</label>
+              <input
+                type="number"
+                formControlName="valorMinimoPedido"
+                min="0"
+                class="w-full h-10 px-3 text-sm rounded-lg border border-slate-300"
+              />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button
+              type="button"
+              (click)="parceiroModalCupom.set(null)"
+              class="px-4 py-2 rounded-lg text-xs font-bold text-[#40493E] border border-slate-300 cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              [disabled]="gerandoCupom()"
+              class="px-5 py-2 rounded-lg text-xs font-bold text-white bg-[#2E7D32] hover:bg-[#006D2F] cursor-pointer disabled:opacity-50"
+            >
+              {{ gerandoCupom() ? 'Salvando...' : 'Salvar & Ativar Cupom' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

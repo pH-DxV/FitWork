@@ -9,6 +9,11 @@ import { AvisoService } from '../../../services/aviso.service';
 import { BannerService } from '../../../services/banner.service';
 import { CarrinhoService } from '../../../services/carrinho.service';
 import { MarcaService } from '../../../services/marca.service';
+import {
+  CategoriaParceiro,
+  ParceiroPublico,
+  ParceiroService,
+} from '../../../services/parceiro.service';
 import { ProdutoService } from '../../../services/produto.service';
 import { NotificacaoService } from '../../../shared/notificacao.service';
 
@@ -214,6 +219,7 @@ export class LojaHome implements OnInit, OnDestroy {
   private bannerService = inject(BannerService);
   private produtoService = inject(ProdutoService);
   private marcaService = inject(MarcaService);
+  private parceiroService = inject(ParceiroService);
   private carrinho = inject(CarrinhoService);
   private notificacao = inject(NotificacaoService);
 
@@ -250,6 +256,22 @@ export class LojaHome implements OnInit, OnDestroy {
   marcas = signal<Marca[]>([]);
   planos = PLANOS_ASSINATURA;
 
+  parceiros = signal<ParceiroPublico[]>([]);
+  abaParceiros = signal<'TODOS' | CategoriaParceiro>('TODOS');
+  mostrarTodosParceiros = signal(false);
+
+  parceirosFiltrados = computed(() => {
+    const aba = this.abaParceiros();
+    const lista = this.parceiros();
+    if (aba === 'TODOS') return lista;
+    return lista.filter((p) => p.categoria === aba);
+  });
+
+  parceirosVisiveis = computed(() => {
+    const lista = this.parceirosFiltrados();
+    return this.mostrarTodosParceiros() ? lista : lista.slice(0, 4);
+  });
+
   private timerAviso: ReturnType<typeof setInterval> | null = null;
   private timerBanner: ReturnType<typeof setInterval> | null = null;
 
@@ -258,6 +280,7 @@ export class LojaHome implements OnInit, OnDestroy {
     this.carregarBanners();
     this.carregarDestaques();
     this.carregarMarcas();
+    this.carregarParceiros();
   }
 
   ngOnDestroy(): void {
@@ -374,9 +397,9 @@ export class LojaHome implements OnInit, OnDestroy {
 
   carregarDestaques(): void {
     this.carregandoProdutos.set(true);
-    this.produtoService.listar({ ativo: true }, 0, 32).subscribe({
+    this.produtoService.listar({ ativo: true, vitrine: true }, 0, 32).subscribe({
       next: (pagina) => {
-        this.produtosDestaque.set(pagina.items.slice(0, 32));
+        this.produtosDestaque.set(pagina.items.filter((p) => p.estoque > 0).slice(0, 32));
         this.paginaVitrine.set(0);
         this.carregandoProdutos.set(false);
       },
@@ -399,6 +422,18 @@ export class LojaHome implements OnInit, OnDestroy {
       next: (lista) => this.marcas.set(lista.filter((m) => m.ativa)),
       error: () => {},
     });
+  }
+
+  carregarParceiros(): void {
+    this.parceiroService.listarPublicos().subscribe({
+      next: (lista) => this.parceiros.set(lista),
+      error: () => {},
+    });
+  }
+
+  selecionarAbaParceiros(aba: 'TODOS' | CategoriaParceiro): void {
+    this.abaParceiros.set(aba);
+    this.mostrarTodosParceiros.set(false);
   }
 
   rolarMarcas(direcao: -1 | 1): void {
@@ -428,9 +463,9 @@ export class LojaHome implements OnInit, OnDestroy {
   }
 
   assinarPlano(plano: PlanoAssinatura): void {
-    this.notificacao.sucesso(
-      `Plano ${plano.nome} (R$ ${plano.preco.toFixed(2).replace('.', ',')}/mês) selecionado! Em breve nossa equipe finalizará sua adesão ao Clube FitWork.`,
-    );
+    this.router.navigate(['/loja/clube'], {
+      queryParams: { plano: plano.id.toUpperCase() },
+    });
   }
 
   urlImagem(produto: Produto): string | null {
@@ -438,16 +473,17 @@ export class LojaHome implements OnInit, OnDestroy {
   }
 
   urlBanner(banner: BannerDestaque): string {
-    if (banner.imagemUrl) return banner.imagemUrl;
+    let fallback = '/assets/banners/banner-mais-vendidos.jpg';
     switch (banner.tipoDestino) {
       case 'PROMOCAO':
       case 'KIT':
-        return '/assets/banners/banner-promocoes.jpg';
+        fallback = '/assets/banners/banner-promocoes.jpg';
+        break;
       case 'OBJETIVO':
-        return '/assets/banners/banner-vegano.jpg';
-      default:
-        return '/assets/banners/banner-mais-vendidos.jpg';
+        fallback = '/assets/banners/banner-vegano.jpg';
+        break;
     }
+    return this.bannerService.resolverUrlImagem(banner, fallback);
   }
 
   urlMarca(marca: Marca): string {

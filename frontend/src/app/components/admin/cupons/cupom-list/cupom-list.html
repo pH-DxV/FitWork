@@ -1,0 +1,201 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <nav class="flex items-center gap-1.5 text-xs font-medium text-[#40493E] mb-1">
+        <a routerLink="/admin/painel" class="hover:text-[#006D2F]">Admin</a>
+        <span class="material-symbols-outlined text-xs">chevron_right</span>
+        <span class="text-[#191C1B] font-semibold">Cupons de Desconto</span>
+      </nav>
+      <h1 class="font-headline text-2xl font-extrabold text-[#191C1B] tracking-tight">
+        Cupons de Desconto
+      </h1>
+      <p class="text-xs text-[#40493E] mt-0.5">
+        Gerencie cupons da loja e de parceiros (regra automática: maior percentual prevalece, 1 por pedido).
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="abrirNovo()"
+      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold text-white bg-[#2E7D32] hover:bg-[#006D2F] shadow-xs self-start cursor-pointer"
+    >
+      <span class="material-symbols-outlined text-base">add</span>
+      <span>Novo Cupom</span>
+    </button>
+  </div>
+
+  @if (carregando()) {
+    <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-[#40493E]">
+      Carregando cupons...
+    </div>
+  } @else {
+    <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold text-[#40493E] uppercase tracking-wider">
+              <th class="py-3.5 px-4">Código &amp; Descrição</th>
+              <th class="py-3.5 px-4">Desconto</th>
+              <th class="py-3.5 px-4">Vigência</th>
+              <th class="py-3.5 px-4">Usos</th>
+              <th class="py-3.5 px-4">Parceiro</th>
+              <th class="py-3.5 px-4 text-center">Status</th>
+              <th class="py-3.5 px-4 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs">
+            @for (c of cupons(); track c.id) {
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-3.5 px-4">
+                  <strong class="font-mono text-sm text-[#006D2F]">{{ c.codigo }}</strong>
+                  @if (c.descricao) {
+                    <p class="text-[11px] text-[#40493E]">{{ c.descricao }}</p>
+                  }
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold">
+                    {{ c.percentualDesconto }}% OFF
+                  </span>
+                  @if (c.valorMinimoPedido) {
+                    <span class="block text-[10px] text-[#40493E] mt-1">
+                      Mín.: {{ c.valorMinimoPedido | currency: 'BRL' }}
+                    </span>
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-[11px] text-[#40493E]">
+                  <span>{{ c.dataInicio | date: 'dd/MM/yyyy' }} até {{ c.dataFim | date: 'dd/MM/yyyy' }}</span>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-bold text-[#191C1B]">
+                  {{ c.usosAtuais }}{{ c.limiteUsosTotal ? ' / ' + c.limiteUsosTotal : '' }}
+                </td>
+                <td class="py-3.5 px-4">
+                  @if (c.nomeParceiro) {
+                    <span class="font-bold text-[#191C1B]">{{ c.nomeParceiro }}</span>
+                    <span class="block text-[10px] text-[#006D2F]">{{ c.instagramParceiro }}</span>
+                  } @else {
+                    <span class="text-slate-400">Loja (Geral)</span>
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                    [class]="c.vigente ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'"
+                  >
+                    {{ c.vigente ? 'Vigente' : c.ativo ? 'Fora do prazo/limite' : 'Inativo' }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right space-x-1">
+                  <button
+                    type="button"
+                    (click)="abrirEdicao(c)"
+                    class="p-1.5 rounded-lg hover:bg-slate-100 text-[#191C1B] cursor-pointer"
+                    title="Editar cupom"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="excluir(c)"
+                    class="p-1.5 rounded-lg hover:bg-red-50 text-red-700 cursor-pointer"
+                    title="Excluir cupom"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Criar/Editar Cupom -->
+  @if (modalAberto()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+      <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-[#0f172a] text-white flex items-center justify-between">
+          <h3 class="text-sm font-extrabold">
+            {{ editandoId() ? 'Editar Cupom' : 'Novo Cupom de Desconto' }}
+          </h3>
+          <button type="button" (click)="modalAberto.set(false)" class="p-1 rounded-lg text-slate-300 hover:text-white cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Código (até 20 caracteres) *</label>
+            <input
+              type="text"
+              formControlName="codigo"
+              maxlength="20"
+              (blur)="normalizarCodigoInput()"
+              class="h-10 px-3 text-sm font-mono uppercase rounded-lg border border-slate-300"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Desconto (%) *</label>
+            <input
+              type="number"
+              formControlName="percentualDesconto"
+              min="1"
+              max="50"
+              class="h-10 px-3 text-sm rounded-lg border border-slate-300"
+            />
+          </div>
+
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Descrição</label>
+            <input type="text" formControlName="descricao" maxlength="160" class="h-10 px-3 text-sm rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Início da vigência *</label>
+            <input type="datetime-local" formControlName="dataInicio" class="h-10 px-3 text-xs rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Fim da vigência *</label>
+            <input type="datetime-local" formControlName="dataFim" class="h-10 px-3 text-xs rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Limite de usos (opcional)</label>
+            <input type="number" formControlName="limiteUsosTotal" min="1" class="h-10 px-3 text-sm rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Pedido mínimo R$ (opcional)</label>
+            <input type="number" formControlName="valorMinimoPedido" min="0" class="h-10 px-3 text-sm rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="sm:col-span-2 flex flex-col gap-1">
+            <label class="text-xs font-bold text-[#191C1B]">Vincular a Parceiro (opcional)</label>
+            <select formControlName="idParceiro" class="h-10 px-3 text-sm rounded-lg border border-slate-300">
+              <option [ngValue]="null">Nenhum (Cupom geral da loja)</option>
+              @for (p of parceiros(); track p.id) {
+                <option [ngValue]="p.id">{{ p.nome }} ({{ p.instagram }})</option>
+              }
+            </select>
+          </div>
+
+          <label class="sm:col-span-2 inline-flex items-center gap-2 text-xs font-bold text-[#191C1B] cursor-pointer">
+            <input type="checkbox" formControlName="ativo" class="w-4 h-4 rounded" />
+            <span>Cupom ativo</span>
+          </label>
+
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" (click)="modalAberto.set(false)" class="px-4 py-2 rounded-lg text-xs font-bold text-[#40493E] border border-slate-300 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="salvando()" class="px-5 py-2 rounded-lg text-xs font-bold text-white bg-[#2E7D32] hover:bg-[#006D2F] cursor-pointer disabled:opacity-50">
+              {{ salvando() ? 'Salvando...' : 'Salvar Cupom' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

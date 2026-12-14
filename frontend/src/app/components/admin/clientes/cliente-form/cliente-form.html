@@ -223,6 +223,12 @@
             </mat-select>
             <mat-error>{{ mensagemErro('endereco.uf') }}</mat-error>
           </mat-form-field>
+
+          <mat-form-field appearance="outline" class="sm:col-span-12">
+            <mat-label>Ponto de referência (opcional)</mat-label>
+            <input matInput formControlName="pontoReferencia" maxlength="120" placeholder="Ex.: Próximo à praça central..." />
+            <mat-error>{{ mensagemErro('endereco.pontoReferencia') }}</mat-error>
+          </mat-form-field>
         </div>
 
         @if (enderecoPeloCep()) {

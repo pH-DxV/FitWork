@@ -1,0 +1,96 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs">
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <div class="px-5 py-3.5 bg-[#0f172a] text-white flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#6ee7b7] text-[20px]">crop</span>
+        <div>
+          <h3 class="text-sm font-extrabold leading-tight">Ajustar e Cortar Imagem</h3>
+          <p class="text-[11px] text-slate-300">{{ idealHint }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="cancelled.emit()"
+        class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="p-5 flex flex-col gap-4 items-center bg-slate-50">
+      <div
+        class="rounded-xl overflow-hidden border-2 border-dashed border-[#006D2F]/50 bg-white shadow-inner cursor-move select-none max-w-full"
+        (mousedown)="iniciarArraste($event)"
+        (mousemove)="moverArraste($event)"
+        (mouseup)="finalizarArraste()"
+        (mouseleave)="finalizarArraste()"
+      >
+        <canvas #previewCanvas class="block max-w-full h-auto"></canvas>
+      </div>
+
+      <span class="text-[11px] text-[#40493E]">
+        Arraste a imagem para enquadrar ou use os controles de zoom e posição abaixo.
+      </span>
+
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+        <label class="flex flex-col gap-1 text-xs font-bold text-[#191C1B]">
+          <span>Zoom ({{ zoom().toFixed(2) }}x)</span>
+          <input
+            type="range"
+            min="1"
+            max="3"
+            step="0.05"
+            [value]="zoom()"
+            (input)="onZoomChange(+$any($event.target).value)"
+            class="accent-[#006D2F] cursor-pointer"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-xs font-bold text-[#191C1B]">
+          <span>Posição Horizontal</span>
+          <input
+            type="range"
+            min="-250"
+            max="250"
+            step="2"
+            [value]="offsetX()"
+            (input)="onOffsetXChange(+$any($event.target).value)"
+            class="accent-[#006D2F] cursor-pointer"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1 text-xs font-bold text-[#191C1B]">
+          <span>Posição Vertical</span>
+          <input
+            type="range"
+            min="-250"
+            max="250"
+            step="2"
+            [value]="offsetY()"
+            (input)="onOffsetYChange(+$any($event.target).value)"
+            class="accent-[#006D2F] cursor-pointer"
+          />
+        </label>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-end gap-2.5">
+      <button
+        type="button"
+        (click)="cancelled.emit()"
+        class="px-4 py-2 rounded-lg text-xs font-bold text-[#40493E] border border-slate-300 hover:bg-slate-100 cursor-pointer"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        (click)="confirmarCorte()"
+        [disabled]="carregando()"
+        class="px-5 py-2 rounded-lg text-xs font-bold text-white bg-[#2E7D32] hover:bg-[#006D2F] shadow-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+      >
+        <span class="material-symbols-outlined text-[16px]">check</span>
+        <span>Aplicar Corte</span>
+      </button>
+    </div>
+  </div>
+</div>

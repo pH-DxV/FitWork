@@ -225,6 +225,25 @@ class ClienteServiceTest {
         assertEquals(3L, resposta.id());
     }
 
+    @Test
+    void devePermitirAutocadastroSemEnderecoInicial() {
+        var semEndereco = new ClienteRequestDTO(
+                "Carlos Visitante",
+                "carlos.visitante@fitwork.com",
+                "52998224725",
+                LocalDate.of(1998, 4, 15),
+                "Masculino",
+                List.of(new TelefoneRequestDTO("63", "999992222", true)),
+                null,
+                true,
+                true);
+
+        var criado = service.criarVinculadoAoKeycloak(semEndereco, "kc-visitante-1");
+        assertNotNull(criado);
+        assertNull(criado.endereco());
+        assertEquals("kc-visitante-1", persistido.getKeycloakId());
+    }
+
     private ClienteRequestDTO dto(LocalDate nascimento, String ibge, String cidade) {
         return new ClienteRequestDTO(
                 " Ana Martins ",

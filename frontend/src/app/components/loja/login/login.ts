@@ -1,20 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CadastroContaRequest } from '../../../models/auth.model';
 import { Telefone } from '../../../models/cliente.model';
-import { Estado } from '../../../models/estado.model';
+import { CarrinhoService } from '../../../services/carrinho.service';
 import { CepService } from '../../../services/cep.service';
-import { EstadoService } from '../../../services/estado.service';
 import { SessaoService } from '../../../services/sessao.service';
 import { aplicarErrosDaApi, mensagemDaApi, mensagemErro } from '../../../shared/erros-formulario';
 import {
@@ -27,6 +33,19 @@ import { NotificacaoService } from '../../../shared/notificacao.service';
 import { Validadores } from '../../../shared/validadores';
 
 const IDADE_MINIMA = 16;
+
+function validarDdd(control: AbstractControl): ValidationErrors | null {
+  const valor = control.value as string | null;
+  if (!valor) return null;
+  return somenteNumeros(valor).length === 2 ? null : { pattern: true };
+}
+
+function validarNumeroTelefone(control: AbstractControl): ValidationErrors | null {
+  const valor = control.value as string | null;
+  if (!valor) return null;
+  const digitos = somenteNumeros(valor).length;
+  return digitos === 8 || digitos === 9 ? null : { telefone: true };
+}
 
 /**
  * Tela de login e autocadastro integrada ao Keycloak por intermédio exclusivo do back-end Quarkus.
@@ -44,7 +63,6 @@ const IDADE_MINIMA = 16;
     MatIconModule,
     MatCheckboxModule,
     MatSlideToggleModule,
-    MatProgressSpinnerModule,
   ],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -52,7 +70,7 @@ const IDADE_MINIMA = 16;
 export class Login implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly sessao = inject(SessaoService);
-  private readonly estadoService = inject(EstadoService);
+  private readonly carrinho = inject(CarrinhoService);
   private readonly cepService = inject(CepService);
   private readonly notificacao = inject(NotificacaoService);
   private readonly router = inject(Router);
@@ -60,19 +78,19 @@ export class Login implements OnInit {
 
   readonly idadeMinima = IDADE_MINIMA;
   readonly generos = ['Feminino', 'Masculino', 'Outro', 'Prefiro não informar'];
+  readonly ufsBrasil = [
+    'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
+    'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
+    'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+  ];
 
   mostrarSenha = signal(false);
   modoCadastro = signal(false);
-  processando = signal(false);
-  erroGeral = signal('');
-  estados = signal<Estado[]>([]);
-
-  // estado da consulta ViaCEP no autocadastro
+  mostrarEnderecoOpcional = signal(false);
   buscandoCep = signal(false);
   avisoCep = signal('');
-  falhaRedeCep = signal(false);
-  enderecoPeloCep = signal(false);
-  private ultimoCepConsultado = '';
+  processando = signal(false);
+  erroGeral = signal('');
 
   formLogin = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
@@ -105,16 +123,14 @@ export class Login implements OnInit {
     genero: [''],
     telefones: this.fb.array([this.criarTelefone()]),
     endereco: this.fb.nonNullable.group({
-      cep: ['', [Validators.required, Validadores.cep]],
-      logradouro: [
-        '',
-        [Validators.required, Validators.maxLength(120), Validadores.naoSomenteEspacos],
-      ],
-      numero: ['', [Validators.required, Validators.maxLength(10), Validadores.naoSomenteEspacos]],
+      cep: ['', [Validators.maxLength(9)]],
+      logradouro: ['', [Validators.maxLength(120)]],
+      numero: ['', [Validators.maxLength(10)]],
       complemento: ['', [Validators.maxLength(60)]],
-      bairro: ['', [Validators.required, Validators.maxLength(80), Validadores.naoSomenteEspacos]],
-      cidade: ['', [Validators.required, Validators.maxLength(80), Validadores.naoSomenteEspacos]],
-      uf: ['', [Validators.required]],
+      pontoReferencia: ['', [Validators.maxLength(120)]],
+      bairro: ['', [Validators.maxLength(80)]],
+      cidade: ['', [Validators.maxLength(80)]],
+      uf: ['', [Validators.maxLength(2)]],
       codigoIbge: [''],
     }),
     aceitaNovidades: [true],
@@ -129,12 +145,9 @@ export class Login implements OnInit {
   }
 
   ngOnInit(): void {
-    this.estadoService.listarTodos().subscribe({
-      next: (lista) => this.estados.set(lista),
-      error: () => {
-        // estados serão necessários apenas se o usuário preencher a UF manualmente
-      },
-    });
+    if (this.route.snapshot.queryParamMap.get('modo') === 'cadastro') {
+      this.modoCadastro.set(true);
+    }
 
     this.formCadastro.controls.senha.valueChanges.subscribe(() => {
       this.formCadastro.controls.confirmarSenha.updateValueAndValidity({ emitEvent: false });
@@ -150,6 +163,7 @@ export class Login implements OnInit {
   }
 
   entrar(): void {
+    this.limparErrosApi(this.formLogin);
     if (this.formLogin.invalid) {
       this.formLogin.markAllAsTouched();
       return;
@@ -175,9 +189,12 @@ export class Login implements OnInit {
   }
 
   cadastrar(): void {
+    this.limparErrosApi(this.formCadastro);
+    this.formCadastro.controls.confirmarSenha.updateValueAndValidity({ emitEvent: false });
+
     if (this.formCadastro.invalid) {
       this.formCadastro.markAllAsTouched();
-      this.erroGeral.set('Confira os campos destacados antes de concluir o cadastro.');
+      this.erroGeral.set('Confira os campos destacados em vermelho antes de concluir o cadastro.');
       return;
     }
 
@@ -192,7 +209,10 @@ export class Login implements OnInit {
       },
       error: (erro: HttpErrorResponse) => {
         this.processando.set(false);
-        this.erroGeral.set(aplicarErrosDaApi(this.formCadastro, erro));
+        const mensagem = aplicarErrosDaApi(this.formCadastro, erro);
+        this.erroGeral.set(
+          mensagem || 'Não foi possível concluir o cadastro. Verifique os campos destacados.',
+        );
       },
     });
   }
@@ -203,11 +223,11 @@ export class Login implements OnInit {
     return this.fb.nonNullable.group({
       codigoArea: [
         telefone?.codigoArea ?? '',
-        [Validators.required, Validators.pattern(/^\d{2}$/)],
+        [Validators.required, validarDdd],
       ],
       numero: [
         telefone ? formatarNumeroTelefone(telefone.numero) : '',
-        [Validators.required, Validators.pattern(/^\d{4,5}-?\d{4}$/)],
+        [Validators.required, validarNumeroTelefone],
       ],
       whatsapp: [telefone?.whatsapp ?? true],
     });
@@ -230,6 +250,14 @@ export class Login implements OnInit {
     }
   }
 
+  formatarDdd(indice: number): void {
+    const controle = this.telefones.at(indice).get('codigoArea');
+    const valor = somenteNumeros(controle?.value).slice(0, 2);
+    if (controle && valor) {
+      controle.setValue(valor);
+    }
+  }
+
   formatarNumero(indice: number): void {
     const controle = this.telefones.at(indice).get('numero');
     const valor = somenteNumeros(controle?.value);
@@ -238,68 +266,101 @@ export class Login implements OnInit {
     }
   }
 
-  // ---------- consulta de CEP (ViaCEP) ----------
-
-  buscarCep(forcar = false): void {
-    const controle = this.endereco.controls.cep;
-    if (controle.invalid) {
-      controle.markAsTouched();
+  buscarCepOpcional(): void {
+    const cep = somenteNumeros(this.endereco.controls.cep.value);
+    if (cep.length !== 8 || this.buscandoCep()) {
       return;
     }
-
-    const cep = somenteNumeros(controle.value);
-    if (this.buscandoCep() || (!forcar && cep === this.ultimoCepConsultado)) {
-      return;
-    }
-
     this.buscandoCep.set(true);
     this.avisoCep.set('');
-    this.falhaRedeCep.set(false);
-
     this.cepService.consultar(cep).subscribe({
-      next: (resposta) => {
+      next: (res) => {
         this.buscandoCep.set(false);
-        this.ultimoCepConsultado = cep;
-        controle.setValue(formatarCep(cep));
-
-        if (!resposta) {
-          this.avisoCep.set(
-            'CEP não encontrado. Confira o número ou preencha o endereço manualmente.',
-          );
-          this.liberarCidadeUf();
+        this.endereco.controls.cep.setValue(formatarCep(cep));
+        if (!res) {
+          this.avisoCep.set('CEP não encontrado. Você pode preencher manualmente ou informar no pagamento.');
           return;
         }
-
         this.endereco.patchValue({
-          logradouro: resposta.logradouro || this.endereco.controls.logradouro.value,
-          bairro: resposta.bairro || this.endereco.controls.bairro.value,
-          cidade: resposta.localidade,
-          uf: resposta.uf,
-          codigoIbge: resposta.ibge,
-          complemento: this.endereco.controls.complemento.value || resposta.complemento,
+          logradouro: res.logradouro || this.endereco.controls.logradouro.value,
+          bairro: res.bairro || this.endereco.controls.bairro.value,
+          cidade: res.localidade,
+          uf: (res.uf || '').toUpperCase(),
+          codigoIbge: res.ibge || '',
+          complemento: this.endereco.controls.complemento.value || res.complemento,
         });
-        this.endereco.controls.cidade.disable();
-        this.endereco.controls.uf.disable();
-        this.enderecoPeloCep.set(true);
       },
       error: () => {
         this.buscandoCep.set(false);
-        this.falhaRedeCep.set(true);
-        this.liberarCidadeUf();
+        this.avisoCep.set('ViaCEP indisponível agora. Você pode informar o endereço no pagamento.');
       },
     });
   }
 
-  liberarCidadeUf(): void {
-    this.endereco.controls.cidade.enable();
-    this.endereco.controls.uf.enable();
-    this.endereco.controls.codigoIbge.setValue('');
-    this.enderecoPeloCep.set(false);
+  // ---------- dados ao vivo para o Cartão de Identificação / Crachá FitWork ----------
+
+  iniciaisCracha(): string {
+    const nome = this.formCadastro.controls.nome.value.trim();
+    if (!nome) return 'FW';
+    return nome
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0] ?? '')
+      .join('')
+      .toUpperCase();
+  }
+
+  cpfCracha(): string {
+    const dig = somenteNumeros(this.formCadastro.controls.cpf.value);
+    return dig.length === 11 ? formatarCpf(dig) : this.formCadastro.controls.cpf.value || '000.000.000-00';
+  }
+
+  telefoneCracha(): string {
+    const grupo = this.telefones.at(0);
+    if (!grupo) return '(00) 00000-0000';
+    const ddd = somenteNumeros(grupo.get('codigoArea')?.value).slice(0, 2);
+    const num = somenteNumeros(grupo.get('numero')?.value);
+    if (!ddd && !num) return '(00) 00000-0000';
+    const numFmt = num.length >= 8 ? formatarNumeroTelefone(num) : num || '00000-0000';
+    return `(${ddd || '00'}) ${numFmt}`;
+  }
+
+  localidadeCracha(): string {
+    const cid = this.endereco.controls.cidade.value.trim();
+    const uf = this.endereco.controls.uf.value.trim().toUpperCase();
+    if (cid && uf) return `${cid} / ${uf}`;
+    if (cid || uf) return `${cid}${uf}`;
+    return 'A definir na entrega';
+  }
+
+  referenciaCracha(): string {
+    return this.endereco.controls.pontoReferencia.value.trim() || 'Sem ponto de referência';
+  }
+
+  private limparErrosApi(controle: AbstractControl): void {
+    if (controle instanceof FormGroup) {
+      Object.values(controle.controls).forEach((c) => this.limparErrosApi(c));
+    } else if (controle instanceof FormArray) {
+      controle.controls.forEach((c) => this.limparErrosApi(c));
+    }
+    if (controle.errors && 'api' in controle.errors) {
+      const { api: _removido, ...restantes } = controle.errors;
+      controle.setErrors(Object.keys(restantes).length > 0 ? restantes : null);
+    }
   }
 
   private toCadastroRequest(): CadastroContaRequest {
     const valores = this.formCadastro.getRawValue();
     const end = valores.endereco;
+    const cepDigitos = somenteNumeros(end.cep);
+    const enderecoCompleto =
+      cepDigitos.length === 8 &&
+      end.logradouro.trim().length > 0 &&
+      end.numero.trim().length > 0 &&
+      end.bairro.trim().length > 0 &&
+      end.cidade.trim().length > 0 &&
+      /^[A-Za-z]{2}$/.test(end.uf.trim());
+
     return {
       nome: valores.nome.trim(),
       email: valores.email.trim(),
@@ -308,20 +369,23 @@ export class Login implements OnInit {
       dataNascimento: valores.dataNascimento,
       genero: valores.genero,
       telefones: (valores.telefones as Telefone[]).map((t) => ({
-        codigoArea: somenteNumeros(t.codigoArea),
+        codigoArea: somenteNumeros(t.codigoArea).slice(0, 2),
         numero: somenteNumeros(t.numero),
         whatsapp: t.whatsapp,
       })),
-      endereco: {
-        cep: somenteNumeros(end.cep),
-        logradouro: end.logradouro.trim(),
-        numero: end.numero.trim(),
-        complemento: end.complemento.trim(),
-        bairro: end.bairro.trim(),
-        cidade: end.cidade.trim(),
-        uf: end.uf,
-        codigoIbge: end.codigoIbge || null,
-      },
+      endereco: enderecoCompleto
+        ? {
+            cep: cepDigitos,
+            logradouro: end.logradouro.trim(),
+            numero: end.numero.trim(),
+            complemento: end.complemento.trim(),
+            pontoReferencia: end.pontoReferencia.trim() || null,
+            bairro: end.bairro.trim(),
+            cidade: end.cidade.trim(),
+            uf: end.uf.trim().toUpperCase(),
+            codigoIbge: end.codigoIbge || null,
+          }
+        : null,
       aceitaNovidades: valores.aceitaNovidades,
     };
   }
@@ -340,6 +404,14 @@ export class Login implements OnInit {
       this.router.navigateByUrl(retornoSeguro);
       return;
     }
-    this.router.navigateByUrl(ehAdmin ? '/admin' : '/');
+    if (ehAdmin) {
+      this.router.navigateByUrl('/admin');
+      return;
+    }
+    if (this.carrinho.itens().length > 0) {
+      this.router.navigateByUrl('/carrinho');
+      return;
+    }
+    this.router.navigateByUrl('/');
   }
 }
