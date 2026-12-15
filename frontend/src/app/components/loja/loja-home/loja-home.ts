@@ -8,6 +8,7 @@ import { Produto } from '../../../models/produto.model';
 import { AvisoService } from '../../../services/aviso.service';
 import { BannerService } from '../../../services/banner.service';
 import { CarrinhoService } from '../../../services/carrinho.service';
+import { ClubeService, PlanoClube } from '../../../services/clube.service';
 import { MarcaService } from '../../../services/marca.service';
 import {
   CategoriaParceiro,
@@ -31,15 +32,6 @@ export interface ObjetivoConfig {
   queryParams: Record<string, string>;
   fundoEstilo: string;
   barras: BarraObjetivo[];
-}
-
-export interface PlanoAssinatura {
-  id: string;
-  nome: string;
-  subtitulo: string;
-  preco: number;
-  destaque?: string;
-  brindes: string[];
 }
 
 const OBJETIVOS: ObjetivoConfig[] = [
@@ -105,69 +97,6 @@ const OBJETIVOS: ObjetivoConfig[] = [
   },
 ];
 
-const PLANOS_ASSINATURA: PlanoAssinatura[] = [
-  {
-    id: 'start',
-    nome: 'Start',
-    subtitulo: 'Para experimentar novos snacks todo mês',
-    preco: 59.9,
-    brindes: [
-      '2 Barras de Proteína sortidas',
-      '1 Doce Proteico funcional',
-      '10% OFF extra em suplementos avulsos',
-    ],
-  },
-  {
-    id: 'plus',
-    nome: 'Plus',
-    subtitulo: 'Melhor custo-benefício para sua rotina',
-    preco: 99.9,
-    destaque: 'Mais Popular',
-    brindes: [
-      '4 Barras de Proteína (2 sortidas + 2 premium)',
-      '1 Doce Proteico funcional',
-      '1 Pote de Gummies Funcionais',
-      '10% OFF extra em suplementos avulsos',
-      'Frete grátis nas entregas do clube',
-    ],
-  },
-  {
-    id: 'pro',
-    nome: 'Pro',
-    subtitulo: 'Variedade completa para o mês inteiro',
-    preco: 119.9,
-    brindes: [
-      '4 Barras de Proteína (2 sortidas + 2 premium)',
-      '1 Doce Proteico funcional',
-      '1 Pote de Gummies Funcionais',
-      '1 Mix de Panqueca Proteica',
-      '1 Pasta Proteica Gourmet',
-      '10% OFF extra em suplementos avulsos',
-      'Frete grátis nas entregas do clube',
-      'Acesso antecipado a novos sabores',
-    ],
-  },
-  {
-    id: 'elite',
-    nome: 'Elite',
-    subtitulo: 'Experiência máxima em brindes e novidades',
-    preco: 169.9,
-    destaque: 'Máximo em Brindes',
-    brindes: [
-      '4 Barras de Proteína (2 sortidas + 2 premium)',
-      '3 Doces Proteicos funcionais',
-      '1 Pote de Gummies Funcionais',
-      '1 Mix de Panqueca Proteica',
-      '1 Pasta Proteica Gourmet',
-      '2 Bebidas Proteicas (RTD)',
-      '10% OFF extra em suplementos avulsos',
-      'Frete expresso grátis em todo o Brasil',
-      'Acesso antecipado a novos sabores',
-      'Brinde Exclusivo: Coqueteleira Inox Edição Limitada FitWork',
-    ],
-  },
-];
-
 const AVISOS_FALLBACK: AvisoSeparador[] = [
   {
     id: 1,
@@ -219,6 +148,7 @@ export class LojaHome implements OnInit, OnDestroy {
   private bannerService = inject(BannerService);
   private produtoService = inject(ProdutoService);
   private marcaService = inject(MarcaService);
+  private clubeService = inject(ClubeService);
   private parceiroService = inject(ParceiroService);
   private carrinho = inject(CarrinhoService);
   private notificacao = inject(NotificacaoService);
@@ -254,7 +184,7 @@ export class LojaHome implements OnInit, OnDestroy {
   });
 
   marcas = signal<Marca[]>([]);
-  planos = PLANOS_ASSINATURA;
+  planos = signal<PlanoClube[]>([]);
 
   parceiros = signal<ParceiroPublico[]>([]);
   abaParceiros = signal<'TODOS' | CategoriaParceiro>('TODOS');
@@ -280,6 +210,7 @@ export class LojaHome implements OnInit, OnDestroy {
     this.carregarBanners();
     this.carregarDestaques();
     this.carregarMarcas();
+    this.carregarPlanos();
     this.carregarParceiros();
   }
 
@@ -424,11 +355,48 @@ export class LojaHome implements OnInit, OnDestroy {
     });
   }
 
+  carregarPlanos(): void {
+    this.clubeService.listarPlanos().subscribe({
+      next: (lista) => this.planos.set(lista),
+      error: () => {},
+    });
+  }
+
+  ehPlanoDestaque(plano: PlanoClube): boolean {
+    const lista = this.planos();
+    const comDestaque = lista.filter((item) => {
+      const val: unknown = item.destaque;
+      return val === true || (typeof val === 'string' && val.trim().length > 0);
+    });
+    if (comDestaque.length === 1) {
+      return comDestaque[0].id === plano.id;
+    }
+    return plano.id.toLowerCase() === 'pro';
+  }
+
+  rotuloDestaque(plano: PlanoClube): string | null {
+    const d: unknown = plano.destaque;
+    if (typeof d === 'string' && d.trim().length > 0) return d;
+    if (d === true) return 'Mais Popular';
+    return null;
+  }
+
   carregarParceiros(): void {
     this.parceiroService.listarPublicos().subscribe({
       next: (lista) => this.parceiros.set(lista),
       error: () => {},
     });
+  }
+
+  usarCupomParceiro(parceiro: ParceiroPublico): void {
+    const codigo = parceiro.codigoCupom;
+    if (!codigo) return;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(codigo).catch(() => {});
+    }
+    this.notificacao.sucesso(`Cupom ${codigo} copiado! Aplique no pagamento.`);
+    this.router.navigate(['/produtos']);
   }
 
   selecionarAbaParceiros(aba: 'TODOS' | CategoriaParceiro): void {
@@ -462,9 +430,9 @@ export class LojaHome implements OnInit, OnDestroy {
     this.notificacao.sucesso(`"${produto.nome}" adicionado ao carrinho.`);
   }
 
-  assinarPlano(plano: PlanoAssinatura): void {
+  assinarPlano(plano: PlanoClube): void {
     this.router.navigate(['/loja/clube'], {
-      queryParams: { plano: plano.id.toUpperCase() },
+      queryParams: { plano: plano.id },
     });
   }
 

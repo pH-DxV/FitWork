@@ -11,6 +11,7 @@ export interface PlanoClube {
   nome: string;
   subtitulo: string;
   valorMensal: number;
+  percentualDescontoLoja: number;
   destaque: boolean;
   beneficios: string[];
 }
@@ -20,6 +21,10 @@ export interface AssinaturaClube {
   plano: CodigoPlanoClube;
   nomePlano: string;
   valorMensal: number;
+  percentualDescontoLoja: number;
+  /** Frete padrão grátis a partir deste valor (null = regra normal da loja, 0 = sempre grátis). */
+  freteGratisAPartir: number | null;
+  freteExpressoGratis: boolean;
   status: 'ATIVA' | 'PENDENTE' | 'CANCELADA';
   formaPagamento: { id: number; nome: string };
   dataInicio: string;

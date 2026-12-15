@@ -20,6 +20,13 @@ public class AssinaturaClubeRepository implements PanacheRepository<AssinaturaCl
         return find("cliente.id = ?1 order by id desc", idCliente).firstResult();
     }
 
+    public AssinaturaClube findAtivaPorCliente(Long idCliente) {
+        if (idCliente == null) {
+            return null;
+        }
+        return find("cliente.id = ?1 and status = 'ATIVA' order by id desc", idCliente).firstResult();
+    }
+
     public List<AssinaturaClube> listarAtivasPorCliente(Long idCliente) {
         return list("cliente.id = ?1 and status = 'ATIVA'", idCliente);
     }

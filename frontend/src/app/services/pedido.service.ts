@@ -27,6 +27,10 @@ export class PedidoService {
     });
   }
 
+  cancelar(id: number, motivo: string): Observable<PedidoResponse> {
+    return this.http.patch<PedidoResponse>(`${this.url}/${id}/cancelar`, { motivo });
+  }
+
   atualizarStatus(id: number, idStatus: number): Observable<PedidoResponse> {
     return this.http.patch<PedidoResponse>(`${this.url}/${id}/status`, { idStatus });
   }

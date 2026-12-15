@@ -6,6 +6,7 @@ import br.unitins.topicos1.fitwork.dto.ItemPedidoResponseDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoResponseDTO;
 import br.unitins.topicos1.fitwork.model.ItemPedido;
 import br.unitins.topicos1.fitwork.model.Pedido;
+import br.unitins.topicos1.fitwork.model.StatusPedido;
 
 public final class PedidoMapper {
 
@@ -45,6 +46,13 @@ public final class PedidoMapper {
                 pedido.getCodigoCupom(),
                 pedido.getPercentualCupom(),
                 pedido.getDescontoCupom(),
+                pedido.getPlanoClube(),
+                pedido.getPercentualClube(),
+                pedido.getDescontoClube(),
+                pedido.getMotivoCancelamento(),
+                pedido.getDataCancelamento(),
+                pedido.getCanceladoPor(),
+                pedido.getStatus() == StatusPedido.AGUARDANDO_PAGAMENTO || pedido.getStatus() == StatusPedido.PAGO,
                 itens);
     }
 

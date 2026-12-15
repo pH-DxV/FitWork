@@ -4,7 +4,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PedidoResponse } from '../../../models/pedido.model';
 import { PedidoService } from '../../../services/pedido.service';
 import { SessaoService } from '../../../services/sessao.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { mensagemDaApi } from '../../../shared/erros-formulario';
 import { formatarCep } from '../../../shared/formatos';
+import { NotificacaoService } from '../../../shared/notificacao.service';
 
 export interface EtapaStatusVisual {
   ordem: number;
@@ -20,7 +23,23 @@ export interface EtapaStatusVisual {
 export class HistoricoPedidos implements OnInit {
   private pedidoService = inject(PedidoService);
   private route = inject(ActivatedRoute);
+  private notificacao = inject(NotificacaoService);
   sessao = inject(SessaoService);
+
+  readonly motivosCancelamento = [
+    'Desisti da compra',
+    'Comprei o produto errado',
+    'Errei o endereço de entrega',
+    'Encontrei um preço melhor',
+    'O prazo de entrega ficou longo',
+    'Outro motivo',
+  ];
+
+  pedidoCancelando = signal<PedidoResponse | null>(null);
+  motivoSelecionado = signal('');
+  motivoOutro = signal('');
+  cancelandoPedido = signal(false);
+  erroCancelamento = signal('');
 
   readonly etapasTimeline: EtapaStatusVisual[] = [
     { ordem: 1, titulo: 'Aguardando Pagamento', icone: 'schedule' },
@@ -83,6 +102,52 @@ export class HistoricoPedidos implements OnInit {
     if (nome.includes('enviad') || nome.includes('caminho') || nome.includes('transporte')) return 3;
     if (nome.includes('separa') || nome.includes('pago')) return 2;
     return 1;
+  }
+
+  podeCancelar(pedido: PedidoResponse): boolean {
+    if (pedido.podeCancelar !== undefined) return pedido.podeCancelar;
+    const nome = (pedido.status?.nome ?? '').toLowerCase();
+    return nome === 'aguardando pagamento' || nome === 'pago';
+  }
+
+  abrirCancelamento(pedido: PedidoResponse, event?: Event): void {
+    event?.stopPropagation();
+    this.pedidoCancelando.set(pedido);
+    this.motivoSelecionado.set('');
+    this.motivoOutro.set('');
+    this.erroCancelamento.set('');
+  }
+
+  fecharCancelamento(): void {
+    if (this.cancelandoPedido()) return;
+    this.pedidoCancelando.set(null);
+  }
+
+  confirmarCancelamento(): void {
+    const pedido = this.pedidoCancelando();
+    if (!pedido) return;
+    const escolhido = this.motivoSelecionado();
+    const motivo = escolhido === 'Outro motivo' ? this.motivoOutro().trim() : escolhido;
+    if (!motivo) {
+      this.erroCancelamento.set(
+        escolhido === 'Outro motivo' ? 'Escreva o motivo do cancelamento.' : 'Escolha o motivo do cancelamento.',
+      );
+      return;
+    }
+    this.cancelandoPedido.set(true);
+    this.erroCancelamento.set('');
+    this.pedidoService.cancelar(pedido.id, motivo.slice(0, 200)).subscribe({
+      next: (atualizado) => {
+        this.pedidos.update((lista) => lista.map((p) => (p.id === atualizado.id ? atualizado : p)));
+        this.cancelandoPedido.set(false);
+        this.pedidoCancelando.set(null);
+        this.notificacao.sucesso(`Pedido #${atualizado.numero} cancelado.`);
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.cancelandoPedido.set(false);
+        this.erroCancelamento.set(mensagemDaApi(erro, 'Não foi possível cancelar o pedido.'));
+      },
+    });
   }
 
   cepFormatado(cep: string): string {

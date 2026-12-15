@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +14,7 @@ import { NotificacaoService } from '../../../../shared/notificacao.service';
 
 @Component({
   selector: 'app-parceiro-list',
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './parceiro-list.html',
 })
 export class ParceiroList implements OnInit {
@@ -27,6 +27,7 @@ export class ParceiroList implements OnInit {
   carregando = signal(true);
   filtroStatus = signal<'' | StatusParceiro>('');
   processandoId = signal<number | null>(null);
+  pagandoComissaoId = signal<number | null>(null);
 
   parceiroModalCupom = signal<ParceiroAdmin | null>(null);
   gerandoCupom = signal(false);
@@ -60,6 +61,7 @@ export class ParceiroList implements OnInit {
     this.parceiroService.listarAdmin().subscribe({
       next: (lista) => {
         this.parceiros.set(lista);
+        this.parceiroService.pendentesCount.set(this.contagemPendentes());
         this.carregando.set(false);
       },
       error: (err: HttpErrorResponse) => {
@@ -77,6 +79,7 @@ export class ParceiroList implements OnInit {
         this.parceiros.update((lista) =>
           lista.map((p) => (p.id === atualizado.id ? atualizado : p)),
         );
+        this.parceiroService.pendentesCount.set(this.contagemPendentes());
         this.notificacao.sucesso(
           status === 'APROVADO'
             ? `${atualizado.nome} aprovado(a) como parceiro oficial!`
@@ -150,9 +153,35 @@ export class ParceiroList implements OnInit {
         this.parceiros.update((lista) =>
           lista.map((p) => (p.id === atualizado.id ? atualizado : p)),
         );
+        this.parceiroService.pendentesCount.set(this.contagemPendentes());
       },
       error: (err: HttpErrorResponse) =>
         this.notificacao.erro(mensagemDaApi(err, 'Erro ao atualizar brindes.')),
+    });
+  }
+
+  registrarPagamentoComissao(parceiro: ParceiroAdmin): void {
+    if (parceiro.saldoCashback <= 0 || this.pagandoComissaoId() === parceiro.id) return;
+
+    const valorPago = parceiro.saldoCashback;
+    this.pagandoComissaoId.set(parceiro.id);
+    this.parceiroService.registrarPagamentoComissao(parceiro.id).subscribe({
+      next: (atualizado) => {
+        this.pagandoComissaoId.set(null);
+        this.parceiros.update((lista) =>
+          lista.map((p) => (p.id === atualizado.id ? atualizado : p)),
+        );
+        this.parceiroService.pendentesCount.set(this.contagemPendentes());
+        this.notificacao.sucesso(
+          `Comissão de R$ ${valorPago.toFixed(2).replace('.', ',')} de ${atualizado.nome} marcada como paga e saldo zerado!`,
+        );
+      },
+      error: (err: HttpErrorResponse) => {
+        this.pagandoComissaoId.set(null);
+        this.notificacao.erro(
+          mensagemDaApi(err, 'Não foi possível registrar o pagamento da comissão.'),
+        );
+      },
     });
   }
 }

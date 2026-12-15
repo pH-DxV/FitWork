@@ -18,7 +18,39 @@
       <div class="p-4 rounded-2xl bg-white/10 border border-[#6ee7b7]/40 flex flex-col gap-1 shrink-0">
         <span class="text-[11px] uppercase tracking-wider font-bold text-[#6ee7b7]">Sua Assinatura Ativa</span>
         <strong class="text-lg font-extrabold">{{ ativa.nomePlano }} · {{ ativa.valorMensal | currency: 'BRL' }}/mês</strong>
-        <span class="text-xs text-white/80">Você pode alterar de nível selecionando outro plano abaixo.</span>
+        <span class="text-xs text-white/80">
+          {{ ativa.percentualDescontoLoja }}% de desconto já aplicado nas suas compras da loja. Para trocar de nível, escolha outro plano abaixo.
+        </span>
+        @if (confirmandoCancelamento()) {
+          <div class="mt-2 flex flex-col gap-2">
+            <span class="text-xs font-bold">Cancelar o Clube? Você perde o desconto nas próximas compras.</span>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                (click)="cancelarAssinatura()"
+                [disabled]="cancelandoAssinatura()"
+                class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              >
+                {{ cancelandoAssinatura() ? 'Cancelando…' : 'Sim, cancelar' }}
+              </button>
+              <button
+                type="button"
+                (click)="confirmandoCancelamento.set(false)"
+                class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+              >
+                Manter assinatura
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button
+            type="button"
+            (click)="confirmandoCancelamento.set(true)"
+            class="mt-1 self-start text-xs font-bold text-white/80 hover:text-white underline cursor-pointer"
+          >
+            Cancelar assinatura
+          </button>
+        }
       </div>
     } @else {
       <a
@@ -30,6 +62,17 @@
       </a>
     }
   </section>
+
+  @if (carregandoPlanos()) {
+    <p class="text-sm text-on-surface-variant">Carregando planos…</p>
+  } @else if (erroPlanos()) {
+    <div class="p-5 rounded-2xl border border-outline-variant/40 bg-surface-container-lowest flex items-center justify-between gap-3">
+      <span class="text-sm text-on-surface">Não foi possível carregar os planos agora.</span>
+      <button type="button" (click)="carregarPlanos()" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-bold cursor-pointer">
+        Tentar de novo
+      </button>
+    </div>
+  }
 
   <!-- Grid Comparativo dos 4 Planos -->
   <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
@@ -63,13 +106,13 @@
               <h2 class="font-headline-sm text-xl font-extrabold">{{ plano.nome }}</h2>
             </div>
 
-            @if (plano.destaque) {
-              <span class="px-2.5 py-0.5 rounded-full bg-[#6ee7b7] text-[#032212] font-label-sm text-[11px] font-extrabold">
-                Recomendado
-              </span>
-            } @else if (assinaturaAtual()?.plano === plano.id) {
+            @if (ehPlanoAtual(plano.id)) {
               <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-[#032212] font-label-sm text-[11px] font-extrabold">
                 Plano Atual
+              </span>
+            } @else if (plano.destaque) {
+              <span class="px-2.5 py-0.5 rounded-full bg-[#6ee7b7] text-[#032212] font-label-sm text-[11px] font-extrabold">
+                Recomendado
               </span>
             }
           </div>
@@ -121,8 +164,12 @@
               : 'bg-primary hover:bg-primary-container text-on-primary'
           "
         >
-          <span>Escolher {{ plano.nome }} &amp; Ir ao Pagamento</span>
-          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          @if (ehPlanoAtual(plano.id)) {
+            <span>Seu plano atual</span>
+          } @else {
+            <span>{{ assinaturaAtual() ? 'Trocar para ' + plano.nome : 'Assinar ' + plano.nome }}</span>
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          }
         </button>
       </article>
     }

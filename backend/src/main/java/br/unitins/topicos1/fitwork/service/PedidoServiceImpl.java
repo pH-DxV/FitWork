@@ -2,6 +2,7 @@ package br.unitins.topicos1.fitwork.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +13,7 @@ import java.util.UUID;
 import br.unitins.topicos1.fitwork.dto.EnderecoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.ItemPedidoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.PageResponse;
+import br.unitins.topicos1.fitwork.dto.PedidoCancelamentoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoResponseDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoStatusRequestDTO;
@@ -24,6 +26,7 @@ import br.unitins.topicos1.fitwork.model.FormaPagamento;
 import br.unitins.topicos1.fitwork.model.ItemPedido;
 import br.unitins.topicos1.fitwork.model.ModalidadeFrete;
 import br.unitins.topicos1.fitwork.model.Pedido;
+import br.unitins.topicos1.fitwork.model.PlanoClube;
 import br.unitins.topicos1.fitwork.model.Produto;
 import br.unitins.topicos1.fitwork.model.StatusPedido;
 import br.unitins.topicos1.fitwork.repository.ClienteRepository;
@@ -40,6 +43,10 @@ public class PedidoServiceImpl implements PedidoService {
     static final BigDecimal VALOR_FRETE_PADRAO = new BigDecimal("19.90");
     static final BigDecimal VALOR_FRETE_EXPRESSO = new BigDecimal("64.90");
     static final BigDecimal TAXA_DESCONTO_PIX = new BigDecimal("0.05");
+    static final BigDecimal CEM = new BigDecimal("100");
+
+    static final String CANCELADO_POR_CLIENTE = "CLIENTE";
+    static final String CANCELADO_POR_ADMIN = "ADMIN";
 
     @Inject
     PedidoRepository pedidoRepository;
@@ -55,6 +62,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Inject
     CupomService cupomService;
+
+    @Inject
+    AssinaturaClubeService assinaturaClubeService;
 
     @Override
     @Transactional
@@ -162,25 +172,31 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         BigDecimal basePosCupom = subtotal.subtract(descontoCupom).max(BigDecimal.ZERO);
-        BigDecimal descontoPix = formaPagamento == FormaPagamento.PIX
-                ? basePosCupom.multiply(TAXA_DESCONTO_PIX).setScale(2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        BigDecimal desconto = descontoCupom.add(descontoPix).setScale(2, RoundingMode.HALF_UP);
 
-        BigDecimal valorFrete;
-        if (modalidadeFrete == ModalidadeFrete.GOLLOG) {
-            valorFrete = VALOR_FRETE_EXPRESSO;
-        } else {
-            valorFrete = subtotal.compareTo(FRETE_GRATIS_A_PARTIR) >= 0
-                    ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
-                    : VALOR_FRETE_PADRAO;
+        PlanoClube planoClube = assinaturaClubeService != null ? assinaturaClubeService.planoAtivo(idCliente) : null;
+        BigDecimal descontoClube = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        if (planoClube != null) {
+            descontoClube = basePosCupom.multiply(planoClube.getPercentualDescontoLoja())
+                    .divide(CEM, 2, RoundingMode.HALF_UP);
+            pedido.setPlanoClube(planoClube.name());
+            pedido.setPercentualClube(planoClube.getPercentualDescontoLoja());
+            pedido.setDescontoClube(descontoClube);
         }
+        BigDecimal basePosClube = basePosCupom.subtract(descontoClube).max(BigDecimal.ZERO);
+
+        BigDecimal descontoPix = formaPagamento == FormaPagamento.PIX
+                ? basePosClube.multiply(TAXA_DESCONTO_PIX).setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal desconto = descontoCupom.add(descontoClube).add(descontoPix).setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal valorFrete = calcularFrete(modalidadeFrete, subtotal, planoClube);
 
         BigDecimal valorTotal = subtotal.subtract(desconto).max(BigDecimal.ZERO).add(valorFrete)
                 .setScale(2, RoundingMode.HALF_UP);
 
         if (calculoCupom != null && cupomService != null) {
-            cupomService.registrarUsoECashback(calculoCupom.cupom(), subtotal.subtract(desconto).max(BigDecimal.ZERO));
+            pedido.setComissaoParceiro(cupomService.registrarUsoECashback(
+                    calculoCupom.cupom(), subtotal.subtract(desconto).max(BigDecimal.ZERO)));
         }
 
         pedido.setSubtotal(subtotal.setScale(2, RoundingMode.HALF_UP));
@@ -231,13 +247,59 @@ public class PedidoServiceImpl implements PedidoService {
             throw ValidationException.of("idStatus", "Um pedido cancelado não pode ser reativado.");
         }
         if (pedido.getStatus() != StatusPedido.CANCELADO && novoStatus == StatusPedido.CANCELADO) {
-            for (ItemPedido item : pedido.getItens()) {
-                Produto produto = item.getProduto();
-                produto.setEstoque(produto.getEstoque() + item.getQuantidade());
-            }
+            cancelar(pedido, "Cancelado pela loja", CANCELADO_POR_ADMIN);
+        } else {
+            pedido.setStatus(novoStatus);
         }
-        pedido.setStatus(novoStatus);
         return PedidoMapper.toResponse(pedido);
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO cancelarPorCliente(long idPedido, long idCliente, PedidoCancelamentoRequestDTO dto) {
+        Pedido pedido = pedidoRepository.findById(idPedido);
+        if (pedido == null || pedido.getCliente() == null || !pedido.getCliente().getId().equals(idCliente)) {
+            throw new ResourceNotFoundException("Pedido não encontrado.");
+        }
+        if (pedido.getStatus() == StatusPedido.CANCELADO) {
+            throw ValidationException.conflict("status", "Este pedido já está cancelado.");
+        }
+        if (!podeSerCanceladoPeloCliente(pedido.getStatus())) {
+            throw ValidationException.conflict("status",
+                    "Este pedido já está " + pedido.getStatus().getNome().toLowerCase()
+                            + " e não pode mais ser cancelado pelo site. Fale com o atendimento.");
+        }
+        cancelar(pedido, dto.motivo().trim(), CANCELADO_POR_CLIENTE);
+        return PedidoMapper.toResponse(pedido);
+    }
+
+    static boolean podeSerCanceladoPeloCliente(StatusPedido status) {
+        return status == StatusPedido.AGUARDANDO_PAGAMENTO || status == StatusPedido.PAGO;
+    }
+
+    private void cancelar(Pedido pedido, String motivo, String origem) {
+        for (ItemPedido item : pedido.getItens()) {
+            Produto produto = item.getProduto();
+            produto.setEstoque(produto.getEstoque() + item.getQuantidade());
+        }
+        if (cupomService != null) {
+            cupomService.estornarUsoECashback(pedido.getCodigoCupom(), pedido.getComissaoParceiro());
+        }
+        pedido.setStatus(StatusPedido.CANCELADO);
+        pedido.setMotivoCancelamento(motivo);
+        pedido.setDataCancelamento(LocalDateTime.now());
+        pedido.setCanceladoPor(origem);
+    }
+
+    static BigDecimal calcularFrete(ModalidadeFrete modalidade, BigDecimal subtotal, PlanoClube plano) {
+        BigDecimal gratis = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        if (modalidade == ModalidadeFrete.GOLLOG) {
+            return plano != null && plano.isFreteExpressoGratis() ? gratis : VALOR_FRETE_EXPRESSO;
+        }
+        BigDecimal limite = plano != null && plano.getFreteGratisAPartir() != null
+                ? plano.getFreteGratisAPartir()
+                : FRETE_GRATIS_A_PARTIR;
+        return subtotal.compareTo(limite) >= 0 ? gratis : VALOR_FRETE_PADRAO;
     }
 
     private void aplicarEnderecoEntrega(Pedido pedido, EnderecoRequestDTO endereco) {

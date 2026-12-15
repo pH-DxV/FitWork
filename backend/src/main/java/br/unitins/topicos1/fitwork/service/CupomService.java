@@ -217,9 +217,10 @@ public class CupomService {
                 subtotalFinal, algumaPromoPrevaleceu);
     }
 
-    public void registrarUsoECashback(Cupom cupom, BigDecimal valorLiquidoProdutos) {
+    public BigDecimal registrarUsoECashback(Cupom cupom, BigDecimal valorLiquidoProdutos) {
+        BigDecimal zero = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         if (cupom == null) {
-            return;
+            return zero;
         }
         int atual = cupom.getUsosAtuais() != null ? cupom.getUsosAtuais() : 0;
         cupom.setUsosAtuais(atual + 1);
@@ -231,6 +232,26 @@ public class CupomService {
                     .setScale(2, RoundingMode.HALF_UP);
             BigDecimal saldoAtual = parceiro.getSaldoCashback() != null ? parceiro.getSaldoCashback() : BigDecimal.ZERO;
             parceiro.setSaldoCashback(saldoAtual.add(credito));
+            return credito;
+        }
+        return zero;
+    }
+
+    public void estornarUsoECashback(String codigoCupom, BigDecimal comissaoCreditada) {
+        if (codigoCupom == null || codigoCupom.isBlank()) {
+            return;
+        }
+        Cupom cupom = cupomRepository.findByCodigo(codigoCupom);
+        if (cupom == null) {
+            return;
+        }
+        int usos = cupom.getUsosAtuais() != null ? cupom.getUsosAtuais() : 0;
+        cupom.setUsosAtuais(Math.max(0, usos - 1));
+
+        Parceiro parceiro = cupom.getParceiro();
+        if (parceiro != null && comissaoCreditada != null && comissaoCreditada.signum() > 0) {
+            BigDecimal saldoAtual = parceiro.getSaldoCashback() != null ? parceiro.getSaldoCashback() : BigDecimal.ZERO;
+            parceiro.setSaldoCashback(saldoAtual.subtract(comissaoCreditada).max(BigDecimal.ZERO));
         }
     }
 

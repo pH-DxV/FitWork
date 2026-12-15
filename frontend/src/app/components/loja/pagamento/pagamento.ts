@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { PedidoResponse } from '../../../models/pedido.model';
 import {
   CarrinhoService,
   ItemCarrinho,
@@ -65,6 +66,7 @@ export class Pagamento implements OnInit {
   modoAssinatura = signal(false);
   planoAssinatura = signal<PlanoClube | null>(null);
   assinaturaConcluida = signal<AssinaturaClube | null>(null);
+  assinaturaAtiva = signal<AssinaturaClube | null>(null);
 
   codigoCupomInput = signal('');
   validandoCupom = signal(false);
@@ -77,6 +79,7 @@ export class Pagamento implements OnInit {
   codigoIbge = signal<string | null>(null);
   avisoCep = signal('');
   pedidoConcluido = signal<string | null>(null);
+  pedidoFaturado = signal<PedidoResponse | null>(null);
   statusPedidoCriado = signal('Aguardando pagamento');
   totalPago = signal(0);
   subtotalFaturado = signal(0);
@@ -143,6 +146,13 @@ export class Pagamento implements OnInit {
           ? planoParam
           : 'PRO',
       );
+    } else {
+      this.clubeService.minhaAssinatura().subscribe({
+        next: (ativa) => {
+          this.assinaturaAtiva.set(ativa && ativa.status === 'ATIVA' ? ativa : null);
+        },
+        error: () => {},
+      });
     }
 
     const salvos = this.sessao.enderecosUsuario();
@@ -170,47 +180,15 @@ export class Pagamento implements OnInit {
   }
 
   private carregarPlanoAssinatura(codigo: CodigoPlanoClube): void {
-    const mapaLocal: Record<CodigoPlanoClube, PlanoClube> = {
-      START: {
-        id: 'START',
-        nome: 'Start',
-        subtitulo: 'Essencial para começar sua rotina proteica',
-        valorMensal: 59.9,
-        destaque: false,
-        beneficios: ['2 Barras de Proteína + 1 Doce Proteico todo mês', '10% OFF fixo na loja'],
-      },
-      PLUS: {
-        id: 'PLUS',
-        nome: 'Plus',
-        subtitulo: 'Melhor custo-benefício para sua rotina',
-        valorMensal: 99.9,
-        destaque: false,
-        beneficios: ['4 Barras + Doce + Gummies todo mês', 'Frete grátis na box do Clube'],
-      },
-      PRO: {
-        id: 'PRO',
-        nome: 'Pro',
-        subtitulo: 'Variedade completa para o mês inteiro',
-        valorMensal: 119.9,
-        destaque: true,
-        beneficios: ['4 Barras + Gummies + Mix Panqueca + Pasta Gourmet', '15% OFF fixo na loja'],
-      },
-      ELITE: {
-        id: 'ELITE',
-        nome: 'Elite',
-        subtitulo: 'Experiência máxima em brindes e novidades',
-        valorMensal: 169.9,
-        destaque: false,
-        beneficios: ['Box máxima + 2 Bebidas RTD + Coqueteleira Inox', '20% OFF fixo + Frete Expresso Grátis'],
-      },
-    };
-    this.planoAssinatura.set(mapaLocal[codigo]);
+    this.planoAssinatura.set(null);
     this.clubeService.listarPlanos().subscribe({
       next: (lista) => {
-        const encontrado = lista.find((p) => p.id === codigo);
-        if (encontrado) this.planoAssinatura.set(encontrado);
+        const encontrado = lista.find((p) => p.id === codigo) ?? null;
+        this.planoAssinatura.set(encontrado);
       },
-      error: () => {},
+      error: () => {
+        this.notificacao.erro('Não foi possível carregar os dados do plano selecionado.');
+      },
     });
   }
 
@@ -409,6 +387,20 @@ export class Pagamento implements OnInit {
     return this.cupomAtivo()?.descontoAdicionalCupom ?? 0;
   }
 
+  percentualClube(): number {
+    if (this.modoAssinatura()) return 0;
+    const assinatura = this.assinaturaAtiva();
+    if (!assinatura || assinatura.status !== 'ATIVA') return 0;
+    return assinatura.percentualDescontoLoja ?? 0;
+  }
+
+  descontoClube(): number {
+    if (this.modoAssinatura()) return 0;
+    const pct = this.percentualClube();
+    if (pct <= 0) return 0;
+    return +((Math.max(0, this.carrinho.subtotal() - this.descontoCupom()) * (pct / 100)).toFixed(2));
+  }
+
   subtotalExibido(): number {
     if (this.modoAssinatura()) {
       return this.planoAssinatura()?.valorMensal ?? 0;
@@ -416,14 +408,27 @@ export class Pagamento implements OnInit {
     return this.carrinho.subtotal();
   }
 
-  custoLogistica(): number {
+  fretePadraoCobertoPeloClube(): boolean {
+    if (this.modoAssinatura()) return false;
+    const assinatura = this.assinaturaAtiva();
+    if (!assinatura || assinatura.status !== 'ATIVA') return false;
+    return assinatura.freteGratisAPartir !== null && this.carrinho.subtotal() >= assinatura.freteGratisAPartir;
+  }
+
+  freteExpressoCobertoPeloClube(): boolean {
+    if (this.modoAssinatura()) return false;
+    const assinatura = this.assinaturaAtiva();
+    return !!assinatura && assinatura.status === 'ATIVA' && assinatura.freteExpressoGratis;
+  }
+
+  custoModalidade(modalidade: ModalidadeLogistica): number {
     if (this.modoAssinatura()) {
       return 0;
     }
-    if (this.modalidadeLogistica() === 'gollog') {
-      return 64.9;
+    if (modalidade === 'gollog') {
+      return this.freteExpressoCobertoPeloClube() ? 0 : 64.9;
     }
-    if (this.carrinho.frete() === 0) {
+    if (this.fretePadraoCobertoPeloClube() || this.carrinho.frete() === 0) {
       return 0;
     }
     const uf = (this.form.controls.uf.value || '').trim().toUpperCase();
@@ -433,10 +438,24 @@ export class Pagamento implements OnInit {
     return this.carrinho.frete();
   }
 
+  custoLogistica(): number {
+    return this.custoModalidade(this.modalidadeLogistica());
+  }
+
   descontoPix(): number {
     if (this.modoAssinatura()) return 0;
-    const base = Math.max(0, this.carrinho.subtotal() - this.descontoCupom());
+    const base = Math.max(0, this.carrinho.subtotal() - this.descontoCupom() - this.descontoClube());
     return this.form.controls.forma.value === 'pix' ? +(base * 0.05).toFixed(2) : 0;
+  }
+
+  totalParcialEntrega(): number {
+    if (this.modoAssinatura()) {
+      return this.subtotalExibido();
+    }
+    return Math.max(
+      0,
+      +(this.carrinho.subtotal() - this.descontoCupom() - this.descontoClube() + this.custoLogistica()).toFixed(2),
+    );
   }
 
   totalFinal(): number {
@@ -445,8 +464,21 @@ export class Pagamento implements OnInit {
     }
     return Math.max(
       0,
-      +(this.carrinho.subtotal() - this.descontoCupom() + this.custoLogistica() - this.descontoPix()).toFixed(2),
+      +(
+        this.carrinho.subtotal() -
+        this.descontoCupom() -
+        this.descontoClube() +
+        this.custoLogistica() -
+        this.descontoPix()
+      ).toFixed(2),
     );
+  }
+
+  descontoPixFaturado(): number {
+    const p = this.pedidoFaturado();
+    if (!p) return this.descontoFaturado();
+    const restante = p.desconto - (p.descontoCupom ?? 0) - (p.descontoClube ?? 0);
+    return restante > 0.009 ? +restante.toFixed(2) : 0;
   }
 
   podeAvancarOuConfirmar(): boolean {
@@ -647,6 +679,7 @@ export class Pagamento implements OnInit {
       .subscribe({
         next: (pedido) => {
           this.salvando.set(false);
+          this.pedidoFaturado.set(pedido);
           this.itensFaturados.set(itensSnapshot);
           this.subtotalFaturado.set(pedido.subtotal);
           this.freteFaturado.set(pedido.valorFrete);

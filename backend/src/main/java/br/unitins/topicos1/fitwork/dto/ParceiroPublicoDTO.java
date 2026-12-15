@@ -1,5 +1,8 @@
 package br.unitins.topicos1.fitwork.dto;
 
+import java.math.BigDecimal;
+
+import br.unitins.topicos1.fitwork.model.Cupom;
 import br.unitins.topicos1.fitwork.model.Parceiro;
 
 public record ParceiroPublicoDTO(
@@ -9,10 +12,17 @@ public record ParceiroPublicoDTO(
     String urlInstagram,
     String categoria,
     String faixaSeguidores,
-    String fotoUrl
+    String fotoUrl,
+    String codigoCupom,
+    BigDecimal percentualCupom
 ) {
     public static ParceiroPublicoDTO valueOf(Parceiro p) {
+        return valueOf(p, null);
+    }
+
+    public static ParceiroPublicoDTO valueOf(Parceiro p, Cupom cupom) {
         String handle = p.getInstagram() != null ? p.getInstagram().replace("@", "").trim() : "";
+        boolean cupomValido = cupom != null && cupom.isAtivo();
         return new ParceiroPublicoDTO(
                 p.getId(),
                 p.getNome(),
@@ -20,6 +30,8 @@ public record ParceiroPublicoDTO(
                 "https://instagram.com/" + handle,
                 p.getCategoria(),
                 p.getFaixaSeguidores(),
-                p.getFotoUrl());
+                p.getFotoUrl(),
+                cupomValido ? cupom.getCodigo() : null,
+                cupomValido ? cupom.getPercentualDesconto() : null);
     }
 }

@@ -1,6 +1,7 @@
 package br.unitins.topicos1.fitwork.resource;
 
 import br.unitins.topicos1.fitwork.dto.PageResponse;
+import br.unitins.topicos1.fitwork.dto.PedidoCancelamentoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoRequestDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoResponseDTO;
 import br.unitins.topicos1.fitwork.dto.PedidoStatusRequestDTO;
@@ -93,6 +94,19 @@ public class PedidoResource {
         return Response.created(uriInfo.getAbsolutePathBuilder().path(String.valueOf(criado.id())).build())
                 .entity(criado)
                 .build();
+    }
+
+    @PATCH
+    @Path("/{id}/cancelar")
+    @RolesAllowed({ "CLIENTE", "ADMIN" })
+    public PedidoResponseDTO cancelar(
+            @PathParam("id") @Positive(message = "O id deve ser positivo.") Long id,
+            @NotNull(message = "Informe o motivo do cancelamento.") @Valid PedidoCancelamentoRequestDTO dto) {
+        UsuarioAutenticadoDTO usuario = authService.obterUsuarioAtual(securityIdentity);
+        if (usuario.cliente() == null) {
+            throw new ForbiddenException("Somente o cliente dono do pedido pode cancelá-lo por aqui.");
+        }
+        return service.cancelarPorCliente(id, usuario.cliente().id(), dto);
     }
 
     @PATCH

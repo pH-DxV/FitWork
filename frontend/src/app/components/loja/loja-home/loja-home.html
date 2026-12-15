@@ -8,7 +8,11 @@
         (mouseleave)="ajustarVelocidadeMarcas(avisosTrack, 1)"
       >
         <div #avisosTrack class="fitwork-marquee-track">
-          <div class="flex items-center gap-10 px-5 shrink-0">
+          <div
+            class="flex items-center gap-10 px-5 shrink-0"
+            [class.min-w-full]="avisos().length === 1"
+            [class.justify-around]="avisos().length === 1"
+          >
             @for (aviso of avisos(); track aviso.id) {
               @if (aviso.linkDestino) {
                 <button
@@ -396,11 +400,11 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-        @for (plano of planos; track plano.id) {
+        @for (plano of planos(); track plano.id) {
           <article
             class="fitwork-expand rounded-2xl p-6 flex flex-col justify-between gap-6 border min-h-[540px] h-full"
             [class]="
-              plano.id === 'plus'
+              ehPlanoDestaque(plano)
                 ? 'fitwork-invert-block bg-[#04241e] text-white border-[#5eead4] shadow-xl'
                 : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 shadow-sm hover:shadow-md'
             "
@@ -408,45 +412,45 @@
             <div class="flex flex-col gap-4">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-headline-sm text-xl font-extrabold">{{ plano.nome }}</h3>
-                @if (plano.destaque) {
+                @if (rotuloDestaque(plano); as selo) {
                   <span
                     class="px-2.5 py-0.5 rounded-full font-label-sm text-[11px] font-bold"
-                    [class]="plano.id === 'plus' ? 'bg-[#6ee7b7] text-[#032212]' : 'bg-surface-container text-primary'"
+                    [class]="ehPlanoDestaque(plano) ? 'bg-[#6ee7b7] text-[#032212]' : 'bg-surface-container text-primary'"
                   >
-                    {{ plano.destaque }}
+                    {{ selo }}
                   </span>
                 }
               </div>
 
               <p
                 class="font-body-sm text-sm"
-                [class]="plano.id === 'plus' ? 'text-[#e2f1e8]/80' : 'text-on-surface-variant'"
+                [class]="ehPlanoDestaque(plano) ? 'text-[#e2f1e8]/80' : 'text-on-surface-variant'"
               >
                 {{ plano.subtitulo }}
               </p>
 
               <div class="flex items-baseline gap-1 pt-1">
                 <span class="font-display-md text-3xl font-extrabold">
-                  {{ plano.preco | currency: 'BRL' }}
+                  {{ plano.valorMensal | currency: 'BRL' }}
                 </span>
                 <span
                   class="font-body-sm text-xs"
-                  [class]="plano.id === 'plus' ? 'text-[#e2f1e8]/75' : 'text-on-surface-variant'"
+                  [class]="ehPlanoDestaque(plano) ? 'text-[#e2f1e8]/75' : 'text-on-surface-variant'"
                 >
                   /mês
                 </span>
               </div>
 
-              <ul class="flex flex-col gap-2.5 pt-3 border-t" [class]="plano.id === 'plus' ? 'border-white/15' : 'border-outline-variant/30'">
-                @for (brinde of plano.brindes; track brinde) {
+              <ul class="flex flex-col gap-2.5 pt-3 border-t" [class]="ehPlanoDestaque(plano) ? 'border-white/15' : 'border-outline-variant/30'">
+                @for (beneficio of plano.beneficios; track beneficio) {
                   <li class="flex items-start gap-2 text-sm">
                     <span
                       class="material-symbols-outlined text-[18px] shrink-0 mt-0.5"
-                      [class]="plano.id === 'plus' ? 'text-[#6ee7b7]' : 'text-primary'"
+                      [class]="ehPlanoDestaque(plano) ? 'text-[#6ee7b7]' : 'text-primary'"
                     >
                       check_circle
                     </span>
-                    <span>{{ brinde }}</span>
+                    <span>{{ beneficio }}</span>
                   </li>
                 }
               </ul>
@@ -457,7 +461,7 @@
               (click)="assinarPlano(plano)"
               class="w-full h-11 rounded-xl font-title-sm text-sm font-extrabold transition-all cursor-pointer"
               [class]="
-                plano.id === 'plus'
+                ehPlanoDestaque(plano)
                   ? 'fitwork-invert-btn bg-[#6ee7b7] hover:bg-[#34d399] text-[#032212]'
                   : 'bg-primary hover:bg-primary-container text-on-primary'
               "
@@ -559,6 +563,29 @@
                   <span class="truncate">{{ p.instagram }}</span>
                 </a>
               </div>
+
+              @if (p.codigoCupom) {
+                <div class="w-full pt-3 mt-auto border-t border-outline-variant/25 flex flex-col items-center gap-2">
+                  <div class="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#e6f1ee] border border-primary/25 text-primary text-xs font-bold">
+                    <span class="material-symbols-outlined text-[14px]">sell</span>
+                    <span>Cupom: <strong class="font-mono">{{ p.codigoCupom }}</strong></span>
+                    @if (p.percentualCupom) {
+                      <span class="px-1.5 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-extrabold">
+                        {{ p.percentualCupom }}% OFF
+                      </span>
+                    }
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="usarCupomParceiro(p)"
+                    class="w-full py-2 px-3 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-sm text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                    <span>Copiar cupom e ver produtos</span>
+                  </button>
+                </div>
+              }
             </article>
           }
         </div>

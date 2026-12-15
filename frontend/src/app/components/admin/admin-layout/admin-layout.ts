@@ -8,6 +8,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { map } from 'rxjs';
+import { ParceiroService } from '../../../services/parceiro.service';
 import { SessaoService } from '../../../services/sessao.service';
 
 interface ItemMenu {
@@ -34,6 +35,7 @@ interface ItemMenu {
 export class AdminLayout {
   private breakpoint = inject(BreakpointObserver);
   private router = inject(Router);
+  parceiroService = inject(ParceiroService);
   sessao = inject(SessaoService);
 
   telaPequena = toSignal(this.breakpoint.observe('(max-width: 1023px)').pipe(map((r) => r.matches)), {
@@ -48,6 +50,7 @@ export class AdminLayout {
     const salvo = localStorage.getItem('fitwork-tema-escuro') === 'true';
     this.temaEscuro.set(salvo);
     document.documentElement.classList.toggle('fitwork-dark', salvo);
+    this.parceiroService.atualizarContagemPendentes();
   }
 
   alternarTema(event: MouseEvent): void {

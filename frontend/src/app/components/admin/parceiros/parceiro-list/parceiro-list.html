@@ -11,7 +11,7 @@
         Parceiros &amp; Solicitações
       </h1>
       <p class="text-xs text-[#40493E] mt-0.5">
-        Aprove solicitações do Instagram, gere cupons exclusivos e acompanhe cashback e metas de brindes.
+        Aprove solicitações do Instagram, gere cupons exclusivos e acompanhe comissões (5%) e metas de brindes.
       </p>
     </div>
 
@@ -118,7 +118,7 @@
               </p>
             }
 
-            <!-- Métricas de Cupom, Cashback e Metas de Brindes -->
+            <!-- Métricas de Cupom, Comissão e Metas de Brindes -->
             <div class="grid grid-cols-3 gap-2.5 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <span class="text-[10px] uppercase font-bold text-[#40493E] block">Cupom / Usos</span>
@@ -133,9 +133,23 @@
                 }
               </div>
 
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="text-[10px] uppercase font-bold text-[#40493E] block">Cashback (5%)</span>
-                <strong class="text-sm text-[#191C1B]">{{ p.saldoCashback | currency: 'BRL' }}</strong>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-between gap-1.5">
+                <div>
+                  <span class="text-[10px] uppercase font-bold text-[#40493E] block">Comissão (5%)</span>
+                  <span class="text-[10px] text-[#40493E] block">Comissão a pagar</span>
+                  <strong class="text-sm text-[#191C1B]">{{ p.saldoCashback | currency: 'BRL' }}</strong>
+                </div>
+                @if (p.saldoCashback > 0) {
+                  <button
+                    type="button"
+                    (click)="registrarPagamentoComissao(p)"
+                    [disabled]="pagandoComissaoId() === p.id"
+                    class="px-2 py-1 rounded-lg bg-[#2E7D32] hover:bg-[#006D2F] disabled:opacity-50 text-white text-[10px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <span class="material-symbols-outlined text-[13px]">payments</span>
+                    <span>{{ pagandoComissaoId() === p.id ? 'Pagando...' : 'Marcar como paga' }}</span>
+                  </button>
+                }
               </div>
 
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">

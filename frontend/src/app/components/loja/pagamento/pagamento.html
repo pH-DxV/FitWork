@@ -205,10 +205,22 @@
                 {{ freteFaturado() === 0 ? 'Grátis' : (freteFaturado() | currency: 'BRL') }}
               </strong>
             </div>
-            @if (descontoFaturado() > 0) {
+            @if ((pedidoFaturado()?.descontoCupom ?? 0) > 0) {
+              <div class="flex justify-between text-primary">
+                <span>Cupom ({{ pedidoFaturado()?.codigoCupom }})</span>
+                <strong>- {{ (pedidoFaturado()?.descontoCupom ?? 0) | currency: 'BRL' }}</strong>
+              </div>
+            }
+            @if ((pedidoFaturado()?.descontoClube ?? 0) > 0) {
+              <div class="flex justify-between text-primary">
+                <span>Clube{{ pedidoFaturado()?.planoClube ? ' (' + pedidoFaturado()?.planoClube + ')' : '' }}</span>
+                <strong>- {{ (pedidoFaturado()?.descontoClube ?? 0) | currency: 'BRL' }}</strong>
+              </div>
+            }
+            @if (descontoPixFaturado() > 0) {
               <div class="flex justify-between text-primary">
                 <span>Desconto Pix (5%)</span>
-                <strong>- {{ descontoFaturado() | currency: 'BRL' }}</strong>
+                <strong>- {{ descontoPixFaturado() | currency: 'BRL' }}</strong>
               </div>
             }
           </div>
@@ -350,6 +362,16 @@
                   Trocar plano
                 </a>
               </div>
+              @if (assinaturaAtiva(); as atual) {
+                @if (atual.plano !== planoSub.id) {
+                  <div class="p-3 rounded-xl bg-surface-container-low border border-primary/30 text-xs text-on-surface flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-primary shrink-0">swap_horiz</span>
+                    <span>
+                      <strong>Troca de plano:</strong> sua assinatura atual (<strong>{{ atual.nomePlano }}</strong>) será substituída imediatamente pelo plano <strong>{{ planoSub.nome }}</strong> após a confirmação.
+                    </span>
+                  </div>
+                }
+              }
               <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-on-surface-variant pt-2 border-t border-outline-variant/20">
                 @for (b of planoSub.beneficios; track b) {
                   <li class="flex items-center gap-1.5">
@@ -359,6 +381,8 @@
                 }
               </ul>
             </section>
+          } @else if (modoAssinatura()) {
+            <section class="h-32 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 animate-pulse"></section>
           } @else if (carrinho.itens().length > 0) {
             <section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-space-lg shadow-sm flex flex-col gap-space-md">
               <div class="flex items-center justify-between pb-space-xs border-b border-outline-variant/20">
@@ -544,7 +568,13 @@
                     <span class="font-body-sm text-body-sm text-on-surface-variant">3 a 5 dias úteis</span>
                   </div>
                   <span class="font-title-sm text-title-sm font-bold text-primary shrink-0">
-                    {{ carrinho.frete() === 0 ? 'Grátis' : (carrinho.frete() | currency: 'BRL') }}
+                    {{
+                      fretePadraoCobertoPeloClube()
+                        ? 'Grátis (Clube)'
+                        : custoModalidade('rodonaves') === 0
+                          ? 'Grátis'
+                          : (custoModalidade('rodonaves') | currency: 'BRL')
+                    }}
                   </span>
                 </button>
 
@@ -562,7 +592,16 @@
                     <span class="font-title-sm text-title-sm text-on-surface font-bold">Entrega Expressa</span>
                     <span class="font-body-sm text-body-sm text-on-surface-variant">1 a 2 dias úteis</span>
                   </div>
-                  <span class="font-title-sm text-title-sm font-bold text-on-surface shrink-0">R$ 64,90</span>
+                  <span
+                    class="font-title-sm text-title-sm font-bold shrink-0"
+                    [class]="freteExpressoCobertoPeloClube() ? 'text-primary' : 'text-on-surface'"
+                  >
+                    {{
+                      freteExpressoCobertoPeloClube()
+                        ? 'Grátis (Clube)'
+                        : (custoModalidade('gollog') | currency: 'BRL')
+                    }}
+                  </span>
                 </button>
               </div>
             </div>
@@ -571,7 +610,8 @@
               <button
                 type="button"
                 (click)="avancarParaPagamento()"
-                class="h-12 px-6 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                [disabled]="!podeAvancarOuConfirmar()"
+                class="h-12 px-6 rounded-xl bg-primary-container hover:bg-primary disabled:opacity-50 text-on-primary font-title-md text-title-md font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer"
               >
                 <span>Continuar para Pagamento</span>
                 <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
@@ -769,7 +809,7 @@
                     [value]="codigoCupomInput()"
                     (input)="atualizarInputCupom($any($event.target).value)"
                     (keydown.enter)="$event.preventDefault(); aplicarCupom()"
-                    placeholder="Ex.: DANIELFAG15"
+                    placeholder="Digite o código do cupom"
                     class="flex-1 min-w-0 h-10 px-3 text-xs font-mono uppercase rounded-xl bg-surface-container-low/50 border border-outline-variant/50 text-on-surface focus:outline-none focus:border-primary"
                   />
                   <button
@@ -799,10 +839,24 @@
                 <strong>- {{ descontoCupom() | currency: 'BRL' }}</strong>
               </div>
             }
+            @if (descontoClube() > 0) {
+              <div class="flex justify-between text-primary">
+                <span>Clube ({{ assinaturaAtiva()?.nomePlano }} - {{ percentualClube() }}%)</span>
+                <strong>- {{ descontoClube() | currency: 'BRL' }}</strong>
+              </div>
+            }
             <div class="flex justify-between text-on-surface-variant">
               <span>{{ modoAssinatura() ? 'Entrega da Box Mensal' : 'Frete (' + (modalidadeLogistica() === 'gollog' ? 'Expresso' : 'Padrão') + ')' }}</span>
-              <strong class="text-on-surface">
-                {{ custoLogistica() === 0 ? 'Grátis' : (custoLogistica() | currency: 'BRL') }}
+              <strong [class]="custoLogistica() === 0 ? 'text-primary' : 'text-on-surface'">
+                {{
+                  custoLogistica() === 0
+                    ? ((modalidadeLogistica() === 'gollog'
+                        ? freteExpressoCobertoPeloClube()
+                        : fretePadraoCobertoPeloClube())
+                        ? 'Grátis (Clube)'
+                        : 'Grátis')
+                    : (custoLogistica() | currency: 'BRL')
+                }}
               </strong>
             </div>
             @if (etapaAtual() === 3 && descontoPix() > 0) {
@@ -816,11 +870,7 @@
           <div class="pt-space-md border-t border-outline-variant/30 flex items-baseline justify-between">
             <span class="font-title-md text-title-md text-on-surface font-bold">Total</span>
             <span class="font-headline-md text-headline-md text-primary font-extrabold">
-              {{
-                (etapaAtual() === 3
-                  ? totalFinal()
-                  : subtotalExibido() - descontoCupom() + custoLogistica()) | currency: 'BRL'
-              }}
+              {{ (etapaAtual() === 3 ? totalFinal() : totalParcialEntrega()) | currency: 'BRL' }}
             </span>
           </div>
 

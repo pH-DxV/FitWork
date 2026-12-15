@@ -81,6 +81,27 @@ public class Pedido extends DefaultEntity {
     @Column(precision = 10, scale = 2)
     private BigDecimal descontoCupom;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal comissaoParceiro;
+
+    @Column(length = 20)
+    private String planoClube;
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal percentualClube;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal descontoClube;
+
+    @Column(length = 255)
+    private String motivoCancelamento;
+
+    @Column
+    private java.time.LocalDateTime dataCancelamento;
+
+    @Column(length = 20)
+    private String canceladoPor;
+
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 25)
     private List<ItemPedido> itens = new ArrayList<>();
@@ -251,6 +272,62 @@ public class Pedido extends DefaultEntity {
 
     public void setDescontoCupom(BigDecimal descontoCupom) {
         this.descontoCupom = descontoCupom;
+    }
+
+    public BigDecimal getComissaoParceiro() {
+        return comissaoParceiro;
+    }
+
+    public void setComissaoParceiro(BigDecimal comissaoParceiro) {
+        this.comissaoParceiro = comissaoParceiro;
+    }
+
+    public String getPlanoClube() {
+        return planoClube;
+    }
+
+    public void setPlanoClube(String planoClube) {
+        this.planoClube = planoClube;
+    }
+
+    public BigDecimal getPercentualClube() {
+        return percentualClube;
+    }
+
+    public void setPercentualClube(BigDecimal percentualClube) {
+        this.percentualClube = percentualClube;
+    }
+
+    public BigDecimal getDescontoClube() {
+        return descontoClube;
+    }
+
+    public void setDescontoClube(BigDecimal descontoClube) {
+        this.descontoClube = descontoClube;
+    }
+
+    public String getMotivoCancelamento() {
+        return motivoCancelamento;
+    }
+
+    public void setMotivoCancelamento(String motivoCancelamento) {
+        this.motivoCancelamento = motivoCancelamento;
+    }
+
+    public java.time.LocalDateTime getDataCancelamento() {
+        return dataCancelamento;
+    }
+
+    public void setDataCancelamento(java.time.LocalDateTime dataCancelamento) {
+        this.dataCancelamento = dataCancelamento;
+    }
+
+    public String getCanceladoPor() {
+        return canceladoPor;
+    }
+
+    public void setCanceladoPor(String canceladoPor) {
+        this.canceladoPor = canceladoPor;
     }
 
     public List<ItemPedido> getItens() {

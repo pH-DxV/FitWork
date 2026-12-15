@@ -32,6 +32,14 @@ export class Perfil implements OnInit {
 
   assinaturaClube = signal<AssinaturaClube | null>(null);
   parceria = signal<ParceiroAdmin | null>(null);
+  abaAtiva = signal<'resumo' | 'cupom'>('resumo');
+
+  copiarCupomParceiro(codigo: string): void {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(codigo);
+    }
+    this.notificacao.sucesso(`Cupom ${codigo} copiado!`);
+  }
 
   salvando = signal(false);
   carregandoPerfil = signal(false);

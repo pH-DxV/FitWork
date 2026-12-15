@@ -65,5 +65,12 @@ export interface PedidoResponse {
   codigoCupom?: string | null;
   percentualCupom?: number | null;
   descontoCupom?: number | null;
+  planoClube?: string | null;
+  percentualClube?: number | null;
+  descontoClube?: number | null;
+  motivoCancelamento?: string | null;
+  dataCancelamento?: string | null;
+  canceladoPor?: 'CLIENTE' | 'ADMIN' | null;
+  podeCancelar?: boolean;
   itens: ItemPedidoResponse[];
 }

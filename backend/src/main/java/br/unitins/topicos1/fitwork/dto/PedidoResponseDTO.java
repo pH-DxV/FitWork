@@ -33,6 +33,13 @@ public record PedidoResponseDTO(
     String codigoCupom,
     BigDecimal percentualCupom,
     BigDecimal descontoCupom,
+    String planoClube,
+    BigDecimal percentualClube,
+    BigDecimal descontoClube,
+    String motivoCancelamento,
+    LocalDateTime dataCancelamento,
+    String canceladoPor,
+    boolean podeCancelar,
     List<ItemPedidoResponseDTO> itens
 ) {
 }

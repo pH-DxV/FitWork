@@ -152,7 +152,16 @@
                   <span class="material-symbols-outlined text-[24px]">cancel</span>
                   <div class="flex flex-col">
                     <strong class="text-sm font-extrabold">Pedido Cancelado</strong>
-                    <span class="text-xs">Os itens deste pedido foram estornados ao estoque.</span>
+                    <span class="text-xs">
+                      @if (p.dataCancelamento) {
+                        Cancelado {{ p.canceladoPor === 'ADMIN' ? 'pela loja' : 'por você' }} em
+                        {{ p.dataCancelamento | date: 'dd/MM/yyyy HH:mm' }}.
+                      }
+                      @if (p.motivoCancelamento) {
+                        Motivo: {{ p.motivoCancelamento }}.
+                      }
+                      Os produtos voltaram ao estoque e, se o pagamento já tinha sido feito, o valor é devolvido na mesma forma de pagamento.
+                    </span>
                   </div>
                 </div>
               } @else {
@@ -243,10 +252,16 @@
                         <strong>- {{ (p.descontoCupom ?? 0) | currency: 'BRL' }}</strong>
                       </div>
                     }
-                    @if (p.desconto > (p.descontoCupom ?? 0)) {
+                    @if (p.descontoClube) {
+                      <div class="flex justify-between text-primary">
+                        <span>Clube FitWork ({{ p.percentualClube }}%)</span>
+                        <strong>- {{ p.descontoClube | currency: 'BRL' }}</strong>
+                      </div>
+                    }
+                    @if (p.desconto - (p.descontoCupom ?? 0) - (p.descontoClube ?? 0) > 0.001) {
                       <div class="flex justify-between text-primary">
                         <span>Desconto {{ p.formaPagamento.nome }}</span>
-                        <strong>- {{ p.desconto - (p.descontoCupom ?? 0) | currency: 'BRL' }}</strong>
+                        <strong>- {{ p.desconto - (p.descontoCupom ?? 0) - (p.descontoClube ?? 0) | currency: 'BRL' }}</strong>
                       </div>
                     }
                     <div class="flex justify-between text-on-surface-variant">
@@ -266,6 +281,22 @@
                       }
                     </span>
                   </div>
+
+                  @if (podeCancelar(p)) {
+                    <button
+                      type="button"
+                      (click)="abrirCancelamento(p, $event)"
+                      class="w-full py-2.5 px-3 rounded-xl border border-error/40 text-error hover:bg-error-container/40 font-title-sm text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <span class="material-symbols-outlined text-[18px]">cancel</span>
+                      <span>Cancelar pedido</span>
+                    </button>
+                  } @else if (p.status.nome !== 'Cancelado') {
+                    <span class="text-[11px] text-on-surface-variant flex items-start gap-1">
+                      <span class="material-symbols-outlined text-[15px]">info</span>
+                      <span>Este pedido já está em separação ou a caminho e não pode mais ser cancelado pelo site.</span>
+                    </span>
+                  }
 
                   <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-4 flex flex-col gap-1 text-xs">
                     <span class="text-[11px] uppercase tracking-wider font-extrabold text-primary flex items-center gap-1">
@@ -293,6 +324,80 @@
           }
         </article>
       }
+    </div>
+  }
+  @if (pedidoCancelando(); as pc) {
+    <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" (click)="fecharCancelamento()">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-cancelamento"
+        (click)="$event.stopPropagation()"
+        class="w-full max-w-md rounded-3xl bg-surface-container-lowest border border-outline-variant/40 shadow-2xl p-6 flex flex-col gap-4"
+      >
+        <div class="flex flex-col gap-1">
+          <h2 id="titulo-cancelamento" class="font-title-lg text-lg font-extrabold text-on-surface">
+            Cancelar pedido #{{ pc.numero }}?
+          </h2>
+          <p class="text-xs text-on-surface-variant">
+            @if (pc.status.nome === 'Pago') {
+              O valor de {{ pc.valorTotal | currency: 'BRL' }} será devolvido na mesma forma de pagamento.
+            } @else {
+              Como o pagamento ainda não foi confirmado, nada será cobrado.
+            }
+            Essa ação não pode ser desfeita.
+          </p>
+        </div>
+
+        <fieldset class="flex flex-col gap-1.5">
+          <legend class="text-[11px] uppercase tracking-wider font-bold text-on-surface-variant mb-1">Motivo</legend>
+          @for (motivo of motivosCancelamento; track motivo) {
+            <label class="flex items-center gap-2 text-sm text-on-surface cursor-pointer">
+              <input
+                type="radio"
+                name="motivo-cancelamento"
+                [value]="motivo"
+                [checked]="motivoSelecionado() === motivo"
+                (change)="motivoSelecionado.set(motivo); erroCancelamento.set('')"
+              />
+              <span>{{ motivo }}</span>
+            </label>
+          }
+          @if (motivoSelecionado() === 'Outro motivo') {
+            <textarea
+              rows="2"
+              maxlength="200"
+              placeholder="Conte o que aconteceu"
+              [value]="motivoOutro()"
+              (input)="motivoOutro.set($any($event.target).value); erroCancelamento.set('')"
+              class="mt-1 w-full rounded-xl border border-outline-variant/60 bg-surface-container-low p-2.5 text-sm text-on-surface"
+            ></textarea>
+          }
+        </fieldset>
+
+        @if (erroCancelamento()) {
+          <p class="text-xs font-bold text-error" role="alert">{{ erroCancelamento() }}</p>
+        }
+
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            (click)="fecharCancelamento()"
+            [disabled]="cancelandoPedido()"
+            class="px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-bold cursor-pointer"
+          >
+            Manter pedido
+          </button>
+          <button
+            type="button"
+            (click)="confirmarCancelamento()"
+            [disabled]="cancelandoPedido()"
+            class="px-4 py-2 rounded-xl bg-error text-on-error hover:opacity-90 text-sm font-bold cursor-pointer disabled:opacity-60"
+          >
+            {{ cancelandoPedido() ? 'Cancelando…' : 'Cancelar pedido' }}
+          </button>
+        </div>
+      </div>
     </div>
   }
 </div>

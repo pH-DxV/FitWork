@@ -66,6 +66,14 @@
           >
             <span class="material-symbols-outlined text-[20px]">{{ item.icone }}</span>
             <span>{{ item.rotulo }}</span>
+            @if (item.rota === '/admin/parceiros' && parceiroService.pendentesCount() > 0) {
+              <span
+                class="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-extrabold shadow-xs"
+                title="Novas solicitações de parceria"
+              >
+                {{ parceiroService.pendentesCount() }}
+              </span>
+            }
           </a>
         }
 
@@ -116,6 +124,14 @@
           >
             <span class="material-symbols-outlined text-[20px]">{{ item.icone }}</span>
             <span>{{ item.rotulo }}</span>
+            @if (item.rota === '/admin/parceiros' && parceiroService.pendentesCount() > 0) {
+              <span
+                class="ml-auto inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-extrabold shadow-xs"
+                title="Novas solicitações de parceria"
+              >
+                {{ parceiroService.pendentesCount() }}
+              </span>
+            }
           </a>
         }
       </nav>

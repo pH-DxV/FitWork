@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
 
@@ -14,6 +14,8 @@ export interface ParceiroPublico {
   categoria: CategoriaParceiro;
   faixaSeguidores: string | null;
   fotoUrl: string | null;
+  codigoCupom: string | null;
+  percentualCupom: number | null;
 }
 
 export interface SolicitacaoParceriaRequest {
@@ -68,6 +70,14 @@ export interface GerarCupomParceiroRequest {
 export class ParceiroService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/parceiros`;
+  readonly pendentesCount = signal(0);
+
+  atualizarContagemPendentes(): void {
+    this.listarAdmin('PENDENTE').subscribe({
+      next: (lista) => this.pendentesCount.set(lista.length),
+      error: () => {},
+    });
+  }
 
   listarPublicos(categoria?: CategoriaParceiro): Observable<ParceiroPublico[]> {
     let params = new HttpParams();
@@ -108,6 +118,10 @@ export class ParceiroService {
 
   atualizarBrindes(id: number, brindesEntregues: number): Observable<ParceiroAdmin> {
     return this.http.patch<ParceiroAdmin>(`${this.url}/${id}/brindes`, { brindesEntregues });
+  }
+
+  registrarPagamentoComissao(id: number): Observable<ParceiroAdmin> {
+    return this.http.patch<ParceiroAdmin>(`${this.url}/${id}/comissao/pagar`, {});
   }
 
   excluir(id: number): Observable<void> {

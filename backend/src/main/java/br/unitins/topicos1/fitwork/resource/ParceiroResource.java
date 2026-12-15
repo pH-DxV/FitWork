@@ -110,7 +110,7 @@ public class ParceiroResource {
     @Transactional
     public List<ParceiroPublicoDTO> listarPublicos(@QueryParam("categoria") String categoria) {
         return repository.listarPublicos(categoria).stream()
-                .map(ParceiroPublicoDTO::valueOf)
+                .map(p -> ParceiroPublicoDTO.valueOf(p, cupomRepository.findPrincipalPorParceiro(p.getId())))
                 .toList();
     }
 
@@ -258,6 +258,20 @@ public class ParceiroResource {
             @NotNull @Valid AtualizarBrindesDTO dto) {
         Parceiro p = buscarOuFalhar(id);
         p.setBrindesEntregues(dto.brindesEntregues());
+        return ParceiroAdminDTO.valueOf(p, cupomRepository.findPrincipalPorParceiro(p.getId()));
+    }
+
+    @PATCH
+    @Path("/{id}/comissao/pagar")
+    @RolesAllowed("ADMIN")
+    @Transactional
+    public ParceiroAdminDTO registrarPagamentoComissao(@PathParam("id") @Positive Long id) {
+        Parceiro p = buscarOuFalhar(id);
+        BigDecimal saldo = p.getSaldoCashback() != null ? p.getSaldoCashback() : BigDecimal.ZERO;
+        if (saldo.signum() <= 0) {
+            throw ValidationException.conflict("saldoCashback", "Este parceiro não tem comissão a receber.");
+        }
+        p.setSaldoCashback(BigDecimal.ZERO);
         return ParceiroAdminDTO.valueOf(p, cupomRepository.findPrincipalPorParceiro(p.getId()));
     }
 
